@@ -21,4 +21,3 @@ CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 
 USE mini_library;
-```[cite: 4, 7, 12, 27, 30, 31, 37]

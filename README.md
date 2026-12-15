@@ -34,4 +34,3 @@ Khung dự án ban đầu cho bài tập lớn học phần Lập trình web —
 - `config/`: Mẫu cấu hình kết nối CSDL (`database.example.php`).
 - `database/`: Script khởi tạo CSDL (`schema.sql`).
 - `storage/uploads/`: Thư mục lưu file tải lên ở local.
-```[cite: 2, 4, 6, 7, 12, 27, 30, 31, 33, 37, 38]
