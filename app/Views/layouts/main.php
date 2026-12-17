@@ -7,13 +7,33 @@ use App\Core\Helpers;
 $currentUser = Auth::user();
 $csrf = Helpers::csrfToken();
 $navItems = [
-    'dashboard' => ['label' => 'Tổng quan', 'href' => Helpers::url('dashboard')],
-    'books' => ['label' => 'Sách', 'href' => Helpers::url('books')],
-    'categories' => ['label' => 'Thể loại', 'href' => Helpers::url('categories')],
+    'dashboard' => [
+        'label' => 'Tổng quan',
+        'href' => Helpers::url('dashboard'),
+        'icon' => '<path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>',
+    ],
+    'books' => [
+        'label' => 'Sách',
+        'href' => Helpers::url('books'),
+        'icon' => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    ],
+    'categories' => [
+        'label' => 'Thể loại',
+        'href' => Helpers::url('categories'),
+        'icon' => '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/>',
+    ],
 ];
 if ($currentUser !== null) {
-    $navItems['members'] = ['label' => 'Độc giả', 'href' => Helpers::url('members')];
-    $navItems['loans'] = ['label' => 'Mượn / Trả', 'href' => Helpers::url('loans')];
+    $navItems['members'] = [
+        'label' => 'Độc giả',
+        'href' => Helpers::url('members'),
+        'icon' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    ];
+    $navItems['loans'] = [
+        'label' => 'Mượn / Trả',
+        'href' => Helpers::url('loans'),
+        'icon' => '<path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>',
+    ];
 }
 ?>
 <!doctype html>
@@ -35,10 +55,14 @@ if ($currentUser !== null) {
         <nav class="nav" aria-label="Điều hướng chính">
             <?php foreach ($navItems as $key => $item): ?>
                 <a class="nav-link <?= ($activeRoute === $key) ? 'is-active' : '' ?>" href="<?= Helpers::e($item['href']) ?>">
-                    <?= Helpers::e($item['label']) ?>
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $item['icon'] ?></svg>
+                    <span><?= Helpers::e($item['label']) ?></span>
                 </a>
             <?php endforeach; ?>
-            <a class="nav-link <?= ($activeRoute === 'about') ? 'is-active' : '' ?>" href="about.php">Nhóm thực hiện</a>
+            <a class="nav-link <?= ($activeRoute === 'about') ? 'is-active' : '' ?>" href="about.php">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <span>Nhóm thực hiện</span>
+            </a>
         </nav>
 
         <div class="auth-box">
