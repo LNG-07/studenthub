@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Core;
 
 use PDO;
+use RuntimeException;
 
 /**
  * Quản lý phiên đăng nhập thủ thư.
@@ -59,5 +60,34 @@ final class Auth
         }
         Helpers::setFlash('warning', 'Vui lòng đăng nhập tài khoản thủ thư để thực hiện thao tác quản trị.');
         Helpers::redirect(Helpers::url('login'));
+    }
+
+    public static function changePassword(PDO $pdo, int $userId, string $currentPassword, string $newPassword): void
+    {
+        if (strlen($newPassword) < 6) {
+            throw new RuntimeException('Mật khẩu mới phải có ít nhất 6 ký tự.');
+        }
+
+        $stmt = $pdo->prepare('SELECT id, password_hash FROM users WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $userId]);
+        $user = $stmt->fetch();
+        if (!is_array($user) || !password_verify($currentPassword, (string) $user['password_hash'])) {
+            throw new RuntimeException('Mật khẩu hiện tại không chính xác.');
+        }
+
+        if (password_verify($newPassword, (string) $user['password_hash'])) {
+            throw new RuntimeException('Mật khẩu mới không được trùng mật khẩu hiện tại.');
+        }
+
+        $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
+        $upd = $pdo->prepare('UPDATE users SET password_hash = :hash WHERE id = :id');
+        $upd->execute([
+            ':hash' => $newHash,
+            ':id' => $userId,
+        ]);
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
     }
 }

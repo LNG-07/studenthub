@@ -240,6 +240,26 @@ try {
     foreach ($borrowedIds as $lid) {
         $loanModel->returnBook($lid, '2026-12-12');
     }
+
+    // 5e. Extend loan (+7 days, reject overdue & >30 days total)
+    $extLoanId = $loanModel->borrow((int) $availList[0]['id'], $mQuota, '2026-12-01', '2026-12-15');
+    $newDue = $loanModel->extendLoan($extLoanId, 7, '2026-12-10');
+    check($newDue === '2026-12-22', 'extendLoan must add 7 days to due_date');
+    $extOverdueBlocked = false;
+    try {
+        $loanModel->extendLoan($extLoanId, 7, '2026-12-25');
+    } catch (RuntimeException $ex) {
+        $extOverdueBlocked = true;
+    }
+    check($extOverdueBlocked, 'extendLoan must reject overdue loan');
+    $loanModel->returnBook($extLoanId, '2026-12-20');
+
+    // 5f. Change password (Auth::changePassword)
+    $adminRow = $pdo->query("SELECT id FROM users WHERE username = 'admin' LIMIT 1")->fetch();
+    $adminId = (int) $adminRow['id'];
+    \App\Core\Auth::changePassword($pdo, $adminId, 'Admin@123', 'NewPass@456');
+    check(\App\Core\Auth::attempt($pdo, 'admin', 'NewPass@456') === true, 'Auth must succeed with updated password');
+    check(\App\Core\Auth::attempt($pdo, 'admin', 'Admin@123') === false, 'Old password must no longer work');
 } finally {
     if (isset($pdo)) {
         $pdo = null;

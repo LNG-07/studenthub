@@ -206,4 +206,57 @@ final class LoanModel
             throw new RuntimeException('Không thể ghi nhận trả sách: ' . $e->getMessage(), 0, $e);
         }
     }
+
+    public function extendLoan(int $loanId, int $extraDays = 7, string $today = ''): string
+    {
+        if ($extraDays < 1 || $extraDays > 14) {
+            throw new RuntimeException('Số ngày gia hạn không hợp lệ.');
+        }
+
+        $today = $today !== '' ? $today : date('Y-m-d');
+        $todayDt = LibraryRules::parseIsoDate($today);
+        if ($todayDt === null) {
+            throw new RuntimeException('Ngày hiện tại không hợp lệ.');
+        }
+
+        $stmt = $this->pdo->prepare('SELECT id, loan_date, due_date, status FROM loans WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $loanId]);
+        $loan = $stmt->fetch();
+        if (!is_array($loan)) {
+            throw new RuntimeException('Không tìm thấy phiếu mượn.');
+        }
+        if ($loan['status'] !== 'borrowed') {
+            throw new RuntimeException('Chỉ có thể gia hạn phiếu đang mượn.');
+        }
+
+        $loanDt = LibraryRules::parseIsoDate((string) $loan['loan_date']);
+        $dueDt = LibraryRules::parseIsoDate((string) $loan['due_date']);
+        if ($loanDt === null || $dueDt === null) {
+            throw new RuntimeException('Dữ liệu ngày của phiếu mượn không hợp lệ.');
+        }
+
+        if ($dueDt < $todayDt) {
+            throw new RuntimeException('Phiếu mượn đã quá hạn, không thể gia hạn. Vui lòng ghi nhận trả sách.');
+        }
+
+        $newDueDt = $dueDt->modify('+' . $extraDays . ' days');
+        $totalDays = (int) $loanDt->diff($newDueDt)->days;
+        if ($totalDays > 30) {
+            throw new RuntimeException('Tổng thời hạn mượn không được vượt quá 30 ngày kể từ ngày mượn.');
+        }
+
+        $newDueDate = $newDueDt->format('Y-m-d');
+        $upd = $this->pdo->prepare(
+            "UPDATE loans SET due_date = :due_date WHERE id = :id AND status = 'borrowed'"
+        );
+        $upd->execute([
+            ':due_date' => $newDueDate,
+            ':id' => $loanId,
+        ]);
+        if ($upd->rowCount() !== 1) {
+            throw new RuntimeException('Không thể cập nhật hạn trả của phiếu mượn.');
+        }
+
+        return $newDueDate;
+    }
 }

@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Helpers;
+use RuntimeException;
 
 final class AuthController extends BaseController
 {
@@ -45,5 +46,38 @@ final class AuthController extends BaseController
         Auth::logout();
         Helpers::setFlash('info', 'Bạn đã đăng xuất khỏi hệ thống.');
         Helpers::redirect(Helpers::url('dashboard'));
+    }
+
+    public function changePassword(): void
+    {
+        Auth::requireLogin();
+        $user = Auth::user();
+        $errors = [];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->verifyPostCsrfOrRedirect('change-password');
+            $currentPassword = (string) ($_POST['current_password'] ?? '');
+            $newPassword = (string) ($_POST['new_password'] ?? '');
+            $confirmPassword = (string) ($_POST['confirm_password'] ?? '');
+
+            if ($currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
+                $errors['form'] = 'Vui lòng nhập đầy đủ các trường mật khẩu.';
+            } elseif ($newPassword !== $confirmPassword) {
+                $errors['confirm_password'] = 'Xác nhận mật khẩu mới không khớp.';
+            } else {
+                try {
+                    Auth::changePassword($this->pdo, (int) $user['id'], $currentPassword, $newPassword);
+                    Helpers::setFlash('success', 'Đã đổi mật khẩu thành công.');
+                    Helpers::redirect(Helpers::url('dashboard'));
+                } catch (RuntimeException $e) {
+                    $errors['form'] = $e->getMessage();
+                }
+            }
+        }
+
+        $this->render('auth/change_password', [
+            'activeRoute' => 'change-password',
+            'errors' => $errors,
+        ], 'Đổi mật khẩu — Thư viện mini');
     }
 }

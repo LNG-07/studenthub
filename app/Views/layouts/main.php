@@ -68,6 +68,7 @@ if ($currentUser !== null) {
         <div class="auth-box">
             <?php if ($currentUser !== null): ?>
                 <span class="user-badge"><?= Helpers::e($currentUser['full_name']) ?></span>
+                <a class="btn btn-ghost btn-sm" href="<?= Helpers::e(Helpers::url('change-password')) ?>">Đổi mật khẩu</a>
                 <form method="post" action="<?= Helpers::e(Helpers::url('logout')) ?>" class="inline-form">
                     <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
                     <button type="submit" class="btn btn-ghost btn-sm">Đăng xuất</button>
