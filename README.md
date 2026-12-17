@@ -12,13 +12,13 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
 
 <!-- CONTRIBUTORS:START -->
 ### Bảng & biểu đồ mức độ đóng góp (tự động cập nhật từ lịch sử Git)
-*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-17 21:49 (UTC+7)** · Tổng: **24 commit** (non-merge), **8.035 dòng thêm** · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
+*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-17 22:02 (UTC+7)** · Tổng: **25 commit** (non-merge), **8.128 dòng thêm** · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
 
 | Thành viên | GitHub | Commit | Dòng thêm / xóa | Đóng góp dòng | Ngôn ngữ sử dụng (số dòng) |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| Trần Tấn Sang | `@sagntran` | 10 (41.7%) | `+5.444` / `-699` | `67.8%` `███████░░░` | PHP (4.530), CSS (1.122), JavaScript (183), SQL (126) |
-| Nguyễn Hữu Lâm | `@LNG-07` | 10 (41.7%) | `+2.205` / `-551` | `27.4%` `███░░░░░░░` | PHP (1.569), CSS (761), JavaScript (309), Apache (42) |
-| Nguyễn Trung Kiên | `@nguyentrungkienatt-coder` | 4 (16.7%) | `+386` / `-70` | `4.8%` `░░░░░░░░░░` | PHP (424), YAML (31), Markdown (1) |
+| Nguyễn Hữu Lâm | `@LNG-07` | 11 (44.0%) | `+2.298` / `-557` | `28.3%` `███░░░░░░░` | PHP (1.583), CSS (809), JavaScript (346), Apache (42) |
+| Trần Tấn Sang | `@sagntran` | 10 (40.0%) | `+5.444` / `-699` | `67.0%` `███████░░░` | PHP (4.530), CSS (1.122), JavaScript (183), SQL (126) |
+| Nguyễn Trung Kiên | `@nguyentrungkienatt-coder` | 4 (16.0%) | `+386` / `-70` | `4.7%` `░░░░░░░░░░` | PHP (424), YAML (31), Markdown (1) |
 | Nguyễn Quốc Vượng | — | 0 (0.0%) | `+0` / `-0` | `0.0%` `░░░░░░░░░░` | — |
 | Nguyễn Minh Hải | — | 0 (0.0%) | `+0` / `-0` | `0.0%` `░░░░░░░░░░` | — |
 | Nguyễn Huyền Diệu | — | 0 (0.0%) | `+0` / `-0` | `0.0%` `░░░░░░░░░░` | — |
@@ -26,17 +26,17 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
 ```mermaid
 xychart-beta
     title "Số dòng mã đóng góp (+dòng) theo thành viên"
-    x-axis ["Trần Tấn Sang", "Nguyễn Hữu Lâm", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Minh Hải", "Nguyễn Huyền Diệu"]
+    x-axis ["Nguyễn Hữu Lâm", "Trần Tấn Sang", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Minh Hải", "Nguyễn Huyền Diệu"]
     y-axis "Dòng thêm" 0 --> 5444
-    bar [5444, 2205, 386, 0, 0, 0]
+    bar [2298, 5444, 386, 0, 0, 0]
 ```
 
 ```mermaid
 xychart-beta
     title "Số lượng commit (non-merge) theo thành viên"
-    x-axis ["Trần Tấn Sang", "Nguyễn Hữu Lâm", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Minh Hải", "Nguyễn Huyền Diệu"]
-    y-axis "Commit" 0 --> 10
-    bar [10, 10, 4, 0, 0, 0]
+    x-axis ["Nguyễn Hữu Lâm", "Trần Tấn Sang", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Minh Hải", "Nguyễn Huyền Diệu"]
+    y-axis "Commit" 0 --> 11
+    bar [11, 10, 4, 0, 0, 0]
 ```
 <!-- CONTRIBUTORS:END -->
 
