@@ -23,6 +23,9 @@ final class BookController extends BaseController
         $categoryId = Helpers::inputInt($_GET, 'category_id');
         $availability = Helpers::inputStr($_GET, 'availability');
         $page = Helpers::inputInt($_GET, 'page', 1);
+        if ($availability !== '') {
+            $page = 1;
+        }
 
         $result = $bookModel->paginate($keyword, $categoryId, $availability, $page, 8);
 

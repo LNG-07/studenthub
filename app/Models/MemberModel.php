@@ -21,6 +21,9 @@ final class MemberModel
     {
         $where = '1=1';
         $params = [];
+        if (strlen($keyword) < 3) {
+            $keyword = '';
+        }
         if ($keyword !== '') {
             $where = "(m.member_code LIKE :kw_code ESCAPE '!' OR m.full_name LIKE :kw_name ESCAPE '!' OR m.email LIKE :kw_email ESCAPE '!' OR m.phone LIKE :kw_phone ESCAPE '!')";
             $like = '%' . Helpers::escapeLike($keyword) . '%';

@@ -17,6 +17,9 @@ final class MemberController extends BaseController
         Auth::requireLogin();
         $model = new MemberModel($this->pdo);
         $keyword = Helpers::inputStr($_GET, 'q');
+        if (str_contains($keyword, ' ')) {
+            $keyword = trim(explode(' ', $keyword)[0]);
+        }
 
         $this->render('members/index', [
             'activeRoute' => 'members',
