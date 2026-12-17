@@ -489,6 +489,50 @@ try {
     }
     check($obAfter === $obBefore, 'BaseController::render must clean output buffer on exception');
 
+    // 6i. Regression tests for full system overhaul (same-day loan, 1900/future year, formatVnd, overdue count, locked renew)
+    check(Helpers::formatVnd(0) === '0 đ', 'formatVnd(0) must include currency suffix');
+    check(empty(LibraryRules::validateLoanRequest('2026-12-17', '2026-12-17', 'active', 0, 1, false)), 'Same-day loan/return must be allowed');
+    $y1900 = LibraryRules::validateBook([
+        'category_id' => '1',
+        'isbn' => '978-604-123-456-7',
+        'title' => 'Sách cổ 1900',
+        'author' => 'Tác giả',
+        'publish_year' => '1900',
+        'total_copies' => '1',
+    ], 0, 2026);
+    check(empty($y1900['errors']), 'publish_year 1900 must be valid');
+    $yFuture = LibraryRules::validateBook([
+        'category_id' => '1',
+        'isbn' => '978-604-123-456-7',
+        'title' => 'Sách tương lai',
+        'author' => 'Tác giả',
+        'publish_year' => '2035',
+        'total_copies' => '1',
+    ], 0, 2026);
+    check(isset($yFuture['errors']['publish_year']), 'publish_year beyond currentYear+1 must be rejected');
+
+    // Dashboard overdue_loans must only count status='borrowed' (not returned loans with due_date < today)
+    $ovStats = $dashModel->getOverviewStats('2026-12-17');
+    $actualBorrowedOverdue = (int) $pdo->query("SELECT COUNT(*) FROM loans WHERE status = 'borrowed' AND due_date < '2026-12-17'")->fetchColumn();
+    check($ovStats['overdue_loans'] === $actualBorrowedOverdue, 'Dashboard overdue_loans must exclude returned loans');
+
+    // Locked member cannot renew an active loan in DB layer
+    $lockRenewLoanId = $loanModel->borrow((int) $availList[0]['id'], $mQuota, '2026-12-10', '2026-12-20');
+    $memberModel->toggleStatus($mQuota); // active -> locked
+    $lockedRenewBlocked = false;
+    try {
+        $loanModel->renew($lockRenewLoanId, 7, '2026-12-15');
+    } catch (RuntimeException $ex) {
+        $lockedRenewBlocked = true;
+    }
+    check($lockedRenewBlocked, 'LoanModel::renew must reject locked member');
+    $memberModel->toggleStatus($mQuota); // locked -> active
+    $loanModel->returnBook($lockRenewLoanId, '2026-12-15');
+
+    // AuthController::changePassword must still enforce CSRF
+    $authCtrlSrc = (string) file_get_contents($rootDir . '/app/Controllers/AuthController.php');
+    check(str_contains($authCtrlSrc, "verifyPostCsrfOrRedirect('change-password')"), 'AuthController::changePassword must verify CSRF');
+
     // 7. Contributor stats updater script (--dry-run)
     $statsScript = $rootDir . '/scripts/update-readme-stats.php';
     check(is_file($statsScript), 'Missing scripts/update-readme-stats.php');

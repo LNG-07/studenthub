@@ -29,7 +29,7 @@ final class DashboardModel
 
         $loanStmt = $this->pdo->prepare(
             "SELECT SUM(CASE WHEN status = 'borrowed' THEN 1 ELSE 0 END) AS active_loans,
-                    SUM(CASE WHEN due_date < :today THEN 1 ELSE 0 END) AS overdue_loans
+                    SUM(CASE WHEN status = 'borrowed' AND due_date < :today THEN 1 ELSE 0 END) AS overdue_loans
              FROM loans"
         );
         $loanStmt->execute([':today' => $today]);

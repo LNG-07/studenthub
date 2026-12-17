@@ -238,7 +238,7 @@ final class LoanModel
                 (string) $loan['loan_date'],
                 (string) $loan['due_date'],
                 (string) $loan['status'],
-                'active',
+                (string) $loan['member_status'],
                 $extraDays,
                 $today
             );

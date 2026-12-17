@@ -22,7 +22,7 @@ final class CategoryModel
                 FROM categories c
                 LEFT JOIN books b ON b.category_id = c.id
                 GROUP BY c.id, c.name, c.slug, c.description
-                ORDER BY c.id DESC';
+                ORDER BY c.name ASC';
         return $this->pdo->query($sql)->fetchAll();
     }
 

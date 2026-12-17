@@ -55,6 +55,7 @@ final class AuthController extends BaseController
         $errors = [];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->verifyPostCsrfOrRedirect('change-password');
             $currentPassword = is_string($_POST['current_password'] ?? null) ? $_POST['current_password'] : '';
             $newPassword = is_string($_POST['new_password'] ?? null) ? $_POST['new_password'] : '';
             $confirmPassword = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';

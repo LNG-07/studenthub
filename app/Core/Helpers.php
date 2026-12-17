@@ -104,9 +104,6 @@ final class Helpers
 
     public static function formatVnd(int $amount): string
     {
-        if ($amount === 0) {
-            return '0';
-        }
         return number_format($amount, 0, ',', '.') . ' đ';
     }
 

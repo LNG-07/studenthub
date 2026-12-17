@@ -120,9 +120,6 @@ $items = $result['items'];
         <?php if ($result['total_pages'] > 1): ?>
             <nav class="pagination" aria-label="Phân trang danh mục sách">
                 <?php for ($p = 1; $p <= $result['total_pages']; $p++): ?>
-                    <?php if ($p > 5) {
-                        break;
-                    } ?>
                     <a class="page-link <?= $p === $result['page'] ? 'is-active' : '' ?>"
                        href="<?= Helpers::e(Helpers::url('books', array_filter([
                            'q' => $filters['q'],
