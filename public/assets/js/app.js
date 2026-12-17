@@ -156,3 +156,32 @@ document.addEventListener('DOMContentLoaded', function () {
 
     window.addEventListener('beforeunload', stopCamera);
 });
+
+document.addEventListener('DOMContentLoaded', function () {
+    var toggleBtn = document.getElementById('theme-toggle');
+    if (!toggleBtn) {
+        return;
+    }
+
+    function syncThemeButton() {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        toggleBtn.textContent = isDark ? '☀️ Sáng' : '🌙 Tối';
+        toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    }
+
+    syncThemeButton();
+
+    toggleBtn.addEventListener('click', function () {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        var next = isDark ? 'light' : 'dark';
+        if (next === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+        }
+        try {
+            localStorage.setItem('studenthub_theme', next);
+        } catch (e) {}
+        syncThemeButton();
+    });
+});

@@ -125,11 +125,11 @@ try {
     check($stats['total_members'] >= 6, 'Seed must have >= 6 members');
     check($stats['active_loans'] >= 2, 'Seed must have active loans');
 
-    // Check password hash in seed works for admin / Admin@123
+    // Check password hash in seed works for admin / 1234
     $stmt = $pdo->prepare('SELECT password_hash FROM users WHERE username = :u');
     $stmt->execute([':u' => 'admin']);
     $adminRow = $stmt->fetch();
-    check($adminRow !== false && password_verify('Admin@123', $adminRow['password_hash']), 'Admin seed password must verify with Admin@123');
+    check($adminRow !== false && password_verify('1234', $adminRow['password_hash']), 'Admin seed password must verify with 1234');
 
     // Test borrowing last available copy + concurrent exhaustion
     $catId = (int) $catModel->all()[0]['id'];
@@ -283,9 +283,9 @@ try {
     // 6d. Change password (Auth::changePassword) & 72-byte limit
     $adminRow = $pdo->query("SELECT id FROM users WHERE username = 'admin' LIMIT 1")->fetch();
     $adminId = (int) $adminRow['id'];
-    \App\Core\Auth::changePassword($pdo, $adminId, 'Admin@123', 'NewPass@456');
+    \App\Core\Auth::changePassword($pdo, $adminId, '1234', 'NewPass@456');
     check(\App\Core\Auth::attempt($pdo, 'admin', 'NewPass@456') === true, 'Auth must succeed with updated password');
-    check(\App\Core\Auth::attempt($pdo, 'admin', 'Admin@123') === false, 'Old password must no longer work');
+    check(\App\Core\Auth::attempt($pdo, 'admin', '1234') === false, 'Old password must no longer work');
 
     $tooLongPass = false;
     try {

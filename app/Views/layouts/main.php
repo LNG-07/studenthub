@@ -42,7 +42,8 @@ if ($currentUser !== null) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= Helpers::e($pageTitle ?? 'Hệ thống quản lý thư viện mini') ?></title>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/theme.js?v=<?= (int) @filemtime(BASE_PATH . '/public/assets/js/theme.js') ?>"></script>
+    <link rel="stylesheet" href="assets/css/style.css?v=<?= (int) @filemtime(BASE_PATH . '/public/assets/css/style.css') ?>">
 </head>
 <body>
 <header class="topbar">
@@ -66,6 +67,7 @@ if ($currentUser !== null) {
         </nav>
 
         <div class="auth-box">
+            <button type="button" class="btn btn-ghost btn-sm theme-toggle" id="theme-toggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối">🌙 Tối</button>
             <?php if ($currentUser !== null): ?>
                 <span class="user-badge"><?= Helpers::e($currentUser['full_name']) ?></span>
                 <a class="btn btn-ghost btn-sm" href="<?= Helpers::e(Helpers::url('change-password')) ?>">Đổi mật khẩu</a>
@@ -98,6 +100,6 @@ if ($currentUser !== null) {
         <span>PHP 8 · PDO · MySQL utf8mb4 · Mô hình MVC</span>
     </div>
 </footer>
-<script src="assets/js/app.js" defer></script>
+<script src="assets/js/app.js?v=<?= (int) @filemtime(BASE_PATH . '/public/assets/js/app.js') ?>" defer></script>
 </body>
 </html>

@@ -19,6 +19,54 @@
     --shadow-md: 0 6px 16px rgba(15, 41, 62, 0.08), 0 2px 4px rgba(15, 41, 62, 0.04);
 }
 
+[data-theme="dark"] {
+    --bg-canvas: #0b1220;
+    --bg-surface: #111b2e;
+    --bg-inset: #16233a;
+    --text-main: #e6edf6;
+    --text-muted: #9fb0c7;
+    --border: #253652;
+    --accent: #38bdf8;
+    --accent-hover: #7dd3fc;
+    --ok-bg: #103224;
+    --ok-text: #6ee7b7;
+    --warn-bg: #3b2a10;
+    --warn-text: #fcd34d;
+    --danger-bg: #3b151a;
+    --danger-text: #fca5a5;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .btn-primary {
+    color: #0b1220;
+}
+
+[data-theme="dark"] .topbar {
+    background: rgba(17, 27, 46, 0.92);
+}
+
+[data-theme="dark"] .kpi-card.kpi-warn {
+    background: #2b2110;
+    border-color: #b45309;
+    border-top-color: #f59e0b;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+    background: var(--bg-inset);
+    color: var(--text-main);
+    border-color: var(--border);
+}
+
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
 * {
     box-sizing: border-box;
 }
