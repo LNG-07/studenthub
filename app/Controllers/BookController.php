@@ -8,6 +8,7 @@ use App\Core\Helpers;
 use App\Core\LibraryRules;
 use App\Models\BookModel;
 use App\Models\CategoryModel;
+use App\Models\LoanModel;
 use RuntimeException;
 
 final class BookController extends BaseController
@@ -34,6 +35,26 @@ final class BookController extends BaseController
                 'availability' => $availability,
             ],
         ], 'Danh mục sách — Thư viện mini');
+    }
+
+    public function detail(): void
+    {
+        $bookModel = new BookModel($this->pdo);
+        $id = Helpers::inputInt($_GET, 'id');
+        $book = $id > 0 ? $bookModel->find($id) : null;
+        if ($book === null) {
+            Helpers::setFlash('error', 'Không tìm thấy đầu sách yêu cầu.');
+            Helpers::redirect(Helpers::url('books'));
+        }
+
+        $loans = Auth::check() ? (new LoanModel($this->pdo))->listByBook($id) : [];
+
+        $this->render('books/detail', [
+            'activeRoute' => 'books',
+            'book' => $book,
+            'loans' => $loans,
+            'today' => date('Y-m-d'),
+        ], (string) $book['title'] . ' — Thư viện mini');
     }
 
     public function form(): void

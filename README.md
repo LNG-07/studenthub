@@ -11,10 +11,10 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
 - Nguyễn Huyền Diệu — MSSV: `225001980` — *Giao diện HTML/CSS/JS & Kiểm thử tích hợp*
 
 ## 2. Chức năng đã hoàn thiện
-- **Tổng quan (Dashboard):** Thống kê số đầu sách, tổng bản in, số bản sẵn sàng mượn, số độc giả, phiếu đang mượn/quá hạn và danh sách phiếu quá hạn cần nhắc trả.
-- **Quản lý sách & Thể loại:** Tra cứu theo từ khóa (tên sách, tác giả, ISBN), lọc theo thể loại và tình trạng tồn kho, phân trang; thêm/sửa/xóa sách kèm tải ảnh bìa an toàn (`storage/uploads/`) và bảo toàn số bản đang cho mượn.
-- **Quản lý độc giả:** Đăng ký, cập nhật thông tin, khóa/mở thẻ thư viện và xem lịch sử mượn trả của từng độc giả.
-- **Nghiệp vụ Mượn / Trả sách:** Kiểm tra thẻ hoạt động, hạn mức tối đa 5 cuốn/độc giả, chống mượn trùng cùng 1 đầu sách chưa trả, giao dịch nguyên tử (PDO Transaction) trừ/cộng tồn kho an toàn và tự động tính phí trễ hạn (`5.000 đ/ngày`).
+- **Tổng quan (Dashboard):** Thống kê số đầu sách, tổng bản in, số bản sẵn sàng mượn, số độc giả, phiếu đang mượn/quá hạn, thanh tra cứu sách nhanh, thẻ KPI điều hướng nhanh và danh sách phiếu quá hạn cần nhắc trả.
+- **Quản lý sách & Thể loại:** Tra cứu theo từ khóa (tên sách, tác giả, ISBN), lọc theo thể loại và tình trạng tồn kho, phân trang, trang chi tiết đầu sách kèm lịch sử mượn; thêm/sửa/xóa sách kèm tải ảnh bìa an toàn (`storage/uploads/`) và bảo toàn số bản đang cho mượn.
+- **Quản lý độc giả:** Đăng ký, cập nhật thông tin, khóa/mở thẻ thư viện nhanh 1-click và xem lịch sử mượn trả của từng độc giả.
+- **Nghiệp vụ Mượn / Trả sách:** Kiểm tra thẻ hoạt động, hạn mức tối đa 5 cuốn/độc giả, chống mượn trùng cùng 1 đầu sách chưa trả, giao dịch nguyên tử (PDO Transaction), gia hạn phiếu mượn (+7 ngày khi chưa quá hạn), tự động tính phí trễ hạn (`5.000 đ/ngày`) và xuất danh sách phiếu mượn ra file CSV (hỗ trợ UTF-8 Excel, chống CSV Formula Injection).
 - **Xác thực & Bảo mật:** Đăng nhập phiên thủ thư (`admin` / `Admin@123`), Prepared Statements chống SQLi, escape đầu ra chống XSS, CSRF token cho mọi yêu cầu ghi, kiểm tra MIME thực tế khi upload ảnh và chống Path Traversal.
 
 ## 3. Công nghệ sử dụng

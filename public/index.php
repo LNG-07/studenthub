@@ -22,6 +22,7 @@ try {
     match ($route) {
         'dashboard' => (new DashboardController($pdo))->index(),
         'books' => (new BookController($pdo))->index(),
+        'book-detail' => (new BookController($pdo))->detail(),
         'book-form' => (new BookController($pdo))->form(),
         'book-save' => (new BookController($pdo))->save(),
         'book-delete' => (new BookController($pdo))->delete(),
@@ -33,10 +34,13 @@ try {
         'member-form' => (new MemberController($pdo))->form(),
         'member-save' => (new MemberController($pdo))->save(),
         'member-delete' => (new MemberController($pdo))->delete(),
+        'member-toggle' => (new MemberController($pdo))->toggleStatus(),
         'loans' => (new LoanController($pdo))->index(),
         'loan-create' => (new LoanController($pdo))->create(),
         'loan-store' => (new LoanController($pdo))->store(),
         'loan-return' => (new LoanController($pdo))->returnBook(),
+        'loan-renew' => (new LoanController($pdo))->renew(),
+        'loans-export' => (new LoanController($pdo))->exportCsv(),
         'login' => (new AuthController($pdo))->login(),
         'logout' => (new AuthController($pdo))->logout(),
         default => (static function (): void {

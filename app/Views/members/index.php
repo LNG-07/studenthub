@@ -70,6 +70,11 @@ $csrf = Helpers::csrfToken();
                                     <a class="btn btn-sm btn-secondary" href="<?= Helpers::e(Helpers::url('loan-create', ['member_id' => $m['id']])) ?>">Mượn sách</a>
                                 <?php endif; ?>
                                 <a class="btn btn-sm btn-ghost" href="<?= Helpers::e(Helpers::url('member-form', ['id' => $m['id']])) ?>">Hồ sơ / Sửa</a>
+                                <form method="post" action="<?= Helpers::e(Helpers::url('member-toggle')) ?>" class="inline-form" data-confirm="<?= $m['status'] === 'active' ? 'Khóa thẻ độc giả này?' : 'Mở khóa thẻ độc giả này?' ?>">
+                                    <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                                    <input type="hidden" name="id" value="<?= Helpers::e($m['id']) ?>">
+                                    <button type="submit" class="btn btn-sm btn-ghost"><?= $m['status'] === 'active' ? 'Khóa thẻ' : 'Mở thẻ' ?></button>
+                                </form>
                                 <form method="post" action="<?= Helpers::e(Helpers::url('member-delete')) ?>" class="inline-form" data-confirm="Xác nhận xóa độc giả này?">
                                     <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
                                     <input type="hidden" name="id" value="<?= Helpers::e($m['id']) ?>">

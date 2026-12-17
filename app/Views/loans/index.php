@@ -18,6 +18,7 @@ $tabs = [
         <p class="muted">Ghi nhận giao dịch mượn trả nguyên tử và tự động tính phí trễ hạn (5.000 đ/ngày).</p>
     </div>
     <div class="actions">
+        <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('loans-export', ['filter' => $filter, 'q' => $keyword])) ?>">Xuất CSV</a>
         <a class="btn btn-primary" href="<?= Helpers::e(Helpers::url('loan-create')) ?>">+ Lập phiếu mượn</a>
     </div>
 </section>
@@ -96,6 +97,14 @@ $tabs = [
                             <td class="num tabular"><?= Helpers::e(Helpers::formatVnd($estFine)) ?></td>
                             <td class="num row-actions">
                                 <?php if ($isBorrowed): ?>
+                                    <?php if ($overdueDays === 0): ?>
+                                        <form method="post" action="<?= Helpers::e(Helpers::url('loan-renew')) ?>" class="inline-form" data-confirm="Gia hạn phiếu mượn này thêm 7 ngày?">
+                                            <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                                            <input type="hidden" name="id" value="<?= Helpers::e($loan['id']) ?>">
+                                            <input type="hidden" name="days" value="7">
+                                            <button type="submit" class="btn btn-sm btn-secondary">Gia hạn +7d</button>
+                                        </form>
+                                    <?php endif; ?>
                                     <form method="post" action="<?= Helpers::e(Helpers::url('loan-return')) ?>" class="inline-form" data-confirm="Xác nhận độc giả đã trả cuốn sách này?">
                                         <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
                                         <input type="hidden" name="id" value="<?= Helpers::e($loan['id']) ?>">

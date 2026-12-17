@@ -317,4 +317,59 @@ final class LibraryRules
     {
         return preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/', $filename) === 1;
     }
+
+    /**
+     * Kiểm tra điều kiện gia hạn phiếu mượn (Pure Core).
+     *
+     * @return array{new_due_date: ?string, error: ?string}
+     */
+    public static function validateRenewal(
+        string $loanDate,
+        string $dueDate,
+        string $loanStatus,
+        string $memberStatus,
+        int $extraDays,
+        string $today
+    ): array {
+        if ($loanStatus !== 'borrowed') {
+            return ['new_due_date' => null, 'error' => 'Chỉ có thể gia hạn phiếu đang mượn.'];
+        }
+        if ($memberStatus !== 'active') {
+            return ['new_due_date' => null, 'error' => 'Thẻ độc giả đang bị khóa, không thể gia hạn.'];
+        }
+        if ($extraDays < 1 || $extraDays > 30) {
+            return ['new_due_date' => null, 'error' => 'Số ngày gia hạn phải từ 1 đến 30 ngày.'];
+        }
+        if (self::calculateOverdueDays($dueDate, $today) > 0) {
+            return ['new_due_date' => null, 'error' => 'Phiếu đã quá hạn không thể gia hạn, vui lòng làm thủ tục trả sách.'];
+        }
+
+        $loanDt = self::parseIsoDate($loanDate);
+        $dueDt = self::parseIsoDate($dueDate);
+        if ($loanDt === null || $dueDt === null) {
+            return ['new_due_date' => null, 'error' => 'Ngày mượn hoặc hạn trả không hợp lệ.'];
+        }
+
+        $newDueDt = $dueDt->modify('+' . $extraDays . ' days');
+        $totalDays = (int) $loanDt->diff($newDueDt)->format('%r%a');
+        if ($totalDays > self::MAX_LOAN_DAYS) {
+            return [
+                'new_due_date' => null,
+                'error' => 'Tổng thời hạn mượn sau gia hạn không được vượt quá ' . self::MAX_LOAN_DAYS . ' ngày.',
+            ];
+        }
+
+        return ['new_due_date' => $newDueDt->format('Y-m-d'), 'error' => null];
+    }
+
+    /**
+     * Phòng chống CSV Formula Injection (CWE-1236) khi mở bằng Excel/Calc.
+     */
+    public static function csvSafeCell(string $value): string
+    {
+        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $value;
+        }
+        return $value;
+    }
 }

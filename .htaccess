@@ -1,7 +1,18 @@
 Options -Indexes
 
+# Chặn truy cập tệp ẩn (.git, .env, .htaccess...) ngay cả khi mod_rewrite bị tắt
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    # Chặn truy cập trực tiếp vào các tệp ẩn (.git, .env, ...)
+    # Chặn truy cập trực tiếp vào các tệp/thư mục ẩn ở mọi cấp (.git/HEAD, ...)
     RewriteRule (^|/)\. - [F,L]
 </IfModule>

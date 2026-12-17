@@ -22,27 +22,46 @@ $isLoggedIn = Auth::check();
     </div>
 </section>
 
+<form method="get" action="index.php" class="quick-search" role="search" aria-label="Tra cứu sách nhanh">
+    <input type="hidden" name="route" value="books">
+    <input type="text" name="q" placeholder="Tra cứu nhanh sách theo tên, tác giả hoặc mã ISBN...">
+    <button type="submit" class="btn btn-primary">Tìm sách</button>
+</form>
+
 <section class="kpi-grid" aria-label="Chỉ số tổng quan">
-    <article class="kpi-card">
+    <a class="kpi-card" href="<?= Helpers::e(Helpers::url('books')) ?>">
         <span class="kpi-label">Đầu sách hiện có</span>
         <strong class="kpi-value tabular"><?= Helpers::e($stats['total_titles']) ?></strong>
         <span class="kpi-sub tabular">Tổng <?= Helpers::e($stats['total_copies']) ?> bản in</span>
-    </article>
-    <article class="kpi-card">
+    </a>
+    <a class="kpi-card" href="<?= Helpers::e(Helpers::url('books', ['availability' => 'available'])) ?>">
         <span class="kpi-label">Bản sẵn sàng mượn</span>
         <strong class="kpi-value tabular"><?= Helpers::e($stats['available_copies']) ?></strong>
         <span class="kpi-sub tabular">Đang lưu hành tại kho</span>
-    </article>
-    <article class="kpi-card">
-        <span class="kpi-label">Độc giả đăng ký</span>
-        <strong class="kpi-value tabular"><?= Helpers::e($stats['total_members']) ?></strong>
-        <span class="kpi-sub">Thẻ thư viện đang quản lý</span>
-    </article>
-    <article class="kpi-card <?= $stats['overdue_loans'] > 0 ? 'kpi-warn' : '' ?>">
-        <span class="kpi-label">Đang mượn / Quá hạn</span>
-        <strong class="kpi-value tabular"><?= Helpers::e($stats['active_loans']) ?> / <?= Helpers::e($stats['overdue_loans']) ?></strong>
-        <span class="kpi-sub">Phạt trễ hạn: 5.000 đ/ngày</span>
-    </article>
+    </a>
+    <?php if ($isLoggedIn): ?>
+        <a class="kpi-card" href="<?= Helpers::e(Helpers::url('members')) ?>">
+            <span class="kpi-label">Độc giả đăng ký</span>
+            <strong class="kpi-value tabular"><?= Helpers::e($stats['total_members']) ?></strong>
+            <span class="kpi-sub">Thẻ thư viện đang quản lý</span>
+        </a>
+        <a class="kpi-card <?= $stats['overdue_loans'] > 0 ? 'kpi-warn' : '' ?>" href="<?= Helpers::e(Helpers::url('loans', ['filter' => $stats['overdue_loans'] > 0 ? 'overdue' : 'borrowed'])) ?>">
+            <span class="kpi-label">Đang mượn / Quá hạn</span>
+            <strong class="kpi-value tabular"><?= Helpers::e($stats['active_loans']) ?> / <?= Helpers::e($stats['overdue_loans']) ?></strong>
+            <span class="kpi-sub">Phạt trễ hạn: 5.000 đ/ngày</span>
+        </a>
+    <?php else: ?>
+        <article class="kpi-card">
+            <span class="kpi-label">Độc giả đăng ký</span>
+            <strong class="kpi-value tabular"><?= Helpers::e($stats['total_members']) ?></strong>
+            <span class="kpi-sub">Thẻ thư viện đang quản lý</span>
+        </article>
+        <article class="kpi-card <?= $stats['overdue_loans'] > 0 ? 'kpi-warn' : '' ?>">
+            <span class="kpi-label">Đang mượn / Quá hạn</span>
+            <strong class="kpi-value tabular"><?= Helpers::e($stats['active_loans']) ?> / <?= Helpers::e($stats['overdue_loans']) ?></strong>
+            <span class="kpi-sub">Phạt trễ hạn: 5.000 đ/ngày</span>
+        </article>
+    <?php endif; ?>
 </section>
 
 <section class="panel-grid">
@@ -109,7 +128,7 @@ $isLoggedIn = Auth::check();
                         <?php foreach ($recentBooks as $book): ?>
                             <tr>
                                 <td>
-                                    <strong><?= Helpers::e($book['title']) ?></strong>
+                                    <strong><a class="book-title-link" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $book['id']])) ?>"><?= Helpers::e($book['title']) ?></a></strong>
                                     <div class="muted small"><?= Helpers::e($book['author']) ?></div>
                                 </td>
                                 <td><?= Helpers::e($book['category_name']) ?></td>

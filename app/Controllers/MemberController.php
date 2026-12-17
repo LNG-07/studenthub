@@ -102,4 +102,22 @@ final class MemberController extends BaseController
 
         Helpers::redirect(Helpers::url('members'));
     }
+
+    public function toggleStatus(): void
+    {
+        Auth::requireLogin();
+        $this->verifyPostCsrfOrRedirect('members');
+
+        $id = Helpers::inputInt($_POST, 'id');
+        $memberModel = new MemberModel($this->pdo);
+        try {
+            $next = $memberModel->toggleStatus($id);
+            $msg = $next === 'locked' ? 'Đã khóa thẻ độc giả.' : 'Đã mở khóa thẻ độc giả.';
+            Helpers::setFlash('success', $msg);
+        } catch (RuntimeException $e) {
+            Helpers::setFlash('error', $e->getMessage());
+        }
+
+        Helpers::redirect(Helpers::url('members'));
+    }
 }

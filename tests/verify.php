@@ -240,6 +240,45 @@ try {
     foreach ($borrowedIds as $lid) {
         $loanModel->returnBook($lid, '2026-12-12');
     }
+
+    // 6. Bug fixes & Practical Features Tests (Renewal, Book Detail Loans, CSV Formula Defense, Toggle Status, .htaccess)
+    $rootHtaccess = is_file($rootDir . '/.htaccess') ? (string) file_get_contents($rootDir . '/.htaccess') : '';
+    check(str_contains($rootHtaccess, '<FilesMatch'), 'Root .htaccess must include <FilesMatch> fallback when mod_rewrite is off');
+    check(is_file($rootDir . '/storage/.htaccess'), 'storage/.htaccess must exist to protect storage directory');
+
+    // 6a. CSV Formula Injection defense (CWE-1236)
+    check(LibraryRules::csvSafeCell('=CMD()') === "'=CMD()", 'CSV cell starting with = must be neutralized');
+    check(LibraryRules::csvSafeCell('+1+2') === "'+1+2", 'CSV cell starting with + must be neutralized');
+    check(LibraryRules::csvSafeCell('@SUM(A1)') === "'@SUM(A1)", 'CSV cell starting with @ must be neutralized');
+    check(LibraryRules::csvSafeCell('Nguyễn Trung Kiên') === 'Nguyễn Trung Kiên', 'Normal UTF-8 CSV cell must remain untouched');
+
+    // 6b. Pure Core renewal rules
+    $renOk = LibraryRules::validateRenewal('2026-12-01', '2026-12-15', 'borrowed', 'active', 7, '2026-12-12');
+    check($renOk['error'] === null && $renOk['new_due_date'] === '2026-12-22', 'Valid renewal must extend due_date by 7 days');
+
+    $renOverdue = LibraryRules::validateRenewal('2026-12-01', '2026-12-10', 'borrowed', 'active', 7, '2026-12-12');
+    check($renOverdue['error'] !== null, 'Overdue loan must not be renewable');
+
+    $renLocked = LibraryRules::validateRenewal('2026-12-01', '2026-12-15', 'borrowed', 'locked', 7, '2026-12-12');
+    check($renLocked['error'] !== null, 'Locked member must not renew loan');
+
+    $renExceed = LibraryRules::validateRenewal('2026-12-01', '2027-01-28', 'borrowed', 'active', 7, '2026-12-12');
+    check($renExceed['error'] !== null, 'Renewal exceeding 60 total days must be rejected');
+
+    // 6c. DB integration: renew loan + listByBook + member toggleStatus
+    $renewLoanId = $loanModel->borrow((int) $availList[0]['id'], $mQuota, '2026-12-10', '2026-12-20', 'Test gia hạn');
+    $newDue = $loanModel->renew($renewLoanId, 7, '2026-12-15');
+    check($newDue === '2026-12-27', 'DB renew must return new due date 2026-12-27');
+
+    $bookLoans = $loanModel->listByBook((int) $availList[0]['id']);
+    check(count($bookLoans) >= 1, 'listByBook must return active/history loans for the book');
+
+    $loanModel->returnBook($renewLoanId, '2026-12-16');
+
+    $toggledTo = $memberModel->toggleStatus($mQuota);
+    check($toggledTo === 'locked', 'toggleStatus must switch active -> locked');
+    $toggledBack = $memberModel->toggleStatus($mQuota);
+    check($toggledBack === 'active', 'toggleStatus must switch locked -> active');
 } finally {
     if (isset($pdo)) {
         $pdo = null;

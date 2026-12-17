@@ -206,4 +206,72 @@ final class LoanModel
             throw new RuntimeException('Không thể ghi nhận trả sách: ' . $e->getMessage(), 0, $e);
         }
     }
+
+    public function renew(int $loanId, int $extraDays = 7, string $today = ''): string
+    {
+        $today = $today !== '' ? $today : date('Y-m-d');
+
+        $this->pdo->beginTransaction();
+        try {
+            $sql = 'SELECT l.id, l.loan_date, l.due_date, l.status, m.status AS member_status
+                    FROM loans l
+                    INNER JOIN members m ON m.id = l.member_id
+                    WHERE l.id = :id LIMIT 1';
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute([':id' => $loanId]);
+            $loan = $stmt->fetch();
+            if (!is_array($loan)) {
+                throw new RuntimeException('Không tìm thấy phiếu mượn.');
+            }
+
+            $check = LibraryRules::validateRenewal(
+                (string) $loan['loan_date'],
+                (string) $loan['due_date'],
+                (string) $loan['status'],
+                (string) $loan['member_status'],
+                $extraDays,
+                $today
+            );
+            if ($check['error'] !== null || $check['new_due_date'] === null) {
+                throw new RuntimeException((string) $check['error']);
+            }
+
+            $upd = $this->pdo->prepare("UPDATE loans SET due_date = :due_date WHERE id = :id AND status = 'borrowed'");
+            $upd->execute([
+                ':due_date' => $check['new_due_date'],
+                ':id' => $loanId,
+            ]);
+            if ($upd->rowCount() !== 1) {
+                throw new RuntimeException('Không thể cập nhật hạn trả cho phiếu mượn này.');
+            }
+
+            $this->pdo->commit();
+            return $check['new_due_date'];
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            if ($e instanceof RuntimeException) {
+                throw $e;
+            }
+            throw new RuntimeException('Không thể gia hạn phiếu mượn: ' . $e->getMessage(), 0, $e);
+        }
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function listByBook(int $bookId): array
+    {
+        $sql = 'SELECT l.id, l.loan_code, l.loan_date, l.due_date, l.return_date, l.status, l.fine_amount,
+                       m.member_code, m.full_name AS member_name
+                FROM loans l
+                INNER JOIN members m ON m.id = l.member_id
+                WHERE l.book_id = :book_id
+                ORDER BY l.id DESC
+                LIMIT 20';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':book_id' => $bookId]);
+        return $stmt->fetchAll();
+    }
 }

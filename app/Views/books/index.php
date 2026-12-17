@@ -85,7 +85,7 @@ $items = $result['items'];
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <strong><?= Helpers::e($book['title']) ?></strong>
+                                <strong><a class="book-title-link" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $book['id']])) ?>"><?= Helpers::e($book['title']) ?></a></strong>
                                 <div class="muted small">Tác giả: <?= Helpers::e($book['author']) ?> · ISBN: <span class="mono"><?= Helpers::e($book['isbn']) ?></span></div>
                                 <?php if (!empty($book['publisher']) || !empty($book['publish_year'])): ?>
                                     <div class="muted small"><?= Helpers::e($book['publisher'] ?? '—') ?><?= !empty($book['publish_year']) ? ' (' . Helpers::e($book['publish_year']) . ')' : '' ?></div>

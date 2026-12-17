@@ -61,7 +61,7 @@ $csrf = Helpers::csrfToken();
 </section>
 
 <?php if ($isEdit): ?>
-<section class="card" style="margin-top: 16px;">
+<section class="card mt-16">
     <div class="card-head">
         <h2>Lịch sử mượn / trả sách</h2>
     </div>

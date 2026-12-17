@@ -118,4 +118,16 @@ final class MemberModel
         $del = $this->pdo->prepare('DELETE FROM members WHERE id = :id');
         $del->execute([':id' => $id]);
     }
+
+    public function toggleStatus(int $id): string
+    {
+        $member = $this->find($id);
+        if ($member === null) {
+            throw new RuntimeException('Không tìm thấy độc giả.');
+        }
+        $nextStatus = $member['status'] === 'active' ? 'locked' : 'active';
+        $stmt = $this->pdo->prepare('UPDATE members SET status = :status WHERE id = :id');
+        $stmt->execute([':status' => $nextStatus, ':id' => $id]);
+        return $nextStatus;
+    }
 }
