@@ -1,0 +1,121 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Auth;
+use App\Core\Helpers;
+use App\Core\LibraryRules;
+use App\Models\BookModel;
+use App\Models\LoanModel;
+use App\Models\MemberModel;
+use RuntimeException;
+
+final class LoanController extends BaseController
+{
+    public function index(): void
+    {
+        Auth::requireLogin();
+        $loanModel = new LoanModel($this->pdo);
+
+        $filter = Helpers::inputStr($_GET, 'filter', 'all');
+        if (!in_array($filter, ['all', 'borrowed', 'overdue', 'returned'], true)) {
+            $filter = 'all';
+        }
+        $keyword = Helpers::inputStr($_GET, 'q');
+        $today = date('Y-m-d');
+
+        $this->render('loans/index', [
+            'activeRoute' => 'loans',
+            'loans' => $loanModel->listLoans($filter, $keyword, $today),
+            'filter' => $filter,
+            'keyword' => $keyword,
+            'today' => $today,
+        ], 'Phiếu mượn trả — Thư viện mini');
+    }
+
+    public function create(): void
+    {
+        Auth::requireLogin();
+        $bookModel = new BookModel($this->pdo);
+        $memberModel = new MemberModel($this->pdo);
+
+        $today = date('Y-m-d');
+        $defaultDue = date('Y-m-d', strtotime('+' . LibraryRules::DEFAULT_LOAN_DAYS . ' days'));
+
+        $this->render('loans/create', [
+            'activeRoute' => 'loans',
+            'books' => $bookModel->availableBooks(),
+            'members' => $memberModel->activeMembers(),
+            'form' => [
+                'member_id' => Helpers::inputInt($_GET, 'member_id'),
+                'book_id' => Helpers::inputInt($_GET, 'book_id'),
+                'loan_date' => $today,
+                'due_date' => $defaultDue,
+                'note' => '',
+            ],
+            'error' => null,
+        ], 'Lập phiếu mượn — Thư viện mini');
+    }
+
+    public function store(): void
+    {
+        Auth::requireLogin();
+        $this->verifyPostCsrfOrRedirect('loans');
+
+        $memberId = Helpers::inputInt($_POST, 'member_id');
+        $bookId = Helpers::inputInt($_POST, 'book_id');
+        $loanDate = Helpers::inputStr($_POST, 'loan_date', date('Y-m-d'));
+        $dueDate = Helpers::inputStr($_POST, 'due_date');
+        $note = Helpers::inputStr($_POST, 'note');
+
+        $loanModel = new LoanModel($this->pdo);
+        try {
+            $loanModel->borrow($bookId, $memberId, $loanDate, $dueDate, $note);
+            Helpers::setFlash('success', 'Đã lập phiếu mượn và trừ tồn kho thành công.');
+            Helpers::redirect(Helpers::url('loans'));
+        } catch (RuntimeException $e) {
+            $bookModel = new BookModel($this->pdo);
+            $memberModel = new MemberModel($this->pdo);
+            $this->render('loans/create', [
+                'activeRoute' => 'loans',
+                'books' => $bookModel->availableBooks(),
+                'members' => $memberModel->activeMembers(),
+                'form' => [
+                    'member_id' => $memberId,
+                    'book_id' => $bookId,
+                    'loan_date' => $loanDate,
+                    'due_date' => $dueDate,
+                    'note' => $note,
+                ],
+                'error' => $e->getMessage(),
+            ], 'Lập phiếu mượn — Thư viện mini');
+        }
+    }
+
+    public function returnBook(): void
+    {
+        Auth::requireLogin();
+        $this->verifyPostCsrfOrRedirect('loans');
+
+        $id = Helpers::inputInt($_POST, 'id');
+        $today = date('Y-m-d');
+        $loanModel = new LoanModel($this->pdo);
+
+        try {
+            $result = $loanModel->returnBook($id, $today);
+            if ($result['fine_amount'] > 0) {
+                Helpers::setFlash(
+                    'warning',
+                    'Đã ghi nhận trả sách. Trễ hạn ' . $result['overdue_days'] . ' ngày — Tiền phạt: ' . Helpers::formatVnd($result['fine_amount']) . '.'
+                );
+            } else {
+                Helpers::setFlash('success', 'Đã ghi nhận trả sách đúng hạn.');
+            }
+        } catch (RuntimeException $e) {
+            Helpers::setFlash('error', $e->getMessage());
+        }
+
+        Helpers::redirect(Helpers::url('loans'));
+    }
+}

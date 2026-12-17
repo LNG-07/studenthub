@@ -1,0 +1,256 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Bộ kiểm thử tự động Zero-Fixture (Pure Core + Integration MVC/PDO/Transaction + 7V Security)
+ */
+
+$rootDir = dirname(__DIR__);
+$failures = [];
+$assertions = 0;
+
+function check(bool $cond, string $message): void
+{
+    global $failures, $assertions;
+    $assertions++;
+    if (!$cond) {
+        $failures[] = $message;
+    }
+}
+
+// 1. Pre-flight: PHP syntax lint toàn bộ file .php trong dự án
+$rii = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($rootDir, FilesystemIterator::SKIP_DOTS));
+foreach ($rii as $file) {
+    if ($file->isFile() && $file->getExtension() === 'php') {
+        $path = $file->getPathname();
+        if (str_contains($path, DIRECTORY_SEPARATOR . '.git' . DIRECTORY_SEPARATOR)) {
+            continue;
+        }
+        $out = [];
+        $code = 0;
+        exec('php -l ' . escapeshellarg($path) . ' 2>&1', $out, $code);
+        check($code === 0, 'Syntax error in ' . $path . ': ' . implode(' | ', $out));
+    }
+}
+
+// 2. Nạp bootstrap và Core
+$bootstrap = $rootDir . '/app/bootstrap.php';
+check(is_file($bootstrap), 'Missing app/bootstrap.php');
+if (!is_file($bootstrap)) {
+    fwrite(STDERR, "[RED] Bootstrap missing. Failures:\n- " . implode("\n- ", $failures) . "\n");
+    exit(1);
+}
+
+require_once $bootstrap;
+
+use App\Core\Database;
+use App\Core\Helpers;
+use App\Core\LibraryRules;
+use App\Models\BookModel;
+use App\Models\CategoryModel;
+use App\Models\DashboardModel;
+use App\Models\LoanModel;
+use App\Models\MemberModel;
+
+// 3. Pure Core unit checks (LibraryRules)
+check(LibraryRules::strLenUtf8('Nguyễn Trung Kiên') === 17, 'UTF-8 string length mismatch');
+check(LibraryRules::calculateOverdueDays('2026-12-01', '2026-12-01') === 0, 'Same day overdue must be 0');
+check(LibraryRules::calculateOverdueDays('2026-12-05', '2026-12-01') === 0, 'Before due date must be 0');
+check(LibraryRules::calculateOverdueDays('2026-12-01', '2026-12-06') === 5, 'Overdue 5 days expected');
+check(LibraryRules::calculateFine('2026-12-01', '2026-12-06') === 25000, 'Fine 5 * 5000 = 25000 expected');
+
+$bookErr = LibraryRules::validateBook([
+    'category_id' => '1',
+    'isbn' => '123',
+    'title' => '',
+    'author' => '',
+    'publish_year' => '1800',
+    'total_copies' => '2',
+], 3);
+check(isset($bookErr['errors']['title'], $bookErr['errors']['author'], $bookErr['errors']['isbn'], $bookErr['errors']['publish_year'], $bookErr['errors']['total_copies']), 'validateBook must reject invalid fields and copies < borrowed');
+
+$bookOk = LibraryRules::validateBook([
+    'category_id' => '1',
+    'isbn' => '978-604-123-456-7',
+    'title' => 'Lập trình Web PHP',
+    'author' => 'Nhóm 6',
+    'publisher' => 'NXB Giáo Dục',
+    'publish_year' => '2025',
+    'total_copies' => '5',
+    'shelf_location' => 'A1-02',
+], 2);
+check(empty($bookOk['errors']) && $bookOk['data']['available_copies'] === 3, 'validateBook must compute available_copies = new_total - borrowed');
+
+$loanMaxErr = LibraryRules::validateLoanRequest('2026-12-01', '2026-12-15', 'active', 5, 2, false);
+check(!empty($loanMaxErr), 'Must reject loan when activeLoanCount >= 5');
+
+$loanLockedErr = LibraryRules::validateLoanRequest('2026-12-01', '2026-12-15', 'locked', 0, 2, false);
+check(!empty($loanLockedErr), 'Must reject loan when member is locked');
+
+$loanDupErr = LibraryRules::validateLoanRequest('2026-12-01', '2026-12-15', 'active', 1, 2, true);
+check(!empty($loanDupErr), 'Must reject duplicate active loan of same book');
+
+$loanRangeErr = LibraryRules::validateLoanRequest('2026-12-15', '2026-12-10', 'active', 0, 2, false);
+check(!empty($loanRangeErr), 'Must reject due_date < loan_date');
+
+check(LibraryRules::isSafeUploadFilename('0123456789abcdef0123456789abcdef.jpg') === true, 'Safe upload filename rejected');
+check(LibraryRules::isSafeUploadFilename('../../config/database.example.php') === false, 'Path traversal must be rejected');
+check(LibraryRules::isSafeUploadFilename('shell.php') === false, 'Non-image extension must be rejected');
+
+$badUpload = LibraryRules::validateCoverUpload([
+    'error' => UPLOAD_ERR_OK,
+    'size' => 1024,
+    'name' => 'shell.php.jpg',
+    'tmp_name' => __FILE__,
+], 'application/x-php');
+check(!empty($badUpload['error']), 'Fake PHP image mime must be rejected');
+
+// 4. Integration DB (PDO SQLite in-memory/temp file)
+$tmpDb = sys_get_temp_dir() . '/studenthub_verify_' . bin2hex(random_bytes(6)) . '.sqlite';
+try {
+    $pdo = Database::connect([
+        'driver' => 'sqlite',
+        'sqlite_path' => $tmpDb,
+    ]);
+    Database::initSqliteSchema($pdo);
+
+    $catModel = new CategoryModel($pdo);
+    $bookModel = new BookModel($pdo);
+    $memberModel = new MemberModel($pdo);
+    $loanModel = new LoanModel($pdo);
+    $dashModel = new DashboardModel($pdo);
+
+    $stats = $dashModel->getOverviewStats('2026-12-17');
+    check($stats['total_titles'] >= 8, 'Seed must have >= 8 book titles');
+    check($stats['total_members'] >= 6, 'Seed must have >= 6 members');
+    check($stats['active_loans'] >= 2, 'Seed must have active loans');
+
+    // Check password hash in seed works for admin / Admin@123
+    $stmt = $pdo->prepare('SELECT password_hash FROM users WHERE username = :u');
+    $stmt->execute([':u' => 'admin']);
+    $adminRow = $stmt->fetch();
+    check($adminRow !== false && password_verify('Admin@123', $adminRow['password_hash']), 'Admin seed password must verify with Admin@123');
+
+    // Test borrowing last available copy + concurrent exhaustion
+    $catId = (int) $catModel->all()[0]['id'];
+    $newBookId = $bookModel->create([
+        'category_id' => $catId,
+        'isbn' => '9786049998887',
+        'title' => 'Kiểm thử phần mềm thực hành',
+        'author' => 'Trần Kiểm Chứng',
+        'publisher' => 'NXB ĐHQG',
+        'publish_year' => 2026,
+        'total_copies' => 1,
+        'available_copies' => 1,
+        'shelf_location' => 'C2-09',
+        'cover_image' => null,
+        'description' => 'Sách test tồn kho biên',
+    ]);
+    check($newBookId > 0, 'Create book failed');
+
+    $members = $memberModel->all();
+    $m1 = (int) $members[0]['id'];
+    $m2 = (int) $members[1]['id'];
+
+    $loanId = $loanModel->borrow($newBookId, $m1, '2026-12-01', '2026-12-10', 'Mượn test');
+    check($loanId > 0, 'Borrow last copy failed');
+
+    $bAfter = $bookModel->find($newBookId);
+    check((int) $bAfter['available_copies'] === 0, 'Available copies must decrement to 0');
+
+    $secondBorrowFailed = false;
+    try {
+        $loanModel->borrow($newBookId, $m2, '2026-12-02', '2026-12-12', 'Mượn vượt tồn kho');
+    } catch (RuntimeException $ex) {
+        $secondBorrowFailed = true;
+    }
+    check($secondBorrowFailed, 'Must block borrow when available_copies = 0');
+
+    // Cannot delete book or member with active loan
+    $delBookBlocked = false;
+    try {
+        $bookModel->delete($newBookId);
+    } catch (RuntimeException $ex) {
+        $delBookBlocked = true;
+    }
+    check($delBookBlocked, 'Must block deleting book with active loan');
+
+    // Return book with 5 days overdue -> fine = 25000
+    $retResult = $loanModel->returnBook($loanId, '2026-12-15');
+    check($retResult['fine_amount'] === 25000, 'Return fine mismatch: ' . var_export($retResult, true));
+
+    $bReturned = $bookModel->find($newBookId);
+    check((int) $bReturned['available_copies'] === 1, 'Available copies must restore to 1 on return');
+
+    // Double return must fail atomically without incrementing available_copies to 2
+    $doubleReturnFailed = false;
+    try {
+        $loanModel->returnBook($loanId, '2026-12-15');
+    } catch (RuntimeException $ex) {
+        $doubleReturnFailed = true;
+    }
+    check($doubleReturnFailed, 'Double return must be rejected');
+    $bAfterDouble = $bookModel->find($newBookId);
+    check((int) $bAfterDouble['available_copies'] === 1, 'Available copies must remain 1 after rejected double return');
+
+    // Cleanup test book/loan before counting
+    // Note: loan history remains, so deleting category with books must also be blocked
+    $delCatBlocked = false;
+    try {
+        $catModel->delete($catId);
+    } catch (RuntimeException $ex) {
+        $delCatBlocked = true;
+    }
+    check($delCatBlocked, 'Must block deleting category that still has books');
+
+    // 5. 7-Vector Adversarial Tests (C')
+    // 5a. Array injection / Null / Type safety (must not throw warnings/TypeError)
+    check(Helpers::inputStr(['q' => ['nested' => 'x']], 'q', 'fallback') === 'fallback', 'inputStr must ignore array payload');
+    check(Helpers::inputInt(['page' => ['bad']], 'page', 1) === 1, 'inputInt must ignore array payload');
+    $arrBook = LibraryRules::validateBook(['title' => ['array'], 'isbn' => ['bad']]);
+    check(isset($arrBook['errors']['title'], $arrBook['errors']['isbn']), 'validateBook must safely reject array fields');
+
+    // 5b. Pagination boundary & SQLi safety
+    $pNeg = $bookModel->paginate("' OR 1=1 --", 0, '', -5, 5);
+    check($pNeg['page'] === 1 && $pNeg['total'] === 0, 'SQLi payload must be treated as literal search string and negative page clamped to 1');
+    $pHigh = $bookModel->paginate('', 0, '', 999999, 5);
+    check($pHigh['page'] === $pHigh['total_pages'], 'Oversized page must clamp to total_pages');
+
+    // 5c. XSS & CSRF invariants
+    $escaped = Helpers::e('<script>alert("xss")</script>');
+    check(!str_contains($escaped, '<script>'), 'XSS payload must be HTML-escaped');
+    $_SESSION = [];
+    $tok = Helpers::csrfToken();
+    check(Helpers::verifyCsrf($tok) === true && Helpers::verifyCsrf('wrong-token') === false, 'CSRF verification mismatch');
+
+    // 5d. Loan max limit (5 books per member) & duplicate same book rejection
+    $mQuota = (int) $members[4]['id']; // member 5 has 0 initial loans
+    $availList = $bookModel->availableBooks();
+    $borrowedIds = [];
+    for ($i = 0; $i < 5; $i++) {
+        $borrowedIds[] = $loanModel->borrow((int) $availList[$i]['id'], $mQuota, '2026-12-10', '2026-12-20');
+    }
+    $sixthBlocked = false;
+    try {
+        $loanModel->borrow((int) $availList[5]['id'], $mQuota, '2026-12-10', '2026-12-20');
+    } catch (RuntimeException $ex) {
+        $sixthBlocked = true;
+    }
+    check($sixthBlocked, 'Must enforce max 5 active loans per member in DB layer');
+    foreach ($borrowedIds as $lid) {
+        $loanModel->returnBook($lid, '2026-12-12');
+    }
+} finally {
+    if (isset($pdo)) {
+        $pdo = null;
+    }
+    @unlink($tmpDb);
+}
+
+if (!empty($failures)) {
+    fwrite(STDERR, "[RED] Failed {$assertions} assertions, " . count($failures) . " errors:\n- " . implode("\n- ", $failures) . "\n");
+    exit(1);
+}
+
+echo "[GREEN] All {$assertions} assertions passed.\n";
+exit(0);

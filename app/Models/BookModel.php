@@ -1,0 +1,183 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Models;
+
+use PDO;
+use PDOException;
+use RuntimeException;
+
+final class BookModel
+{
+    public function __construct(private PDO $pdo)
+    {
+    }
+
+    /**
+     * @return array{items: array<int, array<string, mixed>>, total: int, page: int, per_page: int, total_pages: int}
+     */
+    public function paginate(string $keyword = '', int $categoryId = 0, string $availability = '', int $page = 1, int $perPage = 10): array
+    {
+        $page = max(1, $page);
+        $perPage = max(1, min(50, $perPage));
+
+        $where = ['1=1'];
+        $params = [];
+
+        if ($keyword !== '') {
+            $where[] = '(b.title LIKE :kw_title OR b.author LIKE :kw_author OR b.isbn LIKE :kw_isbn)';
+            $like = '%' . $keyword . '%';
+            $params[':kw_title'] = $like;
+            $params[':kw_author'] = $like;
+            $params[':kw_isbn'] = $like;
+        }
+        if ($categoryId > 0) {
+            $where[] = 'b.category_id = :cat_id';
+            $params[':cat_id'] = $categoryId;
+        }
+        if ($availability === 'available') {
+            $where[] = 'b.available_copies > 0';
+        } elseif ($availability === 'out') {
+            $where[] = 'b.available_copies = 0';
+        }
+
+        $whereSql = implode(' AND ', $where);
+
+        $countStmt = $this->pdo->prepare("SELECT COUNT(*) FROM books b WHERE {$whereSql}");
+        $countStmt->execute($params);
+        $total = (int) $countStmt->fetchColumn();
+
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page = min($page, $totalPages);
+        $offset = ($page - 1) * $perPage;
+
+        $sql = "SELECT b.id, b.category_id, c.name AS category_name, b.isbn, b.title, b.author,
+                       b.publisher, b.publish_year, b.total_copies, b.available_copies,
+                       b.shelf_location, b.cover_image, b.description
+                FROM books b
+                INNER JOIN categories c ON c.id = b.category_id
+                WHERE {$whereSql}
+                ORDER BY b.id DESC
+                LIMIT :limit OFFSET :offset";
+        $stmt = $this->pdo->prepare($sql);
+        foreach ($params as $key => $val) {
+            $stmt->bindValue($key, $val, is_int($val) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items' => $stmt->fetchAll(),
+            'total' => $total,
+            'page' => $page,
+            'per_page' => $perPage,
+            'total_pages' => $totalPages,
+        ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function availableBooks(): array
+    {
+        $sql = 'SELECT id, isbn, title, author, available_copies, total_copies
+                FROM books
+                WHERE available_copies > 0
+                ORDER BY title ASC';
+        return $this->pdo->query($sql)->fetchAll();
+    }
+
+    public function find(int $id): ?array
+    {
+        $sql = 'SELECT b.*, c.name AS category_name
+                FROM books b
+                INNER JOIN categories c ON c.id = b.category_id
+                WHERE b.id = :id LIMIT 1';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+        return is_array($row) ? $row : null;
+    }
+
+    public function create(array $data): int
+    {
+        try {
+            $sql = 'INSERT INTO books (category_id, isbn, title, author, publisher, publish_year, total_copies, available_copies, shelf_location, cover_image, description)
+                    VALUES (:category_id, :isbn, :title, :author, :publisher, :publish_year, :total_copies, :available_copies, :shelf_location, :cover_image, :description)';
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute([
+                ':category_id' => $data['category_id'],
+                ':isbn' => $data['isbn'],
+                ':title' => $data['title'],
+                ':author' => $data['author'],
+                ':publisher' => $data['publisher'],
+                ':publish_year' => $data['publish_year'],
+                ':total_copies' => $data['total_copies'],
+                ':available_copies' => $data['available_copies'],
+                ':shelf_location' => $data['shelf_location'],
+                ':cover_image' => $data['cover_image'] ?? null,
+                ':description' => $data['description'],
+            ]);
+            return (int) $this->pdo->lastInsertId();
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {
+                throw new RuntimeException('Mã ISBN đã tồn tại hoặc thể loại không hợp lệ.', 0, $e);
+            }
+            throw $e;
+        }
+    }
+
+    public function update(int $id, array $data): void
+    {
+        try {
+            $sql = 'UPDATE books
+                    SET category_id = :category_id,
+                        isbn = :isbn,
+                        title = :title,
+                        author = :author,
+                        publisher = :publisher,
+                        publish_year = :publish_year,
+                        total_copies = :total_copies,
+                        available_copies = :available_copies,
+                        shelf_location = :shelf_location,
+                        cover_image = :cover_image,
+                        description = :description
+                    WHERE id = :id';
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute([
+                ':id' => $id,
+                ':category_id' => $data['category_id'],
+                ':isbn' => $data['isbn'],
+                ':title' => $data['title'],
+                ':author' => $data['author'],
+                ':publisher' => $data['publisher'],
+                ':publish_year' => $data['publish_year'],
+                ':total_copies' => $data['total_copies'],
+                ':available_copies' => $data['available_copies'],
+                ':shelf_location' => $data['shelf_location'],
+                ':cover_image' => $data['cover_image'] ?? null,
+                ':description' => $data['description'],
+            ]);
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {
+                throw new RuntimeException('Mã ISBN đã trùng với đầu sách khác hoặc thể loại không hợp lệ.', 0, $e);
+            }
+            throw $e;
+        }
+    }
+
+    public function delete(int $id): ?string
+    {
+        $loanStmt = $this->pdo->prepare('SELECT COUNT(*) FROM loans WHERE book_id = :id');
+        $loanStmt->execute([':id' => $id]);
+        if ((int) $loanStmt->fetchColumn() > 0) {
+            throw new RuntimeException('Không thể xóa sách đã phát sinh lịch sử mượn/trả.');
+        }
+
+        $book = $this->find($id);
+        $del = $this->pdo->prepare('DELETE FROM books WHERE id = :id');
+        $del->execute([':id' => $id]);
+        return is_array($book) ? ($book['cover_image'] ?? null) : null;
+    }
+}

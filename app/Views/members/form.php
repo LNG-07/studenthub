@@ -1,0 +1,105 @@
+<?php
+declare(strict_types=1);
+
+use App\Core\Helpers;
+
+$isEdit = !empty($member['id']);
+$csrf = Helpers::csrfToken();
+?>
+<section class="page-header">
+    <div>
+        <h1><?= $isEdit ? 'Hồ sơ độc giả' : 'Đăng ký độc giả mới' ?></h1>
+        <p class="muted">Mỗi độc giả được mượn tối đa 5 cuốn sách cùng lúc.</p>
+    </div>
+    <div class="actions">
+        <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('members')) ?>">Quay lại danh sách</a>
+    </div>
+</section>
+
+<section class="card form-card">
+    <form method="post" action="<?= Helpers::e(Helpers::url('member-save')) ?>" class="form-grid">
+        <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+        <input type="hidden" name="id" value="<?= Helpers::e($member['id'] ?? 0) ?>">
+
+        <div class="field">
+            <label for="member_code">Mã thẻ / MSSV <span class="req">*</span></label>
+            <input id="member_code" type="text" name="member_code" required value="<?= Helpers::e($member['member_code'] ?? '') ?>" placeholder="225002005">
+            <?php if (isset($errors['member_code'])): ?><span class="field-error"><?= Helpers::e($errors['member_code']) ?></span><?php endif; ?>
+        </div>
+
+        <div class="field">
+            <label for="full_name">Họ và tên <span class="req">*</span></label>
+            <input id="full_name" type="text" name="full_name" required value="<?= Helpers::e($member['full_name'] ?? '') ?>">
+            <?php if (isset($errors['full_name'])): ?><span class="field-error"><?= Helpers::e($errors['full_name']) ?></span><?php endif; ?>
+        </div>
+
+        <div class="field">
+            <label for="email">Email <span class="req">*</span></label>
+            <input id="email" type="email" name="email" required value="<?= Helpers::e($member['email'] ?? '') ?>">
+            <?php if (isset($errors['email'])): ?><span class="field-error"><?= Helpers::e($errors['email']) ?></span><?php endif; ?>
+        </div>
+
+        <div class="field">
+            <label for="phone">Số điện thoại <span class="req">*</span></label>
+            <input id="phone" type="text" name="phone" required value="<?= Helpers::e($member['phone'] ?? '') ?>">
+            <?php if (isset($errors['phone'])): ?><span class="field-error"><?= Helpers::e($errors['phone']) ?></span><?php endif; ?>
+        </div>
+
+        <div class="field">
+            <label for="status">Trạng thái thẻ</label>
+            <select id="status" name="status">
+                <option value="active" <?= (($member['status'] ?? 'active') === 'active') ? 'selected' : '' ?>>Hoạt động</option>
+                <option value="locked" <?= (($member['status'] ?? '') === 'locked') ? 'selected' : '' ?>>Khóa thẻ</option>
+            </select>
+        </div>
+
+        <div class="form-actions span-2">
+            <button type="submit" class="btn btn-primary"><?= $isEdit ? 'Lưu hồ sơ' : 'Đăng ký độc giả' ?></button>
+            <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('members')) ?>">Hủy</a>
+        </div>
+    </form>
+</section>
+
+<?php if ($isEdit): ?>
+<section class="card" style="margin-top: 16px;">
+    <div class="card-head">
+        <h2>Lịch sử mượn / trả sách</h2>
+    </div>
+    <?php if (empty($history)): ?>
+        <div class="empty-state"><p>Độc giả chưa có lượt mượn sách nào.</p></div>
+    <?php else: ?>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Mã phiếu</th>
+                        <th>Sách</th>
+                        <th>Ngày mượn</th>
+                        <th>Hạn trả</th>
+                        <th>Ngày trả</th>
+                        <th class="num">Tiền phạt</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($history as $item): ?>
+                        <tr>
+                            <td class="mono"><?= Helpers::e($item['loan_code']) ?></td>
+                            <td><?= Helpers::e($item['book_title']) ?></td>
+                            <td class="tabular"><?= Helpers::e(Helpers::formatDate((string) $item['loan_date'])) ?></td>
+                            <td class="tabular"><?= Helpers::e(Helpers::formatDate((string) $item['due_date'])) ?></td>
+                            <td class="tabular"><?= Helpers::e(Helpers::formatDate($item['return_date'])) ?></td>
+                            <td class="num tabular"><?= Helpers::e(Helpers::formatVnd((int) $item['fine_amount'])) ?></td>
+                            <td>
+                                <span class="badge <?= $item['status'] === 'returned' ? 'badge-ok' : 'badge-warn' ?>">
+                                    <?= $item['status'] === 'returned' ? 'Đã trả' : 'Đang mượn' ?>
+                                </span>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</section>
+<?php endif; ?>

@@ -1,37 +1,50 @@
 # Hệ thống quản lý thư viện mini (Nhóm 6)
 
-Khung dự án ban đầu cho bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống quản lý thư viện mini**, phục vụ các thành viên tự phát triển và đóng góp mã nguồn.
+Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống quản lý thư viện mini**, xây dựng bằng PHP 8.x thuần theo mô hình MVC kết hợp PDO (MySQL `utf8mb4`), HTML5, CSS3 và JavaScript.
 
 ## 1. Thành viên Nhóm 6
-- Nguyễn Trung Kiên — MSSV: `225002005` — *Chưa phân công*
-- Nguyễn Hữu Lâm — MSSV: `225002007` — *Chưa phân công*
-- Trần Tấn Sang — MSSV: `225002032` — *Chưa phân công*
-- Nguyễn Quốc Vượng — MSSV: `225002059` — *Chưa phân công*
-- Nguyễn Minh Hải — MSSV: `225001989` — *Chưa phân công*
-- Nguyễn Huyền Diệu — MSSV: `225001980` — *Chưa phân công*
+- Nguyễn Trung Kiên — MSSV: `225002005` — *Nhóm trưởng · Kiến trúc MVC & Quản lý sách*
+- Nguyễn Hữu Lâm — MSSV: `225002007` — *Thiết kế CSDL MySQL, PDO & Bảo mật*
+- Trần Tấn Sang — MSSV: `225002032` — *Nghiệp vụ Mượn / Trả & Tính phí trễ hạn*
+- Nguyễn Quốc Vượng — MSSV: `225002059` — *Quản lý Độc giả & Thống kê tổng quan*
+- Nguyễn Minh Hải — MSSV: `225001989` — *Quản lý Thể loại & Tìm kiếm / Phân trang*
+- Nguyễn Huyền Diệu — MSSV: `225001980` — *Giao diện HTML/CSS/JS & Kiểm thử tích hợp*
 
-## 2. Mô tả bài toán và phạm vi hiện tại
-- **Đề tài dự kiến:** Chủ đề 2 — Hệ thống quản lý thư viện mini.
-- **Hiện trạng:** Mới dựng khung cấu trúc thư mục, trang vào tạm thời, trang giới thiệu nhóm và file mẫu cấu hình/CSDL; chưa hoàn thiện chức năng nghiệp vụ.
+## 2. Chức năng đã hoàn thiện
+- **Tổng quan (Dashboard):** Thống kê số đầu sách, tổng bản in, số bản sẵn sàng mượn, số độc giả, phiếu đang mượn/quá hạn và danh sách phiếu quá hạn cần nhắc trả.
+- **Quản lý sách & Thể loại:** Tra cứu theo từ khóa (tên sách, tác giả, ISBN), lọc theo thể loại và tình trạng tồn kho, phân trang; thêm/sửa/xóa sách kèm tải ảnh bìa an toàn (`storage/uploads/`) và bảo toàn số bản đang cho mượn.
+- **Quản lý độc giả:** Đăng ký, cập nhật thông tin, khóa/mở thẻ thư viện và xem lịch sử mượn trả của từng độc giả.
+- **Nghiệp vụ Mượn / Trả sách:** Kiểm tra thẻ hoạt động, hạn mức tối đa 5 cuốn/độc giả, chống mượn trùng cùng 1 đầu sách chưa trả, giao dịch nguyên tử (PDO Transaction) trừ/cộng tồn kho an toàn và tự động tính phí trễ hạn (`5.000 đ/ngày`).
+- **Xác thực & Bảo mật:** Đăng nhập phiên thủ thư (`admin` / `Admin@123`), Prepared Statements chống SQLi, escape đầu ra chống XSS, CSRF token cho mọi yêu cầu ghi, kiểm tra MIME thực tế khi upload ảnh và chống Path Traversal.
 
-## 3. Công nghệ định hướng
-- PHP 8.x, MySQL (`utf8mb4`), PDO, mô hình MVC, HTML5, CSS3, JavaScript.
+## 3. Công nghệ sử dụng
+- PHP 8.x, MySQL (`utf8mb4`), PDO, mô hình MVC, HTML5, CSS3, JavaScript (không phụ thuộc thư viện bên ngoài).
 
 ## 4. Yêu cầu môi trường và cách chạy project ở local
-- **Môi trường:** XAMPP (`C:\xampp\htdocs`) hoặc WampServer (`C:\wamp64\www`), Git (kèm Git GUI), trình duyệt web. Chỉ chạy một bộ máy chủ web tại một thời điểm để tránh xung đột cổng.
+- **Môi trường:** XAMPP (`C:\xampp\htdocs`) hoặc WampServer (`C:\wamp64\www`), Git, trình duyệt web. Chỉ chạy một bộ máy chủ web tại một thời điểm để tránh xung đột cổng.
 - **Các bước chạy:**
   1. Clone repository về thư mục web root (ví dụ `C:\xampp\htdocs\laptrinhwebdemo_2026\studenthub`).
   2. Bật Apache và MySQL trong XAMPP Control Panel (hoặc WampServer).
   3. Sao chép `config/database.example.php` thành `config/database.php` và chỉnh thông số kết nối local nếu cần.
-  4. Tạo CSDL và import `database/schema.sql` (khi đã cập nhật đủ cấu trúc bảng).
+  4. Import file `database/schema.sql` vào MySQL (phpMyAdmin hoặc CLI) để tạo CSDL `mini_library` và dữ liệu mẫu.
   5. Mở trình duyệt truy cập:
      - `http://localhost/laptrinhwebdemo_2026/studenthub/public/`
      - `http://localhost/laptrinhwebdemo_2026/studenthub/public/about.php`
+  6. Đăng nhập thủ thư với tài khoản mẫu: `admin` / `Admin@123`.
 
-## 5. Cấu trúc thư mục khung
-- `public/`: Điểm vào (`index.php`), trang giới thiệu (`about.php`) và tài nguyên tĩnh (`assets/css/style.css`).
-- `app/`: Các thư mục khung `Controllers`, `Models`, `Views`.
+### Kiểm thử tự động (CLI)
+```powershell
+php tests/verify.php
+```
+*(Nếu PHP CLI trên Windows chưa bật sẵn extension trong `php.ini`, có thể truyền `-d extension_dir=<php_dir>\ext -d extension=pdo_sqlite -d extension=pdo_mysql -d extension=mbstring -d extension=fileinfo`.)*
+
+## 5. Cấu trúc thư mục dự án
+- `public/`: Điểm vào Front Controller (`index.php`), trang giới thiệu (`about.php`) và tài nguyên tĩnh (`assets/css/style.css`, `assets/js/app.js`).
+- `app/Core/`: Luật nghiệp vụ thuần túy (`LibraryRules.php`), kết nối CSDL (`Database.php`), xác thực (`Auth.php`), bảo mật & tiện ích (`Helpers.php`).
+- `app/Controllers/`: Các controller điều phối (`DashboardController`, `BookController`, `CategoryController`, `MemberController`, `LoanController`, `AuthController`).
+- `app/Models/`: Tầng truy cập dữ liệu PDO (`BookModel`, `CategoryModel`, `MemberModel`, `LoanModel`, `DashboardModel`).
+- `app/Views/`: Giao diện tách riêng theo layout và từng module.
 - `config/`: Mẫu cấu hình kết nối CSDL (`database.example.php`).
-- `database/`: Script khởi tạo CSDL (`schema.sql`).
-- `storage/uploads/`: Thư mục lưu file tải lên ở local.
-
+- `database/`: Script khởi tạo CSDL và dữ liệu mẫu (`schema.sql`).
+- `storage/uploads/`: Thư mục lưu ảnh bìa tải lên ở local.
+- `tests/`: Bộ kiểm thử tự động (`verify.php`).
