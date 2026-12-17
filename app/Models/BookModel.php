@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Core\Helpers;
 use PDO;
 use PDOException;
 use RuntimeException;
@@ -25,8 +26,8 @@ final class BookModel
         $params = [];
 
         if ($keyword !== '') {
-            $where[] = '(b.title LIKE :kw_title OR b.author LIKE :kw_author OR b.isbn LIKE :kw_isbn)';
-            $like = '%' . $keyword . '%';
+            $where[] = "(b.title LIKE :kw_title ESCAPE '!' OR b.author LIKE :kw_author ESCAPE '!' OR b.isbn LIKE :kw_isbn ESCAPE '!')";
+            $like = '%' . Helpers::escapeLike($keyword) . '%';
             $params[':kw_title'] = $like;
             $params[':kw_author'] = $like;
             $params[':kw_isbn'] = $like;
@@ -184,15 +185,30 @@ final class BookModel
 
     public function delete(int $id): ?string
     {
+        $book = $id > 0 ? $this->find($id) : null;
+        if ($book === null) {
+            throw new RuntimeException('Không tìm thấy đầu sách cần xóa.');
+        }
+
         $loanStmt = $this->pdo->prepare('SELECT COUNT(*) FROM loans WHERE book_id = :id');
         $loanStmt->execute([':id' => $id]);
         if ((int) $loanStmt->fetchColumn() > 0) {
             throw new RuntimeException('Không thể xóa sách đã phát sinh lịch sử mượn/trả.');
         }
 
-        $book = $this->find($id);
-        $del = $this->pdo->prepare('DELETE FROM books WHERE id = :id');
-        $del->execute([':id' => $id]);
-        return is_array($book) ? ($book['cover_image'] ?? null) : null;
+        try {
+            $del = $this->pdo->prepare('DELETE FROM books WHERE id = :id');
+            $del->execute([':id' => $id]);
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {
+                throw new RuntimeException('Không thể xóa sách đã phát sinh lịch sử mượn/trả.', 0, $e);
+            }
+            throw $e;
+        }
+
+        if ($del->rowCount() === 0) {
+            throw new RuntimeException('Không tìm thấy đầu sách cần xóa.');
+        }
+        return $book['cover_image'] ?? null;
     }
 }

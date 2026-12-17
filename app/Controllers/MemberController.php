@@ -57,8 +57,12 @@ final class MemberController extends BaseController
         $this->verifyPostCsrfOrRedirect('members');
 
         $id = Helpers::inputInt($_POST, 'id');
-        $validated = LibraryRules::validateMember($_POST);
         $memberModel = new MemberModel($this->pdo);
+        if ($id > 0 && $memberModel->find($id) === null) {
+            Helpers::setFlash('error', 'Độc giả không tồn tại.');
+            Helpers::redirect(Helpers::url('members'));
+        }
+        $validated = LibraryRules::validateMember($_POST);
 
         if (!empty($validated['errors'])) {
             $loanModel = new LoanModel($this->pdo);

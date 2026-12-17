@@ -2,9 +2,11 @@
 declare(strict_types=1);
 
 use App\Core\Helpers;
+use App\Core\LibraryRules;
 
 $isEdit = !empty($member['id']);
 $csrf = Helpers::csrfToken();
+$today = date('Y-m-d');
 ?>
 <section class="page-header">
     <div>
@@ -41,7 +43,7 @@ $csrf = Helpers::csrfToken();
 
         <div class="field">
             <label for="phone">Số điện thoại <span class="req">*</span></label>
-            <input id="phone" type="text" name="phone" required value="<?= Helpers::e($member['phone'] ?? '') ?>">
+            <input id="phone" type="text" name="phone" maxlength="20" required value="<?= Helpers::e($member['phone'] ?? '') ?>">
             <?php if (isset($errors['phone'])): ?><span class="field-error"><?= Helpers::e($errors['phone']) ?></span><?php endif; ?>
         </div>
 
@@ -83,17 +85,26 @@ $csrf = Helpers::csrfToken();
                 </thead>
                 <tbody>
                     <?php foreach ($history as $item): ?>
+                        <?php
+                        $isBorrowed = $item['status'] === 'borrowed';
+                        $overdueDays = $isBorrowed ? LibraryRules::calculateOverdueDays((string) $item['due_date'], $today) : 0;
+                        $displayFine = $isBorrowed ? ($overdueDays * LibraryRules::DAILY_FINE_VND) : (int) $item['fine_amount'];
+                        ?>
                         <tr>
                             <td class="mono"><?= Helpers::e($item['loan_code']) ?></td>
                             <td><?= Helpers::e($item['book_title']) ?></td>
                             <td class="tabular"><?= Helpers::e(Helpers::formatDate((string) $item['loan_date'])) ?></td>
                             <td class="tabular"><?= Helpers::e(Helpers::formatDate((string) $item['due_date'])) ?></td>
                             <td class="tabular"><?= Helpers::e(Helpers::formatDate($item['return_date'])) ?></td>
-                            <td class="num tabular"><?= Helpers::e(Helpers::formatVnd((int) $item['fine_amount'])) ?></td>
+                            <td class="num tabular"><?= Helpers::e(Helpers::formatVnd($displayFine)) ?></td>
                             <td>
-                                <span class="badge <?= $item['status'] === 'returned' ? 'badge-ok' : 'badge-warn' ?>">
-                                    <?= $item['status'] === 'returned' ? 'Đã trả' : 'Đang mượn' ?>
-                                </span>
+                                <?php if (!$isBorrowed): ?>
+                                    <span class="badge badge-ok">Đã trả</span>
+                                <?php elseif ($overdueDays > 0): ?>
+                                    <span class="badge badge-danger tabular">Quá hạn <?= Helpers::e($overdueDays) ?> ngày</span>
+                                <?php else: ?>
+                                    <span class="badge badge-warn">Đang mượn</span>
+                                <?php endif; ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
