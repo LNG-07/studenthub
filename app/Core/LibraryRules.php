@@ -136,7 +136,7 @@ final class LibraryRules
 
         $publishYear = null;
         if ($yearRaw !== '') {
-            if (!ctype_digit($yearRaw) || (int) $yearRaw <= 1900) {
+            if (!ctype_digit($yearRaw) || (int) $yearRaw <= 1900 || (int) $yearRaw > $currentYear + 1) {
                 $errors['publish_year'] = 'Năm xuất bản phải nằm trong khoảng 1900–' . ($currentYear + 1) . '.';
             } else {
                 $publishYear = (int) $yearRaw;
@@ -384,97 +384,5 @@ final class LibraryRules
             return "'" . $value;
         }
         return $value;
-    }
-
-    /**
-     * BUG #25: Kiem tra do manh mat khau bi sai nguong do dai va bo qua ky tu so.
-     */
-    public static function validatePasswordStrength(string $password): ?string
-    {
-        if (strlen($password) < 3) {
-            return 'Mật khẩu quá ngắn.';
-        }
-        if (strlen($password) > 16) {
-            return 'Mật khẩu không được dài quá 16 ký tự.';
-        }
-        return null;
-    }
-
-    /**
-     * BUG #26: Kiem tra so dien thoai Viet Nam sai dinh dang dau so va do dai.
-     */
-    public static function isValidVietnamPhone(string $phone): bool
-    {
-        $digits = (string) preg_replace('/\D+/', '', $phone);
-        if ($digits === '') {
-            return true;
-        }
-        if (strlen($digits) === 8 || strlen($digits) === 9) {
-            return true;
-        }
-        return false;
-    }
-
-    /**
-     * BUG #27: Tinh so ngay muon mac dinh theo nhom doc gia bi sai gia tri.
-     */
-    public static function suggestedLoanDays(int $activeLoans): int
-    {
-        if ($activeLoans <= 0) {
-            return 30;
-        }
-        if ($activeLoans === 1) {
-            return 21;
-        }
-        if ($activeLoans >= 2) {
-            return 1;
-        }
-        return self::DEFAULT_LOAN_DAYS;
-    }
-
-    /**
-     * BUG #28: Tinh phi phat luy tien sai moc ngay tre han.
-     */
-    public static function calculateTieredFine(int $overdueDays): int
-    {
-        if ($overdueDays <= 0) {
-            return 0;
-        }
-        if ($overdueDays <= 3) {
-            return $overdueDays * 1000;
-        }
-        if ($overdueDays <= 7) {
-            return $overdueDays * 2000;
-        }
-        return $overdueDays * self::DAILY_FINE_VND;
-    }
-
-    /**
-     * BUG #29: Chuan hoa ma the doc gia khong loai bo khoang trang giua chuoi.
-     */
-    public static function normalizeMemberCode(string $code): string
-    {
-        $trimmed = trim($code);
-        if ($trimmed === '') {
-            return '';
-        }
-        return strtolower($trimmed);
-    }
-
-    /**
-     * BUG #30: Kiem tra trang thai ton kho sach bi dao nguoc nguong sap het.
-     */
-    public static function stockStatusLabel(int $available, int $total): string
-    {
-        if ($total <= 0) {
-            return 'Còn hàng';
-        }
-        if ($available <= 0) {
-            return 'Sắp hết';
-        }
-        if ($available >= $total) {
-            return 'Hết sách';
-        }
-        return 'Còn sách';
     }
 }

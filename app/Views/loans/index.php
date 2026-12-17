@@ -105,7 +105,7 @@ $tabs = [
                                             <button type="submit" class="btn btn-sm btn-secondary">Gia hạn +7d</button>
                                         </form>
                                     <?php endif; ?>
-                                    <form method="post" action="<?= Helpers::e(Helpers::url('loan-return')) ?>" class="inline-form">
+                                    <form method="post" action="<?= Helpers::e(Helpers::url('loan-return')) ?>" class="inline-form" data-confirm="Xác nhận độc giả đã trả cuốn sách này?">
                                         <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
                                         <input type="hidden" name="id" value="<?= Helpers::e($loan['id']) ?>">
                                         <button type="submit" class="btn btn-sm btn-primary">Ghi nhận trả</button>
