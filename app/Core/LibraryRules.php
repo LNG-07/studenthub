@@ -106,7 +106,7 @@ final class LibraryRules
     public static function validateBook(array $input, int $currentlyBorrowed = 0, ?int $currentYear = null): array
     {
         $errors = [];
-        $currentYear ??= (int) gmdate('Y');
+        $currentYear ??= (int) date('Y');
 
         $categoryId = self::int($input, 'category_id');
         $isbn = self::str($input, 'isbn');

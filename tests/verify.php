@@ -454,6 +454,41 @@ try {
         check($missingThrew, "{$label}::delete must throw RuntimeException for non-existent ID");
     }
 
+    // 6h. Regression tests for UTF-8 password min length, CSRF rotation, and BaseController OB cleanup
+    $shortUtf8Pass = false;
+    try {
+        \App\Core\Auth::changePassword($pdo, $adminId, 'NewPass@456', 'ếế');
+    } catch (RuntimeException $ex) {
+        $shortUtf8Pass = true;
+    }
+    check($shortUtf8Pass, 'changePassword must count UTF-8 chars, rejecting 2-char 6-byte password');
+
+    $csrfBeforeLogin = Helpers::csrfToken();
+    \App\Core\Auth::attempt($pdo, 'admin', $shortUtf8Pass ? 'NewPass@456' : 'ếế');
+    $csrfAfterLogin = Helpers::csrfToken();
+    check($csrfAfterLogin !== $csrfBeforeLogin, 'Auth::attempt must rotate CSRF token on login');
+    \App\Core\Auth::logout();
+    $csrfAfterLogout = Helpers::csrfToken();
+    check($csrfAfterLogout !== $csrfAfterLogin, 'Auth::logout must rotate CSRF token on logout');
+
+    $obController = new class($pdo) extends \App\Controllers\BaseController {
+        public function renderMissing(): void
+        {
+            $this->render('__does_not_exist__');
+        }
+    };
+    $obBefore = ob_get_level();
+    try {
+        @$obController->renderMissing();
+    } catch (Throwable $ex) {
+        // expected
+    }
+    $obAfter = ob_get_level();
+    while (ob_get_level() > $obBefore) {
+        ob_end_clean();
+    }
+    check($obAfter === $obBefore, 'BaseController::render must clean output buffer on exception');
+
     // 7. Contributor stats updater script (--dry-run)
     $statsScript = $rootDir . '/scripts/update-readme-stats.php';
     check(is_file($statsScript), 'Missing scripts/update-readme-stats.php');

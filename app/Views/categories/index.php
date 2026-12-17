@@ -70,13 +70,13 @@ $isEdit = !empty($editing['id']);
 
                 <div class="field">
                     <label for="cat-name">Tên thể loại <span class="req">*</span></label>
-                    <input id="cat-name" type="text" name="name" required value="<?= Helpers::e($editing['name'] ?? '') ?>">
+                    <input id="cat-name" type="text" name="name" maxlength="100" required value="<?= Helpers::e($editing['name'] ?? '') ?>">
                     <?php if (isset($errors['name'])): ?><span class="field-error"><?= Helpers::e($errors['name']) ?></span><?php endif; ?>
                 </div>
 
                 <div class="field">
                     <label for="cat-desc">Mô tả</label>
-                    <textarea id="cat-desc" name="description" rows="3"><?= Helpers::e($editing['description'] ?? '') ?></textarea>
+                    <textarea id="cat-desc" name="description" rows="3" maxlength="255"><?= Helpers::e($editing['description'] ?? '') ?></textarea>
                     <?php if (isset($errors['description'])): ?><span class="field-error"><?= Helpers::e($errors['description']) ?></span><?php endif; ?>
                 </div>
 

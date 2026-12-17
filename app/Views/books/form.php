@@ -23,13 +23,13 @@ $csrf = Helpers::csrfToken();
 
         <div class="field span-2">
             <label for="title">Tên sách <span class="req">*</span></label>
-            <input id="title" type="text" name="title" required value="<?= Helpers::e($book['title'] ?? '') ?>">
+            <input id="title" type="text" name="title" maxlength="200" required value="<?= Helpers::e($book['title'] ?? '') ?>">
             <?php if (isset($errors['title'])): ?><span class="field-error"><?= Helpers::e($errors['title']) ?></span><?php endif; ?>
         </div>
 
         <div class="field">
             <label for="isbn">Mã ISBN <span class="req">*</span></label>
-            <input id="isbn" type="text" name="isbn" required value="<?= Helpers::e($book['isbn'] ?? '') ?>" placeholder="978-604-...">
+            <input id="isbn" type="text" name="isbn" maxlength="20" required value="<?= Helpers::e($book['isbn'] ?? '') ?>" placeholder="978-604-...">
             <?php if (isset($errors['isbn'])): ?><span class="field-error"><?= Helpers::e($errors['isbn']) ?></span><?php endif; ?>
         </div>
 
@@ -48,7 +48,7 @@ $csrf = Helpers::csrfToken();
 
         <div class="field">
             <label for="author">Tác giả <span class="req">*</span></label>
-            <input id="author" type="text" name="author" required value="<?= Helpers::e($book['author'] ?? '') ?>">
+            <input id="author" type="text" name="author" maxlength="150" required value="<?= Helpers::e($book['author'] ?? '') ?>">
             <?php if (isset($errors['author'])): ?><span class="field-error"><?= Helpers::e($errors['author']) ?></span><?php endif; ?>
         </div>
 
@@ -72,7 +72,7 @@ $csrf = Helpers::csrfToken();
 
         <div class="field">
             <label for="shelf_location">Vị trí kệ</label>
-            <input id="shelf_location" type="text" name="shelf_location" value="<?= Helpers::e($book['shelf_location'] ?? '') ?>" placeholder="Kệ A1-01">
+            <input id="shelf_location" type="text" name="shelf_location" maxlength="50" value="<?= Helpers::e($book['shelf_location'] ?? '') ?>" placeholder="Kệ A1-01">
             <?php if (isset($errors['shelf_location'])): ?><span class="field-error"><?= Helpers::e($errors['shelf_location']) ?></span><?php endif; ?>
         </div>
 

@@ -35,6 +35,7 @@ final class Auth
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id(true);
         }
+        unset($_SESSION['_csrf_token']);
 
         $_SESSION['auth_user'] = [
             'id' => (int) $user['id'],
@@ -47,7 +48,7 @@ final class Auth
 
     public static function logout(): void
     {
-        unset($_SESSION['auth_user']);
+        unset($_SESSION['auth_user'], $_SESSION['_csrf_token']);
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id(true);
         }
@@ -64,7 +65,7 @@ final class Auth
 
     public static function changePassword(PDO $pdo, int $userId, string $currentPassword, string $newPassword): void
     {
-        if (strlen($newPassword) < 6) {
+        if (LibraryRules::strLenUtf8($newPassword) < 6) {
             throw new RuntimeException('Mật khẩu mới phải có ít nhất 6 ký tự.');
         }
         if (strlen($newPassword) > 72) {

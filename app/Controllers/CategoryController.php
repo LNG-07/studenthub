@@ -31,6 +31,10 @@ final class CategoryController extends BaseController
         $this->verifyPostCsrfOrRedirect('categories');
 
         $id = Helpers::inputInt($_POST, 'id');
+        if ($id < 0) {
+            Helpers::setFlash('error', 'Mã thể loại không hợp lệ.');
+            Helpers::redirect(Helpers::url('categories'));
+        }
         $model = new CategoryModel($this->pdo);
         if ($id > 0 && $model->find($id) === null) {
             Helpers::setFlash('error', 'Thể loại không tồn tại.');
@@ -69,6 +73,10 @@ final class CategoryController extends BaseController
         $this->verifyPostCsrfOrRedirect('categories');
 
         $id = Helpers::inputInt($_POST, 'id');
+        if ($id < 0) {
+            Helpers::setFlash('error', 'Mã thể loại không hợp lệ.');
+            Helpers::redirect(Helpers::url('categories'));
+        }
         $model = new CategoryModel($this->pdo);
         try {
             $model->delete($id);

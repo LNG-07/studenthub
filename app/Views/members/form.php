@@ -25,19 +25,19 @@ $today = date('Y-m-d');
 
         <div class="field">
             <label for="member_code">Mã thẻ / MSSV <span class="req">*</span></label>
-            <input id="member_code" type="text" name="member_code" required value="<?= Helpers::e($member['member_code'] ?? '') ?>" placeholder="225002005">
+            <input id="member_code" type="text" name="member_code" maxlength="20" required value="<?= Helpers::e($member['member_code'] ?? '') ?>" placeholder="225002005">
             <?php if (isset($errors['member_code'])): ?><span class="field-error"><?= Helpers::e($errors['member_code']) ?></span><?php endif; ?>
         </div>
 
         <div class="field">
             <label for="full_name">Họ và tên <span class="req">*</span></label>
-            <input id="full_name" type="text" name="full_name" required value="<?= Helpers::e($member['full_name'] ?? '') ?>">
+            <input id="full_name" type="text" name="full_name" maxlength="120" required value="<?= Helpers::e($member['full_name'] ?? '') ?>">
             <?php if (isset($errors['full_name'])): ?><span class="field-error"><?= Helpers::e($errors['full_name']) ?></span><?php endif; ?>
         </div>
 
         <div class="field">
             <label for="email">Email <span class="req">*</span></label>
-            <input id="email" type="email" name="email" required value="<?= Helpers::e($member['email'] ?? '') ?>">
+            <input id="email" type="email" name="email" maxlength="150" required value="<?= Helpers::e($member['email'] ?? '') ?>">
             <?php if (isset($errors['email'])): ?><span class="field-error"><?= Helpers::e($errors['email']) ?></span><?php endif; ?>
         </div>
 

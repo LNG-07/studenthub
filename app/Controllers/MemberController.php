@@ -57,6 +57,10 @@ final class MemberController extends BaseController
         $this->verifyPostCsrfOrRedirect('members');
 
         $id = Helpers::inputInt($_POST, 'id');
+        if ($id < 0) {
+            Helpers::setFlash('error', 'Mã độc giả không hợp lệ.');
+            Helpers::redirect(Helpers::url('members'));
+        }
         $memberModel = new MemberModel($this->pdo);
         if ($id > 0 && $memberModel->find($id) === null) {
             Helpers::setFlash('error', 'Độc giả không tồn tại.');
@@ -96,6 +100,10 @@ final class MemberController extends BaseController
         $this->verifyPostCsrfOrRedirect('members');
 
         $id = Helpers::inputInt($_POST, 'id');
+        if ($id < 0) {
+            Helpers::setFlash('error', 'Mã độc giả không hợp lệ.');
+            Helpers::redirect(Helpers::url('members'));
+        }
         $memberModel = new MemberModel($this->pdo);
         try {
             $memberModel->delete($id);
@@ -113,6 +121,10 @@ final class MemberController extends BaseController
         $this->verifyPostCsrfOrRedirect('members');
 
         $id = Helpers::inputInt($_POST, 'id');
+        if ($id < 0) {
+            Helpers::setFlash('error', 'Mã độc giả không hợp lệ.');
+            Helpers::redirect(Helpers::url('members'));
+        }
         $memberModel = new MemberModel($this->pdo);
         try {
             $next = $memberModel->toggleStatus($id);

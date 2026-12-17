@@ -91,6 +91,10 @@ final class BookController extends BaseController
         $catModel = new CategoryModel($this->pdo);
 
         $id = Helpers::inputInt($_POST, 'id');
+        if ($id < 0) {
+            Helpers::setFlash('error', 'Mã đầu sách không hợp lệ.');
+            Helpers::redirect(Helpers::url('books'));
+        }
         $existing = $id > 0 ? $bookModel->find($id) : null;
         if ($id > 0 && $existing === null) {
             Helpers::setFlash('error', 'Đầu sách không tồn tại.');

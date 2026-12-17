@@ -53,6 +53,9 @@ $roster = [
 
 function detectLanguage(string $filePath): string
 {
+    if (str_contains($filePath, ' => ')) {
+        $filePath = trim(substr($filePath, (int) strrpos($filePath, ' => ') + 4), " }\t\r\n");
+    }
     $base = strtolower(basename($filePath));
     if ($base === '.htaccess') {
         return 'Apache';
