@@ -4,6 +4,8 @@ declare(strict_types=1);
 define('BASE_PATH', dirname(__DIR__));
 define('UPLOAD_PATH', BASE_PATH . '/storage/uploads');
 
+date_default_timezone_set('Asia/Ho_Chi_Minh');
+
 spl_autoload_register(static function (string $class): void {
     $prefix = 'App\\';
     if (!str_starts_with($class, $prefix)) {

@@ -28,7 +28,7 @@ foreach ($rii as $file) {
         }
         $out = [];
         $code = 0;
-        exec('php -l ' . escapeshellarg($path) . ' 2>&1', $out, $code);
+        exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($path) . ' 2>&1', $out, $code);
         check($code === 0, 'Syntax error in ' . $path . ': ' . implode(' | ', $out));
     }
 }
