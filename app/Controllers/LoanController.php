@@ -162,7 +162,7 @@ final class LoanController extends BaseController
         }
         // UTF-8 BOM để Excel trên Windows hiển thị đúng tiếng Việt
         fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, ['Mã phiếu', 'MSSV / Mã thẻ', 'Độc giả', 'Tên sách', 'ISBN', 'Ngày mượn', 'Hạn trả', 'Ngày trả', 'Trạng thái', 'Tiền phạt (VNĐ)', 'Ghi chú']);
+        fputcsv($out, ['Mã phiếu', 'MSSV / Mã thẻ', 'Độc giả', 'Tên sách', 'ISBN', 'Ngày mượn', 'Hạn trả', 'Ngày trả', 'Trạng thái', 'Tiền phạt (VNĐ)', 'Ghi chú'], ',', '"', '');
 
         foreach ($loans as $loan) {
             $isBorrowed = $loan['status'] === 'borrowed';
@@ -182,7 +182,7 @@ final class LoanController extends BaseController
                 $statusLabel,
                 (string) $fine,
                 LibraryRules::csvSafeCell((string) ($loan['note'] ?? '')),
-            ]);
+            ], ',', '"', '');
         }
         fclose($out);
         exit;

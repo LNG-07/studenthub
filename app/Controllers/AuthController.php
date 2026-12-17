@@ -21,7 +21,7 @@ final class AuthController extends BaseController
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->verifyPostCsrfOrRedirect('login');
             $username = Helpers::inputStr($_POST, 'username');
-            $password = (string) ($_POST['password'] ?? '');
+            $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
             if ($username === '' || $password === '') {
                 $errors['login'] = 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.';
@@ -56,9 +56,9 @@ final class AuthController extends BaseController
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->verifyPostCsrfOrRedirect('change-password');
-            $currentPassword = (string) ($_POST['current_password'] ?? '');
-            $newPassword = (string) ($_POST['new_password'] ?? '');
-            $confirmPassword = (string) ($_POST['confirm_password'] ?? '');
+            $currentPassword = is_string($_POST['current_password'] ?? null) ? $_POST['current_password'] : '';
+            $newPassword = is_string($_POST['new_password'] ?? null) ? $_POST['new_password'] : '';
+            $confirmPassword = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';
 
             if ($currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
                 $errors['form'] = 'Vui lòng nhập đầy đủ các trường mật khẩu.';

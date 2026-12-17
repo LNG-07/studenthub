@@ -168,8 +168,11 @@ final class BookModel
                 ':description' => $data['description'],
             ]);
 
-            if ($stmt->rowCount() === 0 && $this->find($id) !== null) {
-                throw new RuntimeException('Không thể giảm tổng số bản xuống thấp hơn số bản đang được mượn.');
+            if ($stmt->rowCount() === 0) {
+                $current = $this->find($id);
+                if ($current !== null && ((int) $current['total_copies'] - (int) $current['available_copies']) > $newTotal) {
+                    throw new RuntimeException('Không thể giảm tổng số bản xuống thấp hơn số bản đang được mượn.');
+                }
             }
         } catch (PDOException $e) {
             if ($e->getCode() === '23000') {

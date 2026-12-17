@@ -54,12 +54,13 @@ $csrf = Helpers::csrfToken();
 
         <div class="field">
             <label for="publisher">Nhà xuất bản</label>
-            <input id="publisher" type="text" name="publisher" value="<?= Helpers::e($book['publisher'] ?? '') ?>">
+            <input id="publisher" type="text" name="publisher" maxlength="150" value="<?= Helpers::e($book['publisher'] ?? '') ?>">
+            <?php if (isset($errors['publisher'])): ?><span class="field-error"><?= Helpers::e($errors['publisher']) ?></span><?php endif; ?>
         </div>
 
         <div class="field">
             <label for="publish_year">Năm xuất bản</label>
-            <input id="publish_year" type="number" name="publish_year" min="1900" max="2030" value="<?= Helpers::e($book['publish_year'] ?? '') ?>">
+            <input id="publish_year" type="number" name="publish_year" min="1900" max="<?= Helpers::e((int) date('Y') + 1) ?>" value="<?= Helpers::e($book['publish_year'] ?? '') ?>">
             <?php if (isset($errors['publish_year'])): ?><span class="field-error"><?= Helpers::e($errors['publish_year']) ?></span><?php endif; ?>
         </div>
 
@@ -77,7 +78,7 @@ $csrf = Helpers::csrfToken();
 
         <div class="field">
             <label for="cover">Ảnh bìa (JPG/PNG/WebP, tối đa 2MB)</label>
-            <input id="cover" type="file" name="cover" accept="image/jpeg,image/png,image/webp" data-cover-input>
+            <input id="cover" type="file" name="cover" accept="image/jpeg,image/png,image/webp">
             <?php if (isset($errors['cover'])): ?><span class="field-error"><?= Helpers::e($errors['cover']) ?></span><?php endif; ?>
             <?php if (!empty($book['cover_image'])): ?>
                 <div class="cover-preview">
@@ -88,7 +89,8 @@ $csrf = Helpers::csrfToken();
 
         <div class="field span-2">
             <label for="description">Mô tả tóm tắt</label>
-            <textarea id="description" name="description" rows="3"><?= Helpers::e($book['description'] ?? '') ?></textarea>
+            <textarea id="description" name="description" rows="3" maxlength="10000"><?= Helpers::e($book['description'] ?? '') ?></textarea>
+            <?php if (isset($errors['description'])): ?><span class="field-error"><?= Helpers::e($errors['description']) ?></span><?php endif; ?>
         </div>
 
         <div class="form-actions span-2">

@@ -126,7 +126,7 @@ $items = $result['items'];
                            'category_id' => $filters['category_id'] ?: null,
                            'availability' => $filters['availability'],
                            'page' => $p,
-                       ]))) ?>">
+                       ], static fn (mixed $v): bool => $v !== null && $v !== ''))) ?>">
                         <?= Helpers::e($p) ?>
                     </a>
                 <?php endfor; ?>

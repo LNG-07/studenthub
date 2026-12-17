@@ -150,8 +150,14 @@ final class LibraryRules
                 : 'Tổng số bản phải từ 1 đến 1000.';
         }
 
+        if (self::strLenUtf8($publisher) > 150) {
+            $errors['publisher'] = 'Nhà xuất bản không vượt quá 150 ký tự.';
+        }
         if (self::strLenUtf8($shelfLocation) > 50) {
             $errors['shelf_location'] = 'Vị trí kệ không vượt quá 50 ký tự.';
+        }
+        if (self::strLenUtf8($description) > 10000) {
+            $errors['description'] = 'Mô tả không vượt quá 10.000 ký tự.';
         }
 
         return [
@@ -194,7 +200,9 @@ final class LibraryRules
             $errors['email'] = 'Địa chỉ email không hợp lệ.';
         }
         $digits = preg_replace('/[\s.\-+()]/', '', $phone) ?? '';
-        if (!preg_match('/^[0-9]{9,15}$/', $digits)) {
+        if (self::strLenUtf8($phone) > 20) {
+            $errors['phone'] = 'Số điện thoại không vượt quá 20 ký tự.';
+        } elseif (!preg_match('/^[0-9]{9,15}$/', $digits)) {
             $errors['phone'] = 'Số điện thoại phải gồm 9–15 chữ số.';
         }
         if (!in_array($status, ['active', 'locked'], true)) {
@@ -367,7 +375,12 @@ final class LibraryRules
      */
     public static function csvSafeCell(string $value): string
     {
-        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+        if ($value === '') {
+            return $value;
+        }
+        $trimmed = ltrim($value, " \t\r\n");
+        if (in_array($value[0], ["\t", "\r", "\n"], true)
+            || ($trimmed !== '' && in_array($trimmed[0], ['=', '+', '-', '@'], true))) {
             return "'" . $value;
         }
         return $value;

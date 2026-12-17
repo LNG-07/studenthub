@@ -25,10 +25,11 @@ final class Helpers
     public static function inputInt(array $source, string $key, int $default = 0): int
     {
         $val = $source[$key] ?? null;
-        if (!is_scalar($val) || !is_numeric((string) $val)) {
+        if (!is_scalar($val)) {
             return $default;
         }
-        return (int) $val;
+        $filtered = filter_var(trim((string) $val), FILTER_VALIDATE_INT);
+        return $filtered !== false ? $filtered : $default;
     }
 
     public static function csrfToken(): string

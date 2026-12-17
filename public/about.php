@@ -41,7 +41,7 @@ ob_start();
             <div><dt>Nhóm thực hiện</dt><dd>Nhóm 6</dd></div>
             <div><dt>Đề tài</dt><dd>Chủ đề 2 — Hệ thống quản lý thư viện mini</dd></div>
             <div><dt>Công nghệ</dt><dd>PHP 8.x, MySQL (utf8mb4), PDO, mô hình MVC, HTML5, CSS3, JavaScript</dd></div>
-            <div><dt>Chức năng chính</dt><dd>Tổng quan thống kê, quản lý sách &amp; ảnh bìa, danh mục thể loại, quản lý độc giả, lập phiếu mượn/trả tự động tính phạt quá hạn, phân quyền thủ thư.</dd></div>
+            <div><dt>Chức năng chính</dt><dd>Tổng quan thống kê, quản lý sách &amp; ảnh bìa, danh mục thể loại, quản lý độc giả, lập phiếu mượn/trả tự động tính phạt quá hạn, đăng nhập thủ thư.</dd></div>
         </dl>
     </div>
 

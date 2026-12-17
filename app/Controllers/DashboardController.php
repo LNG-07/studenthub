@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Auth;
 use App\Models\DashboardModel;
 
 final class DashboardController extends BaseController
@@ -15,7 +16,7 @@ final class DashboardController extends BaseController
         $this->render('dashboard/index', [
             'activeRoute' => 'dashboard',
             'stats' => $model->getOverviewStats($today),
-            'overdueLoans' => $model->getOverdueLoans($today, 6),
+            'overdueLoans' => Auth::check() ? $model->getOverdueLoans($today, 6) : [],
             'recentBooks' => $model->getRecentBooks(6),
             'today' => $today,
         ], 'Tổng quan — Hệ thống quản lý thư viện mini');

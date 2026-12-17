@@ -366,6 +366,72 @@ try {
     check($reduceBlocked, 'BookModel::update must reject total_copies < borrowed');
     $loanModel->returnBook($concLoanId, '2026-12-12');
 
+    // 6f. Regression tests for validation lengths, csvSafeCell, inputInt, no-op update, and note length
+    $pubTooLong = LibraryRules::validateBook([
+        'category_id' => 1,
+        'isbn' => '978-604-001-999-9',
+        'title' => 'Sách kiểm tra NXB',
+        'author' => 'Tác giả',
+        'publisher' => str_repeat('N', 151),
+        'description' => str_repeat('M', 10001),
+        'total_copies' => 1,
+    ]);
+    check(isset($pubTooLong['errors']['publisher']), 'validateBook must reject publisher > 150 chars');
+    check(isset($pubTooLong['errors']['description']), 'validateBook must reject description > 10000 chars');
+
+    $phoneTooLong = LibraryRules::validateMember([
+        'member_code' => 'SV999',
+        'full_name' => 'Nguyễn Văn Test',
+        'email' => 'sv999@student.edu.vn',
+        'phone' => '+84 (090) 123-456-789',
+    ]);
+    check(isset($phoneTooLong['errors']['phone']), 'validateMember must reject phone > 20 chars (VARCHAR(20))');
+
+    $noteTooLong = false;
+    try {
+        $loanModel->borrow($concBookId, $mQuota, '2026-12-10', '2026-12-20', str_repeat('G', 256));
+    } catch (RuntimeException $ex) {
+        $noteTooLong = true;
+    }
+    check($noteTooLong, 'LoanModel::borrow must reject note > 255 chars');
+
+    // No-op BookModel::update must not throw
+    $noopOk = true;
+    try {
+        $bookModel->update($concBookId, [
+            'category_id' => $catId,
+            'isbn' => '9786049997774',
+            'title' => 'Sách kiểm tra cập nhật tương đối',
+            'author' => 'Tác giả Test',
+            'publisher' => null,
+            'publish_year' => 2026,
+            'total_copies' => 3,
+            'available_copies' => 3,
+            'shelf_location' => 'A9',
+            'cover_image' => null,
+            'description' => null,
+        ]);
+    } catch (RuntimeException $ex) {
+        $noopOk = false;
+    }
+    check($noopOk, 'BookModel::update no-op must succeed without false positive');
+
+    check(LibraryRules::csvSafeCell("\n=1+1") === "'\n=1+1", 'CSV cell starting with LF + formula must be neutralized');
+    check(LibraryRules::csvSafeCell(' =1+1') === "' =1+1", 'CSV cell starting with space + formula must be neutralized');
+    check(Helpers::inputInt(['x' => '1e2'], 'x', 7) === 7, 'inputInt must reject scientific notation');
+    check(Helpers::inputInt(['x' => '1.9'], 'x', 7) === 7, 'inputInt must reject floats');
+    check(Helpers::inputInt(['x' => ' 42 '], 'x', 7) === 42, 'inputInt must trim and parse valid int');
+
+    // Verify LoanController::exportCsv specifies explicit fputcsv $escape (PHP 8.4/8.5 safe)
+    $loanCtrlSrc = (string) file_get_contents($rootDir . '/app/Controllers/LoanController.php');
+    $totalFputcsv = preg_match_all('/\bfputcsv\s*\(/', $loanCtrlSrc);
+    $safeFputcsv = preg_match_all('/\bfputcsv\s*\([^;]+,\s*[\'"]\s*[\'"]\s*\)/', $loanCtrlSrc);
+    check($totalFputcsv > 0 && $totalFputcsv === $safeFputcsv, 'All fputcsv calls in LoanController::exportCsv must pass explicit escape parameter');
+
+    // Verify SQLite schema includes loan indexes matching schema.sql
+    $idxNames = $pdo->query("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'loans'")->fetchAll(PDO::FETCH_COLUMN);
+    check(in_array('idx_loans_status_due', $idxNames, true) && in_array('idx_loans_member_status', $idxNames, true), 'SQLite schema must include loan indexes');
+
     // 7. Contributor stats updater script (--dry-run)
     $statsScript = $rootDir . '/scripts/update-readme-stats.php';
     check(is_file($statsScript), 'Missing scripts/update-readme-stats.php');

@@ -74,9 +74,15 @@ final class LoanModel
 
     public function borrow(int $bookId, int $memberId, string $loanDate, string $dueDate, string $note = ''): int
     {
+        $cleanNote = trim($note);
+        if (LibraryRules::strLenUtf8($cleanNote) > 255) {
+            throw new RuntimeException('Ghi chú không được vượt quá 255 ký tự.');
+        }
+
+        $forUpdate = $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? ' FOR UPDATE' : '';
         $this->pdo->beginTransaction();
         try {
-            $memberStmt = $this->pdo->prepare('SELECT id, status FROM members WHERE id = :id LIMIT 1');
+            $memberStmt = $this->pdo->prepare('SELECT id, status FROM members WHERE id = :id LIMIT 1' . $forUpdate);
             $memberStmt->execute([':id' => $memberId]);
             $member = $memberStmt->fetch();
             if (!is_array($member)) {
@@ -128,7 +134,7 @@ final class LoanModel
                 ':member_id' => $memberId,
                 ':loan_date' => $loanDate,
                 ':due_date' => $dueDate,
-                ':note' => trim($note) !== '' ? trim($note) : null,
+                ':note' => $cleanNote !== '' ? $cleanNote : null,
             ]);
 
             $loanId = (int) $this->pdo->lastInsertId();
@@ -213,12 +219,13 @@ final class LoanModel
     {
         $today = $today !== '' ? $today : date('Y-m-d');
 
+        $forUpdate = $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? ' FOR UPDATE' : '';
         $this->pdo->beginTransaction();
         try {
             $sql = 'SELECT l.id, l.loan_date, l.due_date, l.status, m.status AS member_status
                     FROM loans l
                     INNER JOIN members m ON m.id = l.member_id
-                    WHERE l.id = :id LIMIT 1';
+                    WHERE l.id = :id LIMIT 1' . $forUpdate;
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([':id' => $loanId]);
             $loan = $stmt->fetch();
@@ -238,10 +245,11 @@ final class LoanModel
                 throw new RuntimeException((string) $check['error']);
             }
 
-            $upd = $this->pdo->prepare("UPDATE loans SET due_date = :due_date WHERE id = :id AND status = 'borrowed'");
+            $upd = $this->pdo->prepare("UPDATE loans SET due_date = :due_date WHERE id = :id AND status = 'borrowed' AND due_date = :expected_due_date");
             $upd->execute([
                 ':due_date' => $check['new_due_date'],
                 ':id' => $loanId,
+                ':expected_due_date' => (string) $loan['due_date'],
             ]);
             if ($upd->rowCount() !== 1) {
                 throw new RuntimeException('Không thể cập nhật hạn trả cho phiếu mượn này.');

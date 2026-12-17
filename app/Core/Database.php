@@ -141,6 +141,9 @@ CREATE TABLE IF NOT EXISTS loans (
     FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
+CREATE INDEX IF NOT EXISTS idx_loans_status_due ON loans (status, due_date);
+CREATE INDEX IF NOT EXISTS idx_loans_member_status ON loans (member_id, status);
+
 INSERT OR IGNORE INTO users (id, username, password_hash, full_name, role) VALUES
 (1, 'admin', '$2y$10$MyhtcxxafildSRZ7lBokKOr4AB17Tzzq/fxTbstY4xu8MJr6zsTQ6', 'Thủ thư Quản trị (Nhóm 6)', 'admin');
 

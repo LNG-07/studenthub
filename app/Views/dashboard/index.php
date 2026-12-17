@@ -72,7 +72,12 @@ $isLoggedIn = Auth::check();
                 <a class="link-subtle" href="<?= Helpers::e(Helpers::url('loans', ['filter' => 'overdue'])) ?>">Xem tất cả</a>
             <?php endif; ?>
         </div>
-        <?php if (empty($overdueLoans)): ?>
+        <?php if (!$isLoggedIn): ?>
+            <div class="empty-state">
+                <p>Đăng nhập tài khoản thủ thư để xem chi tiết độc giả có phiếu mượn quá hạn.</p>
+                <a class="btn btn-secondary btn-sm" href="<?= Helpers::e(Helpers::url('login')) ?>">Đăng nhập thủ thư</a>
+            </div>
+        <?php elseif (empty($overdueLoans)): ?>
             <div class="empty-state">
                 <p>Hiện không có phiếu mượn nào bị quá hạn.</p>
             </div>

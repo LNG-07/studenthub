@@ -10,6 +10,7 @@ use App\Models\BookModel;
 use App\Models\CategoryModel;
 use App\Models\LoanModel;
 use RuntimeException;
+use Throwable;
 
 final class BookController extends BaseController
 {
@@ -157,9 +158,12 @@ final class BookController extends BaseController
                 @unlink(UPLOAD_PATH . '/' . $oldCoverFilename);
             }
             Helpers::redirect(Helpers::url('books'));
-        } catch (RuntimeException $e) {
+        } catch (Throwable $e) {
             if ($newCoverFilename !== null && LibraryRules::isSafeUploadFilename($newCoverFilename)) {
                 @unlink(UPLOAD_PATH . '/' . $newCoverFilename);
+            }
+            if (!$e instanceof RuntimeException) {
+                throw $e;
             }
             Helpers::setFlash('error', $e->getMessage());
             Helpers::redirect(Helpers::url('book-form', $id > 0 ? ['id' => $id] : []));
