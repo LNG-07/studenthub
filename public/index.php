@@ -70,6 +70,7 @@ try {
         'loan-renew' => (new LoanController($pdo))->renew(),
         'loans-export' => (new LoanController($pdo))->exportCsv(),
         'login' => (new AuthController($pdo))->login(),
+        'register' => (new AuthController($pdo))->register(),
         'logout' => (new AuthController($pdo))->logout(),
         'change-password' => (new AuthController($pdo))->changePassword(),
         default => (static function (): void {

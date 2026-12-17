@@ -145,7 +145,7 @@ CREATE INDEX IF NOT EXISTS idx_loans_status_due ON loans (status, due_date);
 CREATE INDEX IF NOT EXISTS idx_loans_member_status ON loans (member_id, status);
 
 INSERT OR IGNORE INTO users (id, username, password_hash, full_name, role) VALUES
-(1, 'admin', '$2y$10$MyhtcxxafildSRZ7lBokKOr4AB17Tzzq/fxTbstY4xu8MJr6zsTQ6', 'Thủ thư Quản trị (Nhóm 6)', 'admin');
+(1, 'admin', '$2y$12$.m5AKdYyKHkZeDWZRjvzo.o7SEsip8W/IZwLR4yr4DHPLGY7sNLnW', 'Thủ thư Quản trị (Nhóm 6)', 'admin');
 
 INSERT OR IGNORE INTO categories (id, name, slug, description) VALUES
 (1, 'Công nghệ thông tin', 'cong-nghe-thong-tin', 'Giáo trình lập trình web, cấu trúc dữ liệu, mạng máy tính'),

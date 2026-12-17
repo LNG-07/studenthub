@@ -37,7 +37,47 @@ final class AuthController extends BaseController
             'activeRoute' => 'login',
             'errors' => $errors,
             'username' => $username,
-        ], 'Đăng nhập thủ thư — Thư viện mini');
+        ], 'Đăng nhập — Thư viện mini');
+    }
+
+    public function register(): void
+    {
+        if (Auth::check()) {
+            Helpers::redirect(Helpers::url('dashboard'));
+        }
+
+        $errors = [];
+        $username = '';
+        $fullName = '';
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->verifyPostCsrfOrRedirect('register');
+            $username = Helpers::inputStr($_POST, 'username');
+            $fullName = Helpers::inputStr($_POST, 'full_name');
+            $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+            $confirmPassword = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';
+
+            if ($username === '' || $fullName === '' || $password === '' || $confirmPassword === '') {
+                $errors['register'] = 'Vui lòng nhập đầy đủ tất cả các trường.';
+            } elseif ($password !== $confirmPassword) {
+                $errors['register'] = 'Xác nhận mật khẩu không khớp.';
+            } else {
+                try {
+                    Auth::register($this->pdo, $username, $fullName, $password);
+                    Helpers::setFlash('success', 'Đăng ký tài khoản thành công. Bạn có thể đăng nhập ngay.');
+                    Helpers::redirect(Helpers::url('login'));
+                } catch (RuntimeException $e) {
+                    $errors['register'] = $e->getMessage();
+                }
+            }
+        }
+
+        $this->render('auth/register', [
+            'activeRoute' => 'register',
+            'errors' => $errors,
+            'username' => $username,
+            'fullName' => $fullName,
+        ], 'Đăng ký tài khoản — Thư viện mini');
     }
 
     public function logout(): void

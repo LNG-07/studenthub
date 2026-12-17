@@ -85,9 +85,9 @@ CREATE TABLE IF NOT EXISTS loans (
 -- DỮ LIỆU MẪU (SEED DATA)
 -- ============================================================
 
--- Tài khoản mẫu: admin / Admin@123
+-- Tài khoản quản trị mặc định
 INSERT INTO users (id, username, password_hash, full_name, role) VALUES
-(1, 'admin', '$2y$10$MyhtcxxafildSRZ7lBokKOr4AB17Tzzq/fxTbstY4xu8MJr6zsTQ6', 'Thủ thư Quản trị (Nhóm 6)', 'admin')
+(1, 'admin', '$2y$12$.m5AKdYyKHkZeDWZRjvzo.o7SEsip8W/IZwLR4yr4DHPLGY7sNLnW', 'Thủ thư Quản trị (Nhóm 6)', 'admin')
 ON DUPLICATE KEY UPDATE username = VALUES(username);
 
 INSERT INTO categories (id, name, slug, description) VALUES

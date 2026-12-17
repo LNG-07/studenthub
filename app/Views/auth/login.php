@@ -32,8 +32,8 @@ $csrf = Helpers::csrfToken();
             <button type="submit" class="btn btn-primary btn-block">Đăng nhập</button>
         </form>
 
-        <div class="demo-hint">
-            <strong>Tài khoản mẫu (seed):</strong> Tên đăng nhập <code>admin</code> · Mật khẩu <code>Admin@123</code>
-        </div>
+        <p class="muted small mt-12">
+            Chưa có tài khoản thủ thư? <a href="<?= Helpers::e(Helpers::url('register')) ?>">Đăng ký tài khoản mới</a>
+        </p>
     </div>
 </section>

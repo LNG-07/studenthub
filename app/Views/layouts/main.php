@@ -74,6 +74,7 @@ if ($currentUser !== null) {
                     <button type="submit" class="btn btn-ghost btn-sm">Đăng xuất</button>
                 </form>
             <?php else: ?>
+                <a class="btn btn-ghost btn-sm" href="<?= Helpers::e(Helpers::url('register')) ?>">Đăng ký</a>
                 <a class="btn btn-primary btn-sm" href="<?= Helpers::e(Helpers::url('login')) ?>">Đăng nhập thủ thư</a>
             <?php endif; ?>
         </div>

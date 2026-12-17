@@ -94,4 +94,38 @@ final class Auth
             session_regenerate_id(true);
         }
     }
+
+    public static function register(PDO $pdo, string $username, string $fullName, string $password): void
+    {
+        $username = trim($username);
+        $fullName = trim($fullName);
+
+        if (!preg_match('/^[a-zA-Z0-9_.-]{3,50}$/', $username)) {
+            throw new RuntimeException('Tên đăng nhập phải từ 3–50 ký tự, chỉ gồm chữ cái, số, dấu chấm, gạch dưới hoặc gạch ngang.');
+        }
+        if (LibraryRules::strLenUtf8($fullName) < 2 || LibraryRules::strLenUtf8($fullName) > 120) {
+            throw new RuntimeException('Họ và tên phải từ 2–120 ký tự.');
+        }
+        if (LibraryRules::strLenUtf8($password) < 4) {
+            throw new RuntimeException('Mật khẩu phải có ít nhất 4 ký tự.');
+        }
+        if (strlen($password) > 72) {
+            throw new RuntimeException('Mật khẩu không được vượt quá 72 byte.');
+        }
+
+        $check = $pdo->prepare('SELECT id FROM users WHERE username = :username LIMIT 1');
+        $check->execute([':username' => $username]);
+        if ($check->fetch() !== false) {
+            throw new RuntimeException('Tên đăng nhập đã tồn tại, vui lòng chọn tên khác.');
+        }
+
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $stmt = $pdo->prepare('INSERT INTO users (username, password_hash, full_name, role) VALUES (:username, :hash, :full_name, :role)');
+        $stmt->execute([
+            ':username' => $username,
+            ':hash' => $hash,
+            ':full_name' => $fullName,
+            ':role' => 'librarian',
+        ]);
+    }
 }
