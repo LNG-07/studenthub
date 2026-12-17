@@ -136,7 +136,7 @@ final class LibraryRules
 
         $publishYear = null;
         if ($yearRaw !== '') {
-            if (!ctype_digit($yearRaw) || (int) $yearRaw < 1900 || (int) $yearRaw > $currentYear + 1) {
+            if (!ctype_digit($yearRaw) || (int) $yearRaw <= 1900 || (int) $yearRaw > $currentYear + 1) {
                 $errors['publish_year'] = 'Năm xuất bản phải nằm trong khoảng 1900–' . ($currentYear + 1) . '.';
             } else {
                 $publishYear = (int) $yearRaw;
@@ -265,8 +265,8 @@ final class LibraryRules
         }
         if ($loanDt !== null && $dueDt !== null) {
             $diffDays = (int) $loanDt->diff($dueDt)->format('%r%a');
-            if ($diffDays < 0) {
-                $errors['due_date'] = 'Ngày hẹn trả phải lớn hơn hoặc bằng ngày mượn.';
+            if ($diffDays <= 0) {
+                $errors['due_date'] = 'Ngày hẹn trả phải lớn hơn ngày mượn.';
             } elseif ($diffDays > self::MAX_LOAN_DAYS) {
                 $errors['due_date'] = 'Thời hạn mượn tối đa là ' . self::MAX_LOAN_DAYS . ' ngày.';
             }

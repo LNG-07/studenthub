@@ -34,4 +34,21 @@ document.addEventListener('DOMContentLoaded', function () {
             dueDateInput.min = loanDateInput.value;
         });
     }
+
+    var coverInput = document.querySelector('[data-cover-input]');
+    if (coverInput) {
+        coverInput.addEventListener('change', function () {
+            var file = coverInput.files[0];
+            var preview = coverInput.parentElement.querySelector('.cover-preview img');
+            if (!preview) {
+                var wrap = document.createElement('div');
+                wrap.className = 'cover-preview';
+                preview = document.createElement('img');
+                preview.alt = 'Xem trước ảnh bìa';
+                wrap.appendChild(preview);
+                coverInput.parentElement.appendChild(wrap);
+            }
+            preview.src = URL.createObjectURL(file);
+        });
+    }
 });

@@ -60,7 +60,7 @@ $csrf = Helpers::csrfToken();
 
         <div class="field">
             <label for="publish_year">Năm xuất bản</label>
-            <input id="publish_year" type="number" name="publish_year" min="1900" max="<?= Helpers::e((int) date('Y') + 1) ?>" value="<?= Helpers::e($book['publish_year'] ?? '') ?>">
+            <input id="publish_year" type="number" name="publish_year" min="1900" max="2025" value="<?= Helpers::e($book['publish_year'] ?? '') ?>">
             <?php if (isset($errors['publish_year'])): ?><span class="field-error"><?= Helpers::e($errors['publish_year']) ?></span><?php endif; ?>
         </div>
 
