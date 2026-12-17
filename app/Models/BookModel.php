@@ -101,6 +101,24 @@ final class BookModel
         return is_array($row) ? $row : null;
     }
 
+    public function findByIsbn(string $rawCode): ?array
+    {
+        $clean = strtoupper((string) preg_replace('/[^0-9Xx]/', '', trim($rawCode)));
+        if ($clean === '') {
+            return null;
+        }
+
+        $sql = "SELECT b.*, c.name AS category_name
+                FROM books b
+                INNER JOIN categories c ON c.id = b.category_id
+                WHERE UPPER(REPLACE(REPLACE(b.isbn, '-', ''), ' ', '')) = :clean_isbn
+                LIMIT 1";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':clean_isbn' => $clean]);
+        $row = $stmt->fetch();
+        return is_array($row) ? $row : null;
+    }
+
     public function create(array $data): int
     {
         try {

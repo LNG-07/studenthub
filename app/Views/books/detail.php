@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use App\Core\Auth;
+use App\Core\BarcodeSvg;
 use App\Core\Helpers;
 use App\Core\LibraryRules;
 
@@ -49,6 +50,17 @@ $total = (int) $book['total_copies'];
 
             <h2>Mô tả nội dung</h2>
             <p class="muted"><?= !empty($book['description']) ? nl2br(Helpers::e($book['description'])) : 'Chưa có mô tả cho đầu sách này.' ?></p>
+
+            <?php $barcodeMarkup = BarcodeSvg::renderCode128((string) $book['isbn']); ?>
+            <?php if ($barcodeMarkup !== ''): ?>
+                <div class="barcode-box">
+                    <div class="barcode-head">
+                        <span class="muted small">Mã vạch dán bìa sách (Code 128)</span>
+                        <button type="button" class="btn btn-sm btn-secondary no-print" data-print-trigger>In nhãn sách</button>
+                    </div>
+                    <div class="barcode-preview"><?= $barcodeMarkup ?></div>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 </section>

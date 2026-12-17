@@ -13,11 +13,12 @@ $items = $result['items'];
         <h1>Danh mục sách thư viện</h1>
         <p class="muted tabular">Tìm thấy <?= Helpers::e($result['total']) ?> đầu sách phù hợp.</p>
     </div>
-    <?php if ($isLoggedIn): ?>
-        <div class="actions">
+    <div class="actions">
+        <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('book-scan')) ?>">Quét mã sách</a>
+        <?php if ($isLoggedIn): ?>
             <a class="btn btn-primary" href="<?= Helpers::e(Helpers::url('book-form')) ?>">+ Thêm sách mới</a>
-        </div>
-    <?php endif; ?>
+        <?php endif; ?>
+    </div>
 </section>
 
 <section class="card filter-card">
