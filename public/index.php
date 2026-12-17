@@ -43,6 +43,7 @@ try {
         'loans-export' => (new LoanController($pdo))->exportCsv(),
         'login' => (new AuthController($pdo))->login(),
         'logout' => (new AuthController($pdo))->logout(),
+        'change-password' => (new AuthController($pdo))->changePassword(),
         default => (static function (): void {
             http_response_code(404);
             Helpers::setFlash('error', 'Không tìm thấy trang yêu cầu.');

@@ -279,6 +279,13 @@ try {
     check($toggledTo === 'locked', 'toggleStatus must switch active -> locked');
     $toggledBack = $memberModel->toggleStatus($mQuota);
     check($toggledBack === 'active', 'toggleStatus must switch locked -> active');
+
+    // 6d. Change password (Auth::changePassword)
+    $adminRow = $pdo->query("SELECT id FROM users WHERE username = 'admin' LIMIT 1")->fetch();
+    $adminId = (int) $adminRow['id'];
+    \\App\\Core\\Auth::changePassword($pdo, $adminId, 'Admin@123', 'NewPass@456');
+    check(\\App\\Core\\Auth::attempt($pdo, 'admin', 'NewPass@456') === true, 'Auth must succeed with updated password');
+    check(\\App\\Core\\Auth::attempt($pdo, 'admin', 'Admin@123') === false, 'Old password must no longer work');
 } finally {
     if (isset($pdo)) {
         $pdo = null;
