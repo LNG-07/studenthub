@@ -109,20 +109,29 @@ final class BookController extends BaseController
         $coverFilename = $existing['cover_image'] ?? null;
         $uploadedTmpExt = null;
         $file = $_FILES['cover'] ?? null;
-        if (is_array($file) && (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-            $mime = $this->detectImageMime((string) ($file['tmp_name'] ?? ''));
-            $check = LibraryRules::validateCoverUpload($file, $mime);
-            if ($check['error'] !== null) {
-                $errors['cover'] = $check['error'];
-            } else {
-                $uploadedTmpExt = $check['ext'];
+        if (is_array($file)) {
+            $rawErr = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+            $rawTmp = $file['tmp_name'] ?? '';
+            if (!is_int($rawErr) || !is_string($rawTmp)) {
+                $errors['cover'] = 'Dữ liệu ảnh bìa tải lên không hợp lệ.';
+            } elseif ($rawErr !== UPLOAD_ERR_NO_FILE) {
+                $mime = $this->detectImageMime($rawTmp);
+                $check = LibraryRules::validateCoverUpload($file, $mime);
+                if ($check['error'] !== null) {
+                    $errors['cover'] = $check['error'];
+                } else {
+                    $uploadedTmpExt = $check['ext'];
+                }
             }
         }
 
         if (!empty($errors)) {
             $this->render('books/form', [
                 'activeRoute' => 'books',
-                'book' => array_merge($existing ?? [], $_POST, ['id' => $id]),
+                'book' => array_merge($existing ?? [], $_POST, [
+                    'id' => $id,
+                    'cover_image' => $existing['cover_image'] ?? null,
+                ]),
                 'categories' => $catModel->all(),
                 'errors' => $errors,
             ], ($id > 0 ? 'Cập nhật sách' : 'Thêm sách mới') . ' — Thư viện mini');

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Core\Helpers;
 use PDO;
 use PDOException;
 use RuntimeException;
@@ -21,8 +22,8 @@ final class MemberModel
         $where = '1=1';
         $params = [];
         if ($keyword !== '') {
-            $where = '(m.member_code LIKE :kw_code OR m.full_name LIKE :kw_name OR m.email LIKE :kw_email OR m.phone LIKE :kw_phone)';
-            $like = '%' . $keyword . '%';
+            $where = "(m.member_code LIKE :kw_code ESCAPE '!' OR m.full_name LIKE :kw_name ESCAPE '!' OR m.email LIKE :kw_email ESCAPE '!' OR m.phone LIKE :kw_phone ESCAPE '!')";
+            $like = '%' . Helpers::escapeLike($keyword) . '%';
             $params = [
                 ':kw_code' => $like,
                 ':kw_name' => $like,
@@ -109,14 +110,29 @@ final class MemberModel
 
     public function delete(int $id): void
     {
+        if ($id <= 0 || $this->find($id) === null) {
+            throw new RuntimeException('Không tìm thấy độc giả cần xóa.');
+        }
+
         $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM loans WHERE member_id = :id');
         $stmt->execute([':id' => $id]);
         if ((int) $stmt->fetchColumn() > 0) {
             throw new RuntimeException('Không thể xóa độc giả đã phát sinh phiếu mượn. Hãy khóa thẻ thay vì xóa.');
         }
 
-        $del = $this->pdo->prepare('DELETE FROM members WHERE id = :id');
-        $del->execute([':id' => $id]);
+        try {
+            $del = $this->pdo->prepare('DELETE FROM members WHERE id = :id');
+            $del->execute([':id' => $id]);
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {
+                throw new RuntimeException('Không thể xóa độc giả đã phát sinh phiếu mượn. Hãy khóa thẻ thay vì xóa.', 0, $e);
+            }
+            throw $e;
+        }
+
+        if ($del->rowCount() === 0) {
+            throw new RuntimeException('Không tìm thấy độc giả cần xóa.');
+        }
     }
 
     public function toggleStatus(int $id): string

@@ -80,13 +80,28 @@ final class CategoryModel
 
     public function delete(int $id): void
     {
+        if ($id <= 0 || $this->find($id) === null) {
+            throw new RuntimeException('Không tìm thấy thể loại cần xóa.');
+        }
+
         $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM books WHERE category_id = :id');
         $stmt->execute([':id' => $id]);
         if ((int) $stmt->fetchColumn() > 0) {
             throw new RuntimeException('Không thể xóa thể loại đang có sách thuộc danh mục.');
         }
 
-        $del = $this->pdo->prepare('DELETE FROM categories WHERE id = :id');
-        $del->execute([':id' => $id]);
+        try {
+            $del = $this->pdo->prepare('DELETE FROM categories WHERE id = :id');
+            $del->execute([':id' => $id]);
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {
+                throw new RuntimeException('Không thể xóa thể loại đang có sách thuộc danh mục.', 0, $e);
+            }
+            throw $e;
+        }
+
+        if ($del->rowCount() === 0) {
+            throw new RuntimeException('Không tìm thấy thể loại cần xóa.');
+        }
     }
 }

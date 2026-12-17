@@ -62,7 +62,7 @@ $csrf = Helpers::csrfToken();
 
             <div class="field">
                 <label for="due_date">Ngày hẹn trả <span class="req">*</span></label>
-                <input id="due_date" type="date" name="due_date" required value="<?= Helpers::e($form['due_date']) ?>">
+                <input id="due_date" type="date" name="due_date" min="<?= Helpers::e($form['loan_date']) ?>" required value="<?= Helpers::e($form['due_date']) ?>">
             </div>
 
             <div class="field span-2">

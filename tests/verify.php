@@ -432,6 +432,28 @@ try {
     $idxNames = $pdo->query("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'loans'")->fetchAll(PDO::FETCH_COLUMN);
     check(in_array('idx_loans_status_due', $idxNames, true) && in_array('idx_loans_member_status', $idxNames, true), 'SQLite schema must include loan indexes');
 
+    // 6g. Regression tests for Helpers::e non-scalar, LIKE wildcard escaping, and delete missing IDs
+    check(Helpers::e(['nested']) === '', 'Helpers::e must return empty string for array without warning');
+    check(Helpers::e(null) === '' && Helpers::e(0) === '0', 'Helpers::e must keep null and zero semantics');
+    check($bookModel->paginate('%')['total'] === 0, 'BookModel::paginate must escape % LIKE wildcard');
+    check($bookModel->paginate('_')['total'] === 0, 'BookModel::paginate must escape _ LIKE wildcard');
+    check(count($loanModel->listLoans('all', '%', '2026-12-17')) === 0, 'LoanModel::listLoans must escape % LIKE wildcard');
+    check(count($memberModel->all('%')) === 0, 'MemberModel::all must escape % LIKE wildcard');
+
+    foreach ([
+        'BookModel' => static fn () => $bookModel->delete(999999),
+        'CategoryModel' => static fn () => $catModel->delete(999999),
+        'MemberModel' => static fn () => $memberModel->delete(999999),
+    ] as $label => $fn) {
+        $missingThrew = false;
+        try {
+            $fn();
+        } catch (RuntimeException $ex) {
+            $missingThrew = true;
+        }
+        check($missingThrew, "{$label}::delete must throw RuntimeException for non-existent ID");
+    }
+
     // 7. Contributor stats updater script (--dry-run)
     $statsScript = $rootDir . '/scripts/update-readme-stats.php';
     check(is_file($statsScript), 'Missing scripts/update-readme-stats.php');

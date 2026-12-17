@@ -31,8 +31,12 @@ final class CategoryController extends BaseController
         $this->verifyPostCsrfOrRedirect('categories');
 
         $id = Helpers::inputInt($_POST, 'id');
-        $validated = LibraryRules::validateCategory($_POST);
         $model = new CategoryModel($this->pdo);
+        if ($id > 0 && $model->find($id) === null) {
+            Helpers::setFlash('error', 'Thể loại không tồn tại.');
+            Helpers::redirect(Helpers::url('categories'));
+        }
+        $validated = LibraryRules::validateCategory($_POST);
 
         if (!empty($validated['errors'])) {
             $this->render('categories/index', [

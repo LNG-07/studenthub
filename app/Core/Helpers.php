@@ -10,7 +10,15 @@ final class Helpers
 {
     public static function e(mixed $value): string
     {
-        return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        if ($value === null || (!is_scalar($value) && !$value instanceof \Stringable)) {
+            return '';
+        }
+        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    public static function escapeLike(string $value): string
+    {
+        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);
     }
 
     public static function inputStr(array $source, string $key, string $default = ''): string

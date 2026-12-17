@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Core\Helpers;
 use App\Core\LibraryRules;
 use PDO;
 use RuntimeException;
@@ -33,8 +34,8 @@ final class LoanModel
         }
 
         if ($keyword !== '') {
-            $where[] = '(l.loan_code LIKE :kw_code OR b.title LIKE :kw_title OR m.full_name LIKE :kw_member OR m.member_code LIKE :kw_mcode)';
-            $like = '%' . $keyword . '%';
+            $where[] = "(l.loan_code LIKE :kw_code ESCAPE '!' OR b.title LIKE :kw_title ESCAPE '!' OR m.full_name LIKE :kw_member ESCAPE '!' OR m.member_code LIKE :kw_mcode ESCAPE '!')";
+            $like = '%' . Helpers::escapeLike($keyword) . '%';
             $params[':kw_code'] = $like;
             $params[':kw_title'] = $like;
             $params[':kw_member'] = $like;
