@@ -153,7 +153,7 @@ final class LoanController extends BaseController
 
         $filename = 'phieu-muon-' . $filter . '-' . $today . '.csv';
         header('Content-Type: text/csv; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="' . $filename . '");
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
         header('Cache-Control: no-store, no-cache, must-revalidate');
 
         $out = fopen('php://output', 'wb');
