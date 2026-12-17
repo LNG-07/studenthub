@@ -365,6 +365,18 @@ try {
     }
     check($reduceBlocked, 'BookModel::update must reject total_copies < borrowed');
     $loanModel->returnBook($concLoanId, '2026-12-12');
+
+    // 7. Contributor stats updater script (--dry-run)
+    $statsScript = $rootDir . '/scripts/update-readme-stats.php';
+    check(is_file($statsScript), 'Missing scripts/update-readme-stats.php');
+    if (is_file($statsScript)) {
+        $dryOut = [];
+        $dryCode = 0;
+        exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($statsScript) . ' --dry-run 2>&1', $dryOut, $dryCode);
+        $dryText = implode("\n", $dryOut);
+        check($dryCode === 0, 'update-readme-stats.php --dry-run failed: ' . $dryText);
+        check(str_contains($dryText, 'Trần Tấn Sang') && str_contains($dryText, 'PHP'), 'Dry-run output must include contributor name and detected languages');
+    }
 } finally {
     if (isset($pdo)) {
         $pdo = null;

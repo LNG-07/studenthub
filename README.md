@@ -10,25 +10,35 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
 - Nguyễn Minh Hải — MSSV: `225001989` — *Quản lý Thể loại & Tìm kiếm / Phân trang*
 - Nguyễn Huyền Diệu — MSSV: `225001980` — *Giao diện HTML/CSS/JS & Kiểm thử tích hợp*
 
-### Bảng & biểu đồ mức độ đóng góp (theo lịch sử Git trên `main`)
-*Thống kê từ `git log --no-merges` (tổng 13 commit non-merge; xem số liệu trực tiếp tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors)).*
+<!-- CONTRIBUTORS:START -->
+### Bảng & biểu đồ mức độ đóng góp (tự động cập nhật từ lịch sử Git)
+*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-17 16:41 (UTC+7)** · Tổng: **14 commit** (non-merge), **5.619 dòng thêm** · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
 
-| Thành viên | Tài khoản GitHub | Commit (non-merge) | Dòng thêm / xóa | Tỷ lệ commit | Biểu đồ đóng góp |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| Trần Tấn Sang | `sagntran` | 6 | `+5.000` / `-165` | 46.2% | `█████████░` |
-| Nguyễn Hữu Lâm | `LNG-07` | 6 | `+598` / `-26` | 46.2% | `█████████░` |
-| Nguyễn Trung Kiên | `nguyentrungkienatt-coder` | 1 | `+1` / `-0` | 7.7% | `██░░░░░░░░` |
-| Nguyễn Quốc Vượng | — | 0 | `0` / `0` | 0.0% | `░░░░░░░░░░` |
-| Nguyễn Minh Hải | — | 0 | `0` / `0` | 0.0% | `░░░░░░░░░░` |
-| Nguyễn Huyền Diệu | — | 0 | `0` / `0` | 0.0% | `░░░░░░░░░░` |
+| Thành viên | GitHub | Commit | Dòng thêm / xóa | Đóng góp dòng | Ngôn ngữ sử dụng (số dòng) |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| Trần Tấn Sang | `@sagntran` | 7 (50.0%) | `+5.020` / `-168` | `89.3%` `█████████░` | PHP (4.085), CSS (835), SQL (126), Markdown (81) |
+| Nguyễn Hữu Lâm | `@LNG-07` | 6 (42.9%) | `+598` / `-26` | `10.6%` `█░░░░░░░░░` | PHP (422), CSS (89), Apache (42), Markdown (38) |
+| Nguyễn Trung Kiên | `@nguyentrungkienatt-coder` | 1 (7.1%) | `+1` / `-0` | `0.0%` `░░░░░░░░░░` | Markdown (1) |
+| Nguyễn Quốc Vượng | — | 0 (0.0%) | `+0` / `-0` | `0.0%` `░░░░░░░░░░` | — |
+| Nguyễn Minh Hải | — | 0 (0.0%) | `+0` / `-0` | `0.0%` `░░░░░░░░░░` | — |
+| Nguyễn Huyền Diệu | — | 0 (0.0%) | `+0` / `-0` | `0.0%` `░░░░░░░░░░` | — |
 
 ```mermaid
 xychart-beta
-    title "Số commit (non-merge) theo thành viên trên nhánh main"
-    x-axis ["Trần Tấn Sang", "Nguyễn Hữu Lâm", "Nguyễn Trung Kiên", "N. Q. Vượng", "N. M. Hải", "N. H. Diệu"]
-    y-axis "Số commit" 0 --> 8
-    bar [6, 6, 1, 0, 0, 0]
+    title "Số dòng mã đóng góp (+dòng) theo thành viên"
+    x-axis ["Trần Tấn Sang", "Nguyễn Hữu Lâm", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Minh Hải", "Nguyễn Huyền Diệu"]
+    y-axis "Dòng thêm" 0 --> 5020
+    bar [5020, 598, 1, 0, 0, 0]
 ```
+
+```mermaid
+xychart-beta
+    title "Số lượng commit (non-merge) theo thành viên"
+    x-axis ["Trần Tấn Sang", "Nguyễn Hữu Lâm", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Minh Hải", "Nguyễn Huyền Diệu"]
+    y-axis "Commit" 0 --> 7
+    bar [7, 6, 1, 0, 0, 0]
+```
+<!-- CONTRIBUTORS:END -->
 
 ## 2. Chức năng đã hoàn thiện
 - **Tổng quan (Dashboard):** Thống kê số đầu sách, tổng bản in, số bản sẵn sàng mượn, số độc giả, phiếu đang mượn/quá hạn, thanh tra cứu sách nhanh, thẻ KPI điều hướng nhanh và danh sách phiếu quá hạn cần nhắc trả.
