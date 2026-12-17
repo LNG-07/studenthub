@@ -286,8 +286,6 @@ try {
     \App\Core\Auth::changePassword($pdo, $adminId, 'Admin@123', 'NewPass@456');
     check(\App\Core\Auth::attempt($pdo, 'admin', 'NewPass@456') === true, 'Auth must succeed with updated password');
     check(\App\Core\Auth::attempt($pdo, 'admin', 'Admin@123') === false, 'Old password must no longer work');
-<<<<<<< Updated upstream
-=======
 
     $tooLongPass = false;
     try {
@@ -367,7 +365,6 @@ try {
     }
     check($reduceBlocked, 'BookModel::update must reject total_copies < borrowed');
     $loanModel->returnBook($concLoanId, '2026-12-12');
->>>>>>> Stashed changes
 } finally {
     if (isset($pdo)) {
         $pdo = null;

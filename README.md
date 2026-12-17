@@ -10,6 +10,26 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
 - Nguyễn Minh Hải — MSSV: `225001989` — *Quản lý Thể loại & Tìm kiếm / Phân trang*
 - Nguyễn Huyền Diệu — MSSV: `225001980` — *Giao diện HTML/CSS/JS & Kiểm thử tích hợp*
 
+### Bảng & biểu đồ mức độ đóng góp (theo lịch sử Git trên `main`)
+*Thống kê từ `git log --no-merges` (tổng 13 commit non-merge; xem số liệu trực tiếp tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors)).*
+
+| Thành viên | Tài khoản GitHub | Commit (non-merge) | Dòng thêm / xóa | Tỷ lệ commit | Biểu đồ đóng góp |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| Trần Tấn Sang | `sagntran` | 6 | `+5.000` / `-165` | 46.2% | `█████████░` |
+| Nguyễn Hữu Lâm | `LNG-07` | 6 | `+598` / `-26` | 46.2% | `█████████░` |
+| Nguyễn Trung Kiên | `nguyentrungkienatt-coder` | 1 | `+1` / `-0` | 7.7% | `██░░░░░░░░` |
+| Nguyễn Quốc Vượng | — | 0 | `0` / `0` | 0.0% | `░░░░░░░░░░` |
+| Nguyễn Minh Hải | — | 0 | `0` / `0` | 0.0% | `░░░░░░░░░░` |
+| Nguyễn Huyền Diệu | — | 0 | `0` / `0` | 0.0% | `░░░░░░░░░░` |
+
+```mermaid
+xychart-beta
+    title "Số commit (non-merge) theo thành viên trên nhánh main"
+    x-axis ["Trần Tấn Sang", "Nguyễn Hữu Lâm", "Nguyễn Trung Kiên", "N. Q. Vượng", "N. M. Hải", "N. H. Diệu"]
+    y-axis "Số commit" 0 --> 8
+    bar [6, 6, 1, 0, 0, 0]
+```
+
 ## 2. Chức năng đã hoàn thiện
 - **Tổng quan (Dashboard):** Thống kê số đầu sách, tổng bản in, số bản sẵn sàng mượn, số độc giả, phiếu đang mượn/quá hạn, thanh tra cứu sách nhanh, thẻ KPI điều hướng nhanh và danh sách phiếu quá hạn cần nhắc trả.
 - **Quản lý sách & Thể loại:** Tra cứu theo từ khóa (tên sách, tác giả, ISBN), lọc theo thể loại và tình trạng tồn kho, phân trang, trang chi tiết đầu sách kèm lịch sử mượn; thêm/sửa/xóa sách kèm tải ảnh bìa an toàn (`storage/uploads/`) và bảo toàn số bản đang cho mượn.
