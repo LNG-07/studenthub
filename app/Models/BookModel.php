@@ -131,6 +131,7 @@ final class BookModel
     public function update(int $id, array $data): void
     {
         try {
+            $newTotal = (int) $data['total_copies'];
             $sql = 'UPDATE books
                     SET category_id = :category_id,
                         isbn = :isbn,
@@ -138,12 +139,16 @@ final class BookModel
                         author = :author,
                         publisher = :publisher,
                         publish_year = :publish_year,
-                        total_copies = :total_copies,
-                        available_copies = :available_copies,
+                        available_copies = CASE
+                            WHEN :new_total_1 >= total_copies THEN available_copies + (:new_total_2 - total_copies)
+                            ELSE available_copies - (total_copies - :new_total_3)
+                        END,
+                        total_copies = :new_total_4,
                         shelf_location = :shelf_location,
                         cover_image = :cover_image,
                         description = :description
-                    WHERE id = :id';
+                    WHERE id = :id
+                      AND (total_copies - available_copies) <= :new_total_5';
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([
                 ':id' => $id,
@@ -153,12 +158,19 @@ final class BookModel
                 ':author' => $data['author'],
                 ':publisher' => $data['publisher'],
                 ':publish_year' => $data['publish_year'],
-                ':total_copies' => $data['total_copies'],
-                ':available_copies' => $data['available_copies'],
+                ':new_total_1' => $newTotal,
+                ':new_total_2' => $newTotal,
+                ':new_total_3' => $newTotal,
+                ':new_total_4' => $newTotal,
+                ':new_total_5' => $newTotal,
                 ':shelf_location' => $data['shelf_location'],
                 ':cover_image' => $data['cover_image'] ?? null,
                 ':description' => $data['description'],
             ]);
+
+            if ($stmt->rowCount() === 0 && $this->find($id) !== null) {
+                throw new RuntimeException('Không thể giảm tổng số bản xuống thấp hơn số bản đang được mượn.');
+            }
         } catch (PDOException $e) {
             if ($e->getCode() === '23000') {
                 throw new RuntimeException('Mã ISBN đã trùng với đầu sách khác hoặc thể loại không hợp lệ.', 0, $e);

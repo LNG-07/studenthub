@@ -18,7 +18,34 @@ $route = Helpers::inputStr($_GET, 'route', 'dashboard');
 
 try {
     $pdo = Database::getConnection();
+} catch (Throwable $e) {
+    error_log('Database connection error: ' . $e->getMessage());
+    http_response_code(503);
+    $pageTitle = 'Chưa kết nối được cơ sở dữ liệu';
+    $activeRoute = 'dashboard';
+    $flash = null;
+    ob_start();
+    ?>
+    <section class="card error-panel">
+        <h1>Không thể kết nối cơ sở dữ liệu</h1>
+        <p class="muted">Hệ thống chưa kết nối được tới máy chủ cơ sở dữ liệu. Vui lòng kiểm tra cấu hình local.</p>
+        <ol class="setup-steps">
+            <li>Khởi động Apache và MySQL trong XAMPP / WampServer.</li>
+            <li>Sao chép <code>config/database.example.php</code> thành <code>config/database.php</code> và kiểm tra thông số <code>username</code>, <code>password</code>, <code>dbname</code>.</li>
+            <li>Import file <code>database/schema.sql</code> vào MySQL (tạo CSDL <code>mini_library</code> và dữ liệu mẫu).</li>
+        </ol>
+        <div class="actions">
+            <a class="btn btn-primary" href="index.php">Thử kết nối lại</a>
+            <a class="btn btn-secondary" href="about.php">Xem trang giới thiệu nhóm</a>
+        </div>
+    </section>
+    <?php
+    $content = (string) ob_get_clean();
+    require BASE_PATH . '/app/Views/layouts/main.php';
+    exit;
+}
 
+try {
     match ($route) {
         'dashboard' => (new DashboardController($pdo))->index(),
         'books' => (new BookController($pdo))->index(),
@@ -45,30 +72,23 @@ try {
         'logout' => (new AuthController($pdo))->logout(),
         'change-password' => (new AuthController($pdo))->changePassword(),
         default => (static function (): void {
-            http_response_code(404);
             Helpers::setFlash('error', 'Không tìm thấy trang yêu cầu.');
             Helpers::redirect(Helpers::url('dashboard'));
         })(),
     };
 } catch (Throwable $e) {
-    http_response_code(503);
-    $pageTitle = 'Chưa kết nối được cơ sở dữ liệu';
+    error_log((string) $e);
+    http_response_code(500);
+    $pageTitle = 'Đã xảy ra lỗi hệ thống';
     $activeRoute = 'dashboard';
     $flash = null;
-    $errorMsg = $e->getMessage();
     ob_start();
     ?>
     <section class="card error-panel">
-        <h1>Không thể kết nối cơ sở dữ liệu</h1>
-        <p class="muted"><?= Helpers::e($errorMsg) ?></p>
-        <ol class="setup-steps">
-            <li>Khởi động Apache và MySQL trong XAMPP / WampServer.</li>
-            <li>Sao chép <code>config/database.example.php</code> thành <code>config/database.php</code> và kiểm tra thông số <code>username</code>, <code>password</code>, <code>dbname</code>.</li>
-            <li>Import file <code>database/schema.sql</code> vào MySQL (tạo CSDL <code>mini_library</code> và dữ liệu mẫu).</li>
-        </ol>
+        <h1>Đã xảy ra lỗi hệ thống</h1>
+        <p class="muted">Yêu cầu chưa thể xử lý lúc này. Vui lòng thử lại hoặc quay về trang chủ.</p>
         <div class="actions">
-            <a class="btn btn-primary" href="index.php">Thử kết nối lại</a>
-            <a class="btn btn-secondary" href="about.php">Xem trang giới thiệu nhóm</a>
+            <a class="btn btn-primary" href="index.php">Về trang chủ</a>
         </div>
     </section>
     <?php

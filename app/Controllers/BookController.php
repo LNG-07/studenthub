@@ -128,20 +128,19 @@ final class BookController extends BaseController
             return;
         }
 
+        $oldCoverFilename = $existing['cover_image'] ?? null;
+        $newCoverFilename = null;
         if ($uploadedTmpExt !== null && is_array($file)) {
             if (!is_dir(UPLOAD_PATH)) {
                 mkdir(UPLOAD_PATH, 0755, true);
             }
-            $newFilename = bin2hex(random_bytes(16)) . '.' . $uploadedTmpExt;
-            $dest = UPLOAD_PATH . '/' . $newFilename;
+            $newCoverFilename = bin2hex(random_bytes(16)) . '.' . $uploadedTmpExt;
+            $dest = UPLOAD_PATH . '/' . $newCoverFilename;
             if (!move_uploaded_file((string) $file['tmp_name'], $dest)) {
                 Helpers::setFlash('error', 'Không thể lưu file ảnh bìa lên máy chủ.');
                 Helpers::redirect(Helpers::url('book-form', $id > 0 ? ['id' => $id] : []));
             }
-            if (is_string($coverFilename) && LibraryRules::isSafeUploadFilename($coverFilename)) {
-                @unlink(UPLOAD_PATH . '/' . $coverFilename);
-            }
-            $coverFilename = $newFilename;
+            $coverFilename = $newCoverFilename;
         }
 
         $data['cover_image'] = $coverFilename;
@@ -154,8 +153,14 @@ final class BookController extends BaseController
                 $bookModel->create($data);
                 Helpers::setFlash('success', 'Đã thêm đầu sách mới vào thư viện.');
             }
+            if ($newCoverFilename !== null && is_string($oldCoverFilename) && LibraryRules::isSafeUploadFilename($oldCoverFilename)) {
+                @unlink(UPLOAD_PATH . '/' . $oldCoverFilename);
+            }
             Helpers::redirect(Helpers::url('books'));
         } catch (RuntimeException $e) {
+            if ($newCoverFilename !== null && LibraryRules::isSafeUploadFilename($newCoverFilename)) {
+                @unlink(UPLOAD_PATH . '/' . $newCoverFilename);
+            }
             Helpers::setFlash('error', $e->getMessage());
             Helpers::redirect(Helpers::url('book-form', $id > 0 ? ['id' => $id] : []));
         }

@@ -141,7 +141,8 @@ final class LoanModel
             if ($e instanceof RuntimeException) {
                 throw $e;
             }
-            throw new RuntimeException('Không thể lập phiếu mượn: ' . $e->getMessage(), 0, $e);
+            error_log('LoanModel::borrow error: ' . $e->getMessage());
+            throw new RuntimeException('Không thể lập phiếu mượn do lỗi hệ thống.', 0, $e);
         }
     }
 
@@ -203,7 +204,8 @@ final class LoanModel
             if ($e instanceof RuntimeException) {
                 throw $e;
             }
-            throw new RuntimeException('Không thể ghi nhận trả sách: ' . $e->getMessage(), 0, $e);
+            error_log('LoanModel::returnBook error: ' . $e->getMessage());
+            throw new RuntimeException('Không thể ghi nhận trả sách do lỗi hệ thống.', 0, $e);
         }
     }
 
@@ -254,7 +256,8 @@ final class LoanModel
             if ($e instanceof RuntimeException) {
                 throw $e;
             }
-            throw new RuntimeException('Không thể gia hạn phiếu mượn: ' . $e->getMessage(), 0, $e);
+            error_log('LoanModel::renew error: ' . $e->getMessage());
+            throw new RuntimeException('Không thể gia hạn phiếu mượn do lỗi hệ thống.', 0, $e);
         }
     }
 

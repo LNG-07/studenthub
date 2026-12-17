@@ -67,6 +67,9 @@ final class Auth
         if (strlen($newPassword) < 6) {
             throw new RuntimeException('Mật khẩu mới phải có ít nhất 6 ký tự.');
         }
+        if (strlen($newPassword) > 72) {
+            throw new RuntimeException('Mật khẩu mới không được vượt quá 72 byte.');
+        }
 
         $stmt = $pdo->prepare('SELECT id, password_hash FROM users WHERE id = :id LIMIT 1');
         $stmt->execute([':id' => $userId]);

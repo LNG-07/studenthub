@@ -280,12 +280,94 @@ try {
     $toggledBack = $memberModel->toggleStatus($mQuota);
     check($toggledBack === 'active', 'toggleStatus must switch locked -> active');
 
-    // 6d. Change password (Auth::changePassword)
+    // 6d. Change password (Auth::changePassword) & 72-byte limit
     $adminRow = $pdo->query("SELECT id FROM users WHERE username = 'admin' LIMIT 1")->fetch();
     $adminId = (int) $adminRow['id'];
     \App\Core\Auth::changePassword($pdo, $adminId, 'Admin@123', 'NewPass@456');
     check(\App\Core\Auth::attempt($pdo, 'admin', 'NewPass@456') === true, 'Auth must succeed with updated password');
     check(\App\Core\Auth::attempt($pdo, 'admin', 'Admin@123') === false, 'Old password must no longer work');
+<<<<<<< Updated upstream
+=======
+
+    $tooLongPass = false;
+    try {
+        \App\Core\Auth::changePassword($pdo, $adminId, 'NewPass@456', str_repeat('a', 73));
+    } catch (RuntimeException $ex) {
+        $tooLongPass = true;
+    }
+    check($tooLongPass, 'changePassword must reject passwords > 72 bytes');
+
+    // 6e. BookModel::update relative available_copies preserves concurrent borrow
+    $concBookId = $bookModel->create([
+        'category_id' => $catId,
+        'isbn' => '9786049997774',
+        'title' => 'Sách kiểm tra cập nhật tương đối',
+        'author' => 'Tác giả Test',
+        'publisher' => null,
+        'publish_year' => 2026,
+        'total_copies' => 5,
+        'available_copies' => 5,
+        'shelf_location' => 'A9',
+        'cover_image' => null,
+        'description' => null,
+    ]);
+    $concLoanId = $loanModel->borrow($concBookId, $mQuota, '2026-12-10', '2026-12-20');
+    // Caller updates total_copies from 5 -> 7 using stale available_copies=5; DB must compute 7 - 1 = 6
+    $bookModel->update($concBookId, [
+        'category_id' => $catId,
+        'isbn' => '9786049997774',
+        'title' => 'Sách kiểm tra cập nhật tương đối',
+        'author' => 'Tác giả Test',
+        'publisher' => null,
+        'publish_year' => 2026,
+        'total_copies' => 7,
+        'available_copies' => 7,
+        'shelf_location' => 'A9',
+        'cover_image' => null,
+        'description' => null,
+    ]);
+    $concAfter = $bookModel->find($concBookId);
+    check((int) $concAfter['available_copies'] === 6, 'BookModel::update must preserve concurrent borrow (expected 6, got ' . ($concAfter['available_copies'] ?? 'null') . ')');
+
+    // Reduce total_copies from 7 -> 3 while 1 is borrowed -> available_copies must become 2
+    $bookModel->update($concBookId, [
+        'category_id' => $catId,
+        'isbn' => '9786049997774',
+        'title' => 'Sách kiểm tra cập nhật tương đối',
+        'author' => 'Tác giả Test',
+        'publisher' => null,
+        'publish_year' => 2026,
+        'total_copies' => 3,
+        'available_copies' => 3,
+        'shelf_location' => 'A9',
+        'cover_image' => null,
+        'description' => null,
+    ]);
+    $concReduced = $bookModel->find($concBookId);
+    check((int) $concReduced['available_copies'] === 2, 'BookModel::update downscale must compute 3 - 1 = 2');
+
+    // Cannot reduce total_copies to 0 when 1 is borrowed
+    $reduceBlocked = false;
+    try {
+        $bookModel->update($concBookId, [
+            'category_id' => $catId,
+            'isbn' => '9786049997774',
+            'title' => 'Sách kiểm tra cập nhật tương đối',
+            'author' => 'Tác giả Test',
+            'publisher' => null,
+            'publish_year' => 2026,
+            'total_copies' => 0,
+            'available_copies' => 0,
+            'shelf_location' => 'A9',
+            'cover_image' => null,
+            'description' => null,
+        ]);
+    } catch (RuntimeException $ex) {
+        $reduceBlocked = true;
+    }
+    check($reduceBlocked, 'BookModel::update must reject total_copies < borrowed');
+    $loanModel->returnBook($concLoanId, '2026-12-12');
+>>>>>>> Stashed changes
 } finally {
     if (isset($pdo)) {
         $pdo = null;
