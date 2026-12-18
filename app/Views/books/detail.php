@@ -8,6 +8,7 @@ use App\Core\LibraryRules;
 use App\Core\QrCodeSvg;
 
 $isLoggedIn = Auth::check();
+$inBasket = $inBasket ?? false;
 $csrf = Helpers::csrfToken();
 $avail = (int) $book['available_copies'];
 $total = (int) $book['total_copies'];
@@ -21,9 +22,28 @@ $total = (int) $book['total_copies'];
         <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('books')) ?>">Quay lại danh mục</a>
         <?php if ($isLoggedIn): ?>
             <?php if ($avail > 0): ?>
-                <a class="btn btn-primary" href="<?= Helpers::e(Helpers::url('loan-create', ['book_id' => $book['id']])) ?>">+ Cho mượn sách này</a>
+                <?php if ($inBasket): ?>
+                    <form method="post" action="<?= Helpers::e(Helpers::url('basket-remove')) ?>" class="inline-form">
+                        <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                        <input type="hidden" name="book_id" value="<?= Helpers::e($book['id']) ?>">
+                        <input type="hidden" name="return_route" value="book-detail">
+                        <button type="submit" class="btn btn-warn-ghost">Bỏ khỏi danh sách mượn</button>
+                    </form>
+                <?php else: ?>
+                    <form method="post" action="<?= Helpers::e(Helpers::url('basket-add')) ?>" class="inline-form">
+                        <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                        <input type="hidden" name="book_id" value="<?= Helpers::e($book['id']) ?>">
+                        <input type="hidden" name="return_route" value="book-detail">
+                        <button type="submit" class="btn btn-primary">+ Thêm vào danh sách mượn</button>
+                    </form>
+                <?php endif; ?>
             <?php endif; ?>
             <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('book-form', ['id' => $book['id']])) ?>">Chỉnh sửa</a>
+            <form method="post" action="<?= Helpers::e(Helpers::url('book-delete')) ?>" class="inline-form" data-confirm="Xác nhận xóa đầu sách này khỏi kho? (Sách không có người đang mượn sẽ được xóa.)">
+                <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                <input type="hidden" name="id" value="<?= Helpers::e($book['id']) ?>">
+                <button type="submit" class="btn btn-danger-ghost">Xóa khỏi kho</button>
+            </form>
         <?php endif; ?>
     </div>
 </section>

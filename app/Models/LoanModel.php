@@ -75,6 +75,23 @@ final class LoanModel
 
     public function borrow(int $bookId, int $memberId, string $loanDate, string $dueDate, string $note = ''): int
     {
+        $ids = $this->borrowMultiple([$bookId], $memberId, $loanDate, $dueDate, $note);
+        return $ids[0];
+    }
+
+    /**
+     * Lập phiếu mượn nguyên tử cho 1 hoặc nhiều đầu sách cùng lúc.
+     *
+     * @param array<int, int> $bookIds
+     * @return array<int, int>
+     */
+    public function borrowMultiple(array $bookIds, int $memberId, string $loanDate, string $dueDate, string $note = ''): array
+    {
+        $cleanBookIds = array_values(array_unique(array_filter(array_map('intval', $bookIds), static fn (int $id): bool => $id > 0)));
+        if (empty($cleanBookIds)) {
+            throw new RuntimeException('Vui lòng chọn ít nhất một đầu sách để mượn.');
+        }
+
         $cleanNote = trim($note);
         if (LibraryRules::strLenUtf8($cleanNote) > 255) {
             throw new RuntimeException('Ghi chú không được vượt quá 255 ký tự.');
@@ -94,53 +111,67 @@ final class LoanModel
             $activeStmt->execute([':member_id' => $memberId]);
             $activeCount = (int) $activeStmt->fetchColumn();
 
+            if ($activeCount + count($cleanBookIds) > LibraryRules::MAX_ACTIVE_LOANS) {
+                throw new RuntimeException(
+                    'Độc giả hiện đang mượn ' . $activeCount . ' cuốn, không thể mượn thêm ' . count($cleanBookIds)
+                    . ' cuốn (tối đa ' . LibraryRules::MAX_ACTIVE_LOANS . ' cuốn).'
+                );
+            }
+
             $dupStmt = $this->pdo->prepare("SELECT COUNT(*) FROM loans WHERE member_id = :member_id AND book_id = :book_id AND status = 'borrowed'");
-            $dupStmt->execute([':member_id' => $memberId, ':book_id' => $bookId]);
-            $alreadyBorrowing = (int) $dupStmt->fetchColumn() > 0;
-
-            $bookStmt = $this->pdo->prepare('SELECT id, available_copies FROM books WHERE id = :id LIMIT 1');
-            $bookStmt->execute([':id' => $bookId]);
-            $book = $bookStmt->fetch();
-            if (!is_array($book)) {
-                throw new RuntimeException('Không tìm thấy đầu sách.');
-            }
-
-            $errors = LibraryRules::validateLoanRequest(
-                $loanDate,
-                $dueDate,
-                (string) $member['status'],
-                $activeCount,
-                (int) $book['available_copies'],
-                $alreadyBorrowing
-            );
-            if (!empty($errors)) {
-                throw new RuntimeException(implode(' ', $errors));
-            }
-
-            // Trừ tồn kho có điều kiện để chống tranh chấp đồng thời (race condition)
+            $bookStmt = $this->pdo->prepare('SELECT id, title, available_copies FROM books WHERE id = :id LIMIT 1');
             $decStmt = $this->pdo->prepare('UPDATE books SET available_copies = available_copies - 1 WHERE id = :id AND available_copies > 0');
-            $decStmt->execute([':id' => $bookId]);
-            if ($decStmt->rowCount() !== 1) {
-                throw new RuntimeException('Sách vừa hết bản khả dụng trong kho.');
-            }
-
-            $loanCode = 'PM-' . str_replace('-', '', $loanDate) . '-' . strtoupper(bin2hex(random_bytes(3)));
             $insStmt = $this->pdo->prepare(
                 "INSERT INTO loans (loan_code, book_id, member_id, loan_date, due_date, status, fine_amount, note)
                  VALUES (:loan_code, :book_id, :member_id, :loan_date, :due_date, 'borrowed', 0, :note)"
             );
-            $insStmt->execute([
-                ':loan_code' => $loanCode,
-                ':book_id' => $bookId,
-                ':member_id' => $memberId,
-                ':loan_date' => $loanDate,
-                ':due_date' => $dueDate,
-                ':note' => $cleanNote !== '' ? $cleanNote : null,
-            ]);
 
-            $loanId = (int) $this->pdo->lastInsertId();
+            $createdIds = [];
+            foreach ($cleanBookIds as $bookId) {
+                $dupStmt->execute([':member_id' => $memberId, ':book_id' => $bookId]);
+                $alreadyBorrowing = (int) $dupStmt->fetchColumn() > 0;
+
+                $bookStmt->execute([':id' => $bookId]);
+                $book = $bookStmt->fetch();
+                if (!is_array($book)) {
+                    throw new RuntimeException('Không tìm thấy đầu sách.');
+                }
+
+                $errors = LibraryRules::validateLoanRequest(
+                    $loanDate,
+                    $dueDate,
+                    (string) $member['status'],
+                    $activeCount,
+                    (int) $book['available_copies'],
+                    $alreadyBorrowing
+                );
+                if (!empty($errors)) {
+                    $prefix = count($cleanBookIds) > 1 ? ((string) $book['title'] . ': ') : '';
+                    throw new RuntimeException($prefix . implode(' ', $errors));
+                }
+
+                // Trừ tồn kho có điều kiện để chống tranh chấp đồng thời (race condition)
+                $decStmt->execute([':id' => $bookId]);
+                if ($decStmt->rowCount() !== 1) {
+                    throw new RuntimeException('Sách "' . $book['title'] . '" vừa hết bản khả dụng trong kho.');
+                }
+
+                $loanCode = 'PM-' . str_replace('-', '', $loanDate) . '-' . strtoupper(bin2hex(random_bytes(3)));
+                $insStmt->execute([
+                    ':loan_code' => $loanCode,
+                    ':book_id' => $bookId,
+                    ':member_id' => $memberId,
+                    ':loan_date' => $loanDate,
+                    ':due_date' => $dueDate,
+                    ':note' => $cleanNote !== '' ? $cleanNote : null,
+                ]);
+
+                $createdIds[] = (int) $this->pdo->lastInsertId();
+                $activeCount++;
+            }
+
             $this->pdo->commit();
-            return $loanId;
+            return $createdIds;
         } catch (Throwable $e) {
             if ($this->pdo->inTransaction()) {
                 $this->pdo->rollBack();
@@ -148,7 +179,7 @@ final class LoanModel
             if ($e instanceof RuntimeException) {
                 throw $e;
             }
-            error_log('LoanModel::borrow error: ' . $e->getMessage());
+            error_log('LoanModel::borrowMultiple error: ' . $e->getMessage());
             throw new RuntimeException('Không thể lập phiếu mượn do lỗi hệ thống.', 0, $e);
         }
     }

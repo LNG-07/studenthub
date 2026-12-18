@@ -11,6 +11,8 @@ $items = $result['items'];
 $publishYears = $publishYears ?? [];
 $savedFilters = $savedFilters ?? [];
 $frequentKeywords = $frequentKeywords ?? [];
+$basketIds = $basketIds ?? [];
+$basketBooks = $basketBooks ?? [];
 $sortOptions = SearchHistoryModel::SORT_LABELS;
 ?>
 <section class="page-header">
@@ -99,6 +101,40 @@ $sortOptions = SearchHistoryModel::SORT_LABELS;
     ?>
 </section>
 
+<?php if ($isLoggedIn && !empty($basketBooks)): ?>
+<section class="card basket-bar" aria-label="Danh sách sách đang chọn mượn">
+    <div class="basket-head">
+        <div>
+            <strong>Danh sách chọn mượn (<span class="tabular"><?= Helpers::e(count($basketBooks)) ?></span> cuốn)</strong>
+            <span class="muted small"> — Có thể chọn tối đa 5 cuốn để lập phiếu mượn cùng lúc.</span>
+        </div>
+        <div class="actions">
+            <a class="btn btn-sm btn-primary" href="<?= Helpers::e(Helpers::url('loan-create')) ?>">Lập phiếu mượn (<?= Helpers::e(count($basketBooks)) ?>)</a>
+            <form method="post" action="<?= Helpers::e(Helpers::url('basket-clear')) ?>" class="inline-form">
+                <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                <input type="hidden" name="return_route" value="books">
+                <button type="submit" class="btn btn-sm btn-secondary">Bỏ tất cả</button>
+            </form>
+        </div>
+    </div>
+    <div class="saved-filters-chips mt-8">
+        <?php foreach ($basketBooks as $bItem): ?>
+            <span class="saved-filter-chip">
+                <a class="chip-link" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $bItem['id']])) ?>">
+                    <span><?= Helpers::e($bItem['title']) ?></span>
+                </a>
+                <form method="post" action="<?= Helpers::e(Helpers::url('basket-remove')) ?>" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                    <input type="hidden" name="book_id" value="<?= Helpers::e($bItem['id']) ?>">
+                    <input type="hidden" name="return_route" value="books">
+                    <button type="submit" class="chip-remove" title="Bỏ sách này khỏi danh sách" aria-label="Bỏ sách <?= Helpers::e($bItem['title']) ?>">&times;</button>
+                </form>
+            </span>
+        <?php endforeach; ?>
+    </div>
+</section>
+<?php endif; ?>
+
 <section class="card">
     <?php if (empty($items)): ?>
         <div class="empty-state">
@@ -145,15 +181,30 @@ $sortOptions = SearchHistoryModel::SORT_LABELS;
                                 </span>
                             </td>
                             <?php if ($isLoggedIn): ?>
+                                <?php $inBasket = in_array((int) $book['id'], $basketIds, true); ?>
                                 <td class="num row-actions">
                                     <?php if ((int) $book['available_copies'] > 0): ?>
-                                        <a class="btn btn-sm btn-secondary" href="<?= Helpers::e(Helpers::url('loan-create', ['book_id' => $book['id']])) ?>">Cho mượn</a>
+                                        <?php if ($inBasket): ?>
+                                            <form method="post" action="<?= Helpers::e(Helpers::url('basket-remove')) ?>" class="inline-form">
+                                                <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                                                <input type="hidden" name="book_id" value="<?= Helpers::e($book['id']) ?>">
+                                                <input type="hidden" name="return_route" value="books">
+                                                <button type="submit" class="btn btn-sm btn-warn-ghost">Bỏ sách</button>
+                                            </form>
+                                        <?php else: ?>
+                                            <form method="post" action="<?= Helpers::e(Helpers::url('basket-add')) ?>" class="inline-form">
+                                                <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                                                <input type="hidden" name="book_id" value="<?= Helpers::e($book['id']) ?>">
+                                                <input type="hidden" name="return_route" value="books">
+                                                <button type="submit" class="btn btn-sm btn-secondary">+ Thêm sách</button>
+                                            </form>
+                                        <?php endif; ?>
                                     <?php endif; ?>
                                     <a class="btn btn-sm btn-ghost" href="<?= Helpers::e(Helpers::url('book-form', ['id' => $book['id']])) ?>">Sửa</a>
-                                    <form method="post" action="<?= Helpers::e(Helpers::url('book-delete')) ?>" class="inline-form" data-confirm="Xác nhận xóa đầu sách này?">
+                                    <form method="post" action="<?= Helpers::e(Helpers::url('book-delete')) ?>" class="inline-form" data-confirm="Xác nhận xóa đầu sách này khỏi kho? (Sách không có người đang mượn sẽ được xóa.)">
                                         <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
                                         <input type="hidden" name="id" value="<?= Helpers::e($book['id']) ?>">
-                                        <button type="submit" class="btn btn-sm btn-danger-ghost">Xóa</button>
+                                        <button type="submit" class="btn btn-sm btn-danger-ghost">Xóa khỏi kho</button>
                                     </form>
                                 </td>
                             <?php endif; ?>

@@ -49,6 +49,7 @@ final class Auth
     public static function logout(): void
     {
         unset($_SESSION['auth_user'], $_SESSION['_csrf_token']);
+        BorrowBasket::clear();
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id(true);
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Auth;
+use App\Core\BorrowBasket;
 use App\Core\Helpers;
 use App\Core\LibraryRules;
 use App\Models\BookModel;
@@ -54,6 +55,8 @@ final class BookController extends BaseController
 
         $savedFilters = $currentUser !== null ? $historyModel->topForUser((int) $currentUser['id'], 6) : [];
         $frequentKeywords = $currentUser !== null ? $historyModel->topKeywordsForUser((int) $currentUser['id'], 8) : [];
+        $basketIds = $currentUser !== null ? BorrowBasket::all() : [];
+        $basketBooks = !empty($basketIds) ? $bookModel->findMany($basketIds) : [];
 
         $this->render('books/index', [
             'activeRoute' => 'books',
@@ -62,6 +65,8 @@ final class BookController extends BaseController
             'publishYears' => $bookModel->distinctPublishYears(),
             'savedFilters' => $savedFilters,
             'frequentKeywords' => $frequentKeywords,
+            'basketIds' => $basketIds,
+            'basketBooks' => $basketBooks,
             'filters' => [
                 'q' => $norm['keyword'],
                 'category_id' => $norm['category_id'],
@@ -111,6 +116,7 @@ final class BookController extends BaseController
             'activeRoute' => 'books',
             'book' => $book,
             'loans' => $loans,
+            'inBasket' => Auth::check() && BorrowBasket::contains($id),
             'today' => date('Y-m-d'),
         ], (string) $book['title'] . ' — Thư viện mini');
     }
@@ -273,10 +279,11 @@ final class BookController extends BaseController
         $bookModel = new BookModel($this->pdo);
         try {
             $oldCover = $bookModel->delete($id);
+            BorrowBasket::remove($id);
             if (is_string($oldCover) && LibraryRules::isSafeUploadFilename($oldCover)) {
                 @unlink(UPLOAD_PATH . '/' . $oldCover);
             }
-            Helpers::setFlash('success', 'Đã xóa đầu sách khỏi danh mục.');
+            Helpers::setFlash('success', 'Đã bỏ đầu sách khỏi danh mục thư viện.');
         } catch (RuntimeException $e) {
             Helpers::setFlash('error', $e->getMessage());
         }

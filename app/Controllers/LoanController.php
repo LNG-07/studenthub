@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Auth;
+use App\Core\BorrowBasket;
 use App\Core\Helpers;
 use App\Core\LibraryRules;
 use App\Models\BookModel;
@@ -46,6 +47,7 @@ final class LoanController extends BaseController
         $this->render('loans/create', [
             'activeRoute' => 'loans',
             'books' => $bookModel->availableBooks(),
+            'basketBooks' => $bookModel->findMany(BorrowBasket::all()),
             'members' => $memberModel->activeMembers(),
             'form' => [
                 'member_id' => Helpers::inputInt($_GET, 'member_id'),
@@ -64,6 +66,11 @@ final class LoanController extends BaseController
         $this->verifyPostCsrfOrRedirect('loans');
 
         $memberId = Helpers::inputInt($_POST, 'member_id');
+        $rawBookIds = $_POST['book_ids'] ?? null;
+        $isBatch = is_array($rawBookIds) && !empty($rawBookIds);
+        $bookIds = $isBatch
+            ? array_values(array_unique(array_filter(array_map('intval', $rawBookIds), static fn (int $id): bool => $id > 0)))
+            : [];
         $bookId = Helpers::inputInt($_POST, 'book_id');
         $loanDate = Helpers::inputStr($_POST, 'loan_date', date('Y-m-d'));
         $dueDate = Helpers::inputStr($_POST, 'due_date');
@@ -71,8 +78,15 @@ final class LoanController extends BaseController
 
         $loanModel = new LoanModel($this->pdo);
         try {
-            $loanModel->borrow($bookId, $memberId, $loanDate, $dueDate, $note);
-            Helpers::setFlash('success', 'Đã lập phiếu mượn và trừ tồn kho thành công.');
+            if ($isBatch) {
+                $created = $loanModel->borrowMultiple($bookIds, $memberId, $loanDate, $dueDate, $note);
+                BorrowBasket::clear();
+                Helpers::setFlash('success', 'Đã lập ' . count($created) . ' phiếu mượn và trừ tồn kho thành công.');
+            } else {
+                $loanModel->borrow($bookId, $memberId, $loanDate, $dueDate, $note);
+                BorrowBasket::remove($bookId);
+                Helpers::setFlash('success', 'Đã lập phiếu mượn và trừ tồn kho thành công.');
+            }
             Helpers::redirect(Helpers::url('loans'));
         } catch (RuntimeException $e) {
             $bookModel = new BookModel($this->pdo);
@@ -80,6 +94,7 @@ final class LoanController extends BaseController
             $this->render('loans/create', [
                 'activeRoute' => 'loans',
                 'books' => $bookModel->availableBooks(),
+                'basketBooks' => $bookModel->findMany(BorrowBasket::all()),
                 'members' => $memberModel->activeMembers(),
                 'form' => [
                     'member_id' => $memberId,
@@ -91,6 +106,73 @@ final class LoanController extends BaseController
                 'error' => $e->getMessage(),
             ], 'Lập phiếu mượn — Thư viện mini');
         }
+    }
+
+    public function basketAdd(): void
+    {
+        Auth::requireLogin();
+        $returnRoute = $this->resolveBasketReturnRoute();
+        $bookId = Helpers::inputInt($_POST, 'book_id');
+        $this->verifyPostCsrfOrRedirect($returnRoute);
+
+        $book = $bookId > 0 ? (new BookModel($this->pdo))->find($bookId) : null;
+        if ($book === null) {
+            Helpers::setFlash('error', 'Không tìm thấy đầu sách cần thêm.');
+            $this->redirectBasketBack($returnRoute, $bookId);
+        }
+        if ((int) $book['available_copies'] <= 0) {
+            Helpers::setFlash('warning', 'Đầu sách "' . $book['title'] . '" hiện đã mượn hết bản khả dụng.');
+            $this->redirectBasketBack($returnRoute, $bookId);
+        }
+        if (BorrowBasket::contains($bookId)) {
+            Helpers::setFlash('info', 'Sách "' . $book['title'] . '" đã có trong danh sách chọn mượn.');
+            $this->redirectBasketBack($returnRoute, $bookId);
+        }
+        if (!BorrowBasket::add($bookId)) {
+            Helpers::setFlash('warning', 'Danh sách chọn mượn đã đạt tối đa ' . LibraryRules::MAX_ACTIVE_LOANS . ' cuốn.');
+            $this->redirectBasketBack($returnRoute, $bookId);
+        }
+
+        Helpers::setFlash('success', 'Đã thêm "' . $book['title'] . '" vào danh sách chọn mượn.');
+        $this->redirectBasketBack($returnRoute, $bookId);
+    }
+
+    public function basketRemove(): void
+    {
+        Auth::requireLogin();
+        $returnRoute = $this->resolveBasketReturnRoute();
+        $bookId = Helpers::inputInt($_POST, 'book_id');
+        $this->verifyPostCsrfOrRedirect($returnRoute);
+
+        BorrowBasket::remove($bookId);
+        Helpers::setFlash('info', 'Đã bỏ sách khỏi danh sách chọn mượn.');
+        $this->redirectBasketBack($returnRoute, $bookId);
+    }
+
+    public function basketClear(): void
+    {
+        Auth::requireLogin();
+        $returnRoute = $this->resolveBasketReturnRoute();
+        $bookId = Helpers::inputInt($_POST, 'book_id');
+        $this->verifyPostCsrfOrRedirect($returnRoute);
+
+        BorrowBasket::clear();
+        Helpers::setFlash('info', 'Đã bỏ toàn bộ sách khỏi danh sách chọn mượn.');
+        $this->redirectBasketBack($returnRoute, $bookId);
+    }
+
+    private function resolveBasketReturnRoute(): string
+    {
+        $route = Helpers::inputStr($_POST, 'return_route', 'books');
+        return in_array($route, ['books', 'book-detail', 'loan-create'], true) ? $route : 'books';
+    }
+
+    private function redirectBasketBack(string $returnRoute, int $bookId): never
+    {
+        if ($returnRoute === 'book-detail' && $bookId > 0) {
+            Helpers::redirect(Helpers::url('book-detail', ['id' => $bookId]));
+        }
+        Helpers::redirect(Helpers::url($returnRoute));
     }
 
     public function returnBook(): void

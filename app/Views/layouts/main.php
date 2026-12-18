@@ -2,10 +2,12 @@
 declare(strict_types=1);
 
 use App\Core\Auth;
+use App\Core\BorrowBasket;
 use App\Core\Helpers;
 
 $currentUser = Auth::user();
 $csrf = Helpers::csrfToken();
+$basketCount = $currentUser !== null ? BorrowBasket::count() : 0;
 $navItems = [
     'dashboard' => [
         'label' => 'Tổng quan',
@@ -58,6 +60,9 @@ if ($currentUser !== null) {
                 <a class="nav-link <?= ($activeRoute === $key) ? 'is-active' : '' ?>" href="<?= Helpers::e($item['href']) ?>">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $item['icon'] ?></svg>
                     <span><?= Helpers::e($item['label']) ?></span>
+                    <?php if ($key === 'loans' && $basketCount > 0): ?>
+                        <span class="nav-count tabular" title="Sách đang chọn mượn"><?= Helpers::e($basketCount) ?></span>
+                    <?php endif; ?>
                 </a>
             <?php endforeach; ?>
             <a class="nav-link <?= ($activeRoute === 'about') ? 'is-active' : '' ?>" href="about.php">

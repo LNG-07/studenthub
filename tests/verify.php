@@ -568,6 +568,54 @@ try {
     $historyModel->clearForUser($adminId);
     check(empty($historyModel->topForUser($adminId)) && count($historyModel->topForUser($readerId)) === 1, 'clearForUser must only clear owned history');
 
+    // 6k. BorrowBasket, batch borrowMultiple, and deleting book with only returned loans
+    \App\Core\BorrowBasket::clear();
+    check(\App\Core\BorrowBasket::add(1) && \App\Core\BorrowBasket::add(2), 'BorrowBasket must add distinct books');
+    check(\App\Core\BorrowBasket::add(1) && \App\Core\BorrowBasket::count() === 2, 'BorrowBasket must deduplicate');
+    \App\Core\BorrowBasket::add(3);
+    \App\Core\BorrowBasket::add(4);
+    \App\Core\BorrowBasket::add(5);
+    check(\App\Core\BorrowBasket::add(6) === false && \App\Core\BorrowBasket::count() === 5, 'BorrowBasket must cap at MAX_ACTIVE_LOANS (5)');
+    \App\Core\BorrowBasket::remove(2);
+    check(!\App\Core\BorrowBasket::contains(2) && \App\Core\BorrowBasket::count() === 4, 'BorrowBasket::remove must remove book');
+    \App\Core\BorrowBasket::clear();
+    check(\App\Core\BorrowBasket::count() === 0, 'BorrowBasket::clear must empty basket');
+
+    $batchBookA = (int) $availList[0]['id'];
+    $batchBookB = (int) $availList[1]['id'];
+    $availABefore = (int) $bookModel->find($batchBookA)['available_copies'];
+    $availBBefore = (int) $bookModel->find($batchBookB)['available_copies'];
+    $batchLoanIds = $loanModel->borrowMultiple([$batchBookA, $batchBookB], $mQuota, '2026-12-10', '2026-12-20', 'Mượn theo danh sách');
+    check(count($batchLoanIds) === 2, 'borrowMultiple must create 2 loans');
+    check((int) $bookModel->find($batchBookA)['available_copies'] === $availABefore - 1, 'borrowMultiple must decrement book A');
+    check((int) $bookModel->find($batchBookB)['available_copies'] === $availBBefore - 1, 'borrowMultiple must decrement book B');
+
+    // Batch exceeding quota (2 active + 4 requested = 6 > 5) must roll back completely
+    $batchOverflow = false;
+    try {
+        $loanModel->borrowMultiple(
+            [(int) $availList[2]['id'], (int) $availList[3]['id'], (int) $availList[4]['id'], (int) $availList[5]['id']],
+            $mQuota,
+            '2026-12-10',
+            '2026-12-20'
+        );
+    } catch (RuntimeException $ex) {
+        $batchOverflow = true;
+    }
+    check($batchOverflow, 'borrowMultiple exceeding quota must fail atomically');
+    foreach ($batchLoanIds as $blid) {
+        $loanModel->returnBook($blid, '2026-12-12');
+    }
+
+    // Book with only returned loans ($concBookId from 6e) can now be deleted cleanly
+    $delReturnedOk = true;
+    try {
+        $bookModel->delete($concBookId);
+    } catch (RuntimeException $ex) {
+        $delReturnedOk = false;
+    }
+    check($delReturnedOk && $bookModel->find($concBookId) === null, 'BookModel::delete must allow deleting book whose loans are all returned');
+
     // 7. Contributor stats updater script (--dry-run)
     $statsScript = $rootDir . '/scripts/update-readme-stats.php';
     check(is_file($statsScript), 'Missing scripts/update-readme-stats.php');

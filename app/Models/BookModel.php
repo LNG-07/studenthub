@@ -7,6 +7,7 @@ use App\Core\Helpers;
 use PDO;
 use PDOException;
 use RuntimeException;
+use Throwable;
 
 final class BookModel
 {
@@ -129,6 +130,39 @@ final class BookModel
         return is_array($row) ? $row : null;
     }
 
+    /**
+     * @param array<int, int> $ids
+     * @return array<int, array<string, mixed>>
+     */
+    public function findMany(array $ids): array
+    {
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+        if (empty($cleanIds)) {
+            return [];
+        }
+        $placeholders = implode(', ', array_fill(0, count($cleanIds), '?'));
+        $sql = "SELECT b.id, b.isbn, b.title, b.author, b.available_copies, b.total_copies, c.name AS category_name
+                FROM books b
+                INNER JOIN categories c ON c.id = b.category_id
+                WHERE b.id IN ({$placeholders})";
+        $stmt = $this->pdo->prepare($sql);
+        foreach ($cleanIds as $idx => $bookId) {
+            $stmt->bindValue($idx + 1, $bookId, PDO::PARAM_INT);
+        }
+        $stmt->execute();
+        $rowsById = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $rowsById[(int) $row['id']] = $row;
+        }
+        $ordered = [];
+        foreach ($cleanIds as $bookId) {
+            if (isset($rowsById[$bookId])) {
+                $ordered[] = $rowsById[$bookId];
+            }
+        }
+        return $ordered;
+    }
+
     public function findByIsbn(string $rawCode): ?array
     {
         $clean = strtoupper((string) preg_replace('/[^0-9Xx]/', '', trim($rawCode)));
@@ -236,25 +270,41 @@ final class BookModel
             throw new RuntimeException('Không tìm thấy đầu sách cần xóa.');
         }
 
-        $loanStmt = $this->pdo->prepare('SELECT COUNT(*) FROM loans WHERE book_id = :id');
-        $loanStmt->execute([':id' => $id]);
-        if ((int) $loanStmt->fetchColumn() > 0) {
-            throw new RuntimeException('Không thể xóa sách đã phát sinh lịch sử mượn/trả.');
-        }
-
+        $this->pdo->beginTransaction();
         try {
+            $activeStmt = $this->pdo->prepare("SELECT COUNT(*) FROM loans WHERE book_id = :id AND status = 'borrowed'");
+            $activeStmt->execute([':id' => $id]);
+            if ((int) $activeStmt->fetchColumn() > 0) {
+                throw new RuntimeException('Không thể bỏ sách đang có người mượn (chưa trả).');
+            }
+
+            // Chỉ xóa lịch sử các phiếu đã hoàn tất trả trước khi xóa đầu sách
+            $cleanLoans = $this->pdo->prepare("DELETE FROM loans WHERE book_id = :id AND status = 'returned'");
+            $cleanLoans->execute([':id' => $id]);
+
             $del = $this->pdo->prepare('DELETE FROM books WHERE id = :id');
             $del->execute([':id' => $id]);
+            if ($del->rowCount() === 0) {
+                throw new RuntimeException('Không tìm thấy đầu sách cần xóa.');
+            }
+
+            $this->pdo->commit();
         } catch (PDOException $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
             if ($e->getCode() === '23000') {
-                throw new RuntimeException('Không thể xóa sách đã phát sinh lịch sử mượn/trả.', 0, $e);
+                throw new RuntimeException('Không thể bỏ sách đang có người mượn (chưa trả).', 0, $e);
+            }
+            throw $e;
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
             }
             throw $e;
         }
 
-        if ($del->rowCount() === 0) {
-            throw new RuntimeException('Không tìm thấy đầu sách cần xóa.');
-        }
-        return $book['cover_image'] ?? null;
+        $cover = $book['cover_image'] ?? null;
+        return is_string($cover) && $cover !== '' ? $cover : null;
     }
 }
