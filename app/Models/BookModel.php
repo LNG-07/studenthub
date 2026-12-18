@@ -17,8 +17,15 @@ final class BookModel
     /**
      * @return array{items: array<int, array<string, mixed>>, total: int, page: int, per_page: int, total_pages: int}
      */
-    public function paginate(string $keyword = '', int $categoryId = 0, string $availability = '', int $page = 1, int $perPage = 10): array
-    {
+    public function paginate(
+        string $keyword = '',
+        int $categoryId = 0,
+        string $availability = '',
+        int $page = 1,
+        int $perPage = 10,
+        int $publishYear = 0,
+        string $sort = ''
+    ): array {
         $page = max(1, $page);
         $perPage = max(1, min(50, $perPage));
 
@@ -26,11 +33,12 @@ final class BookModel
         $params = [];
 
         if ($keyword !== '') {
-            $where[] = "(b.title LIKE :kw_title ESCAPE '!' OR b.author LIKE :kw_author ESCAPE '!' OR b.isbn LIKE :kw_isbn ESCAPE '!')";
+            $where[] = "(b.title LIKE :kw_title ESCAPE '!' OR b.author LIKE :kw_author ESCAPE '!' OR b.isbn LIKE :kw_isbn ESCAPE '!' OR COALESCE(b.publisher, '') LIKE :kw_pub ESCAPE '!')";
             $like = '%' . Helpers::escapeLike($keyword) . '%';
             $params[':kw_title'] = $like;
             $params[':kw_author'] = $like;
             $params[':kw_isbn'] = $like;
+            $params[':kw_pub'] = $like;
         }
         if ($categoryId > 0) {
             $where[] = 'b.category_id = :cat_id';
@@ -41,6 +49,17 @@ final class BookModel
         } elseif ($availability === 'out') {
             $where[] = 'b.available_copies = 0';
         }
+        if ($publishYear >= 1900) {
+            $where[] = 'b.publish_year = :pub_year';
+            $params[':pub_year'] = $publishYear;
+        }
+
+        $orderSql = match ($sort) {
+            'title_asc' => 'b.title ASC, b.id DESC',
+            'available_desc' => 'b.available_copies DESC, b.id DESC',
+            'year_desc' => 'COALESCE(b.publish_year, 0) DESC, b.id DESC',
+            default => 'b.id DESC',
+        };
 
         $whereSql = implode(' AND ', $where);
 
@@ -58,7 +77,7 @@ final class BookModel
                 FROM books b
                 INNER JOIN categories c ON c.id = b.category_id
                 WHERE {$whereSql}
-                ORDER BY b.id DESC
+                ORDER BY {$orderSql}
                 LIMIT :limit OFFSET :offset";
         $stmt = $this->pdo->prepare($sql);
         foreach ($params as $key => $val) {
@@ -75,6 +94,15 @@ final class BookModel
             'per_page' => $perPage,
             'total_pages' => $totalPages,
         ];
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    public function distinctPublishYears(): array
+    {
+        $sql = 'SELECT DISTINCT publish_year FROM books WHERE publish_year IS NOT NULL ORDER BY publish_year DESC';
+        return array_values(array_map('intval', $this->pdo->query($sql)->fetchAll(PDO::FETCH_COLUMN)));
     }
 
     /**

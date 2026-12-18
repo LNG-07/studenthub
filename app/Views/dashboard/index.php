@@ -6,6 +6,11 @@ use App\Core\Helpers;
 use App\Core\LibraryRules;
 
 $isLoggedIn = Auth::check();
+$categories = $categories ?? [];
+$publishYears = $publishYears ?? [];
+$savedFilters = $savedFilters ?? [];
+$frequentKeywords = $frequentKeywords ?? [];
+$csrf = Helpers::csrfToken();
 ?>
 <section class="page-header">
     <div>
@@ -22,11 +27,35 @@ $isLoggedIn = Auth::check();
     </div>
 </section>
 
-<form method="get" action="index.php" class="quick-search" role="search" aria-label="Tra cứu sách nhanh">
-    <input type="hidden" name="route" value="books">
-    <input type="text" name="q" placeholder="Tra cứu nhanh sách theo tên, tác giả hoặc mã ISBN...">
-    <button type="submit" class="btn btn-primary">Tìm sách</button>
-</form>
+<section class="card filter-card">
+    <form method="get" action="index.php" class="quick-search" role="search" aria-label="Tra cứu sách nhanh">
+        <input type="hidden" name="route" value="books">
+        <input type="hidden" name="track" value="1">
+        <input type="text" name="q"<?= !empty($frequentKeywords) ? ' list="frequent-keywords"' : '' ?> placeholder="Tra cứu nhanh sách theo tên, tác giả, NXB hoặc ISBN...">
+        <select name="category_id" aria-label="Lọc theo thể loại">
+            <option value="0">Tất cả thể loại</option>
+            <?php foreach ($categories as $cat): ?>
+                <option value="<?= Helpers::e($cat['id']) ?>"><?= Helpers::e($cat['name']) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <select name="availability" aria-label="Lọc theo tình trạng">
+            <option value="">Tất cả tình trạng</option>
+            <option value="available">Còn sách</option>
+            <option value="out">Đã mượn hết</option>
+        </select>
+        <select name="publish_year" aria-label="Lọc theo năm xuất bản">
+            <option value="0">Mọi năm XB</option>
+            <?php foreach ($publishYears as $year): ?>
+                <option value="<?= Helpers::e($year) ?>"><?= Helpers::e($year) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <button type="submit" class="btn btn-primary">Tìm sách</button>
+    </form>
+    <?php
+    $returnRoute = 'dashboard';
+    require BASE_PATH . '/app/Views/partials/saved_filters.php';
+    ?>
+</section>
 
 <section class="kpi-grid" aria-label="Chỉ số tổng quan">
     <a class="kpi-card" href="<?= Helpers::e(Helpers::url('books')) ?>">

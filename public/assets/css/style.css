@@ -701,11 +701,96 @@ textarea:focus {
 .quick-search {
     display: flex;
     gap: 8px;
-    margin-bottom: 16px;
+    flex-wrap: wrap;
+    align-items: center;
 }
 
-.quick-search input {
+.quick-search input[type="text"] {
+    flex: 2 1 240px;
+}
+
+.quick-search select {
+    flex: 1 1 140px;
+    width: auto;
+}
+
+.btn-xs {
+    padding: 3px 8px;
+    font-size: 0.78rem;
+}
+
+.saved-filters-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+}
+
+.saved-filters-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.saved-filters-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
     flex: 1;
+}
+
+.saved-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-inset);
+    font-size: 0.82rem;
+    overflow: hidden;
+    transition: border-color 0.15s ease;
+}
+
+.saved-filter-chip:hover {
+    border-color: var(--accent);
+}
+
+.saved-filter-chip .chip-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 4px 10px;
+    text-decoration: none;
+    color: var(--text-main);
+}
+
+.saved-filter-chip .chip-count {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.saved-filter-chip .chip-remove {
+    border: 0;
+    border-left: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px 8px 4px 6px;
+    font-size: 0.95rem;
+    line-height: 1;
+}
+
+.saved-filter-chip .chip-remove:hover {
+    color: var(--danger-text);
+    background: var(--danger-bg);
 }
 
 .book-detail-grid {

@@ -54,6 +54,8 @@ try {
         'book-form' => (new BookController($pdo))->form(),
         'book-save' => (new BookController($pdo))->save(),
         'book-delete' => (new BookController($pdo))->delete(),
+        'search-history-delete' => (new BookController($pdo))->deleteSearchHistory(),
+        'search-history-clear' => (new BookController($pdo))->clearSearchHistory(),
         'cover' => (new BookController($pdo))->serveCover(),
         'categories' => (new CategoryController($pdo))->index(),
         'category-save' => (new CategoryController($pdo))->save(),

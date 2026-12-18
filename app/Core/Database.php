@@ -144,6 +144,23 @@ CREATE TABLE IF NOT EXISTS loans (
 CREATE INDEX IF NOT EXISTS idx_loans_status_due ON loans (status, due_date);
 CREATE INDEX IF NOT EXISTS idx_loans_member_status ON loans (member_id, status);
 
+CREATE TABLE IF NOT EXISTS user_search_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    filter_hash TEXT NOT NULL,
+    keyword TEXT NOT NULL DEFAULT '',
+    category_id INTEGER NOT NULL DEFAULT 0,
+    availability TEXT NOT NULL DEFAULT '',
+    publish_year INTEGER NOT NULL DEFAULT 0,
+    sort_by TEXT NOT NULL DEFAULT '',
+    search_count INTEGER NOT NULL DEFAULT 1,
+    last_searched_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    UNIQUE (user_id, filter_hash)
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_search_freq ON user_search_history (user_id, search_count, last_searched_at);
+
 INSERT OR IGNORE INTO users (id, username, password_hash, full_name, role) VALUES
 (1, 'admin', '$2y$12$.m5AKdYyKHkZeDWZRjvzo.o7SEsip8W/IZwLR4yr4DHPLGY7sNLnW', 'Thủ thư Quản trị (Nhóm 6)', 'admin');
 

@@ -9,6 +9,7 @@ use App\Core\LibraryRules;
 use App\Models\BookModel;
 use App\Models\CategoryModel;
 use App\Models\LoanModel;
+use App\Models\SearchHistoryModel;
 use RuntimeException;
 use Throwable;
 
@@ -18,24 +19,80 @@ final class BookController extends BaseController
     {
         $bookModel = new BookModel($this->pdo);
         $catModel = new CategoryModel($this->pdo);
+        $historyModel = new SearchHistoryModel($this->pdo);
 
         $keyword = Helpers::inputStr($_GET, 'q');
-        $categoryId = Helpers::inputInt($_GET, 'category_id');
+        $categoryId = max(0, Helpers::inputInt($_GET, 'category_id'));
         $availability = Helpers::inputStr($_GET, 'availability');
+        $publishYear = max(0, Helpers::inputInt($_GET, 'publish_year'));
+        $sort = Helpers::inputStr($_GET, 'sort');
         $page = Helpers::inputInt($_GET, 'page', 1);
+        $shouldTrack = Helpers::inputStr($_GET, 'track') === '1' && Helpers::inputStr($_GET, 'paged') !== '1';
 
-        $result = $bookModel->paginate($keyword, $categoryId, $availability, $page, 8);
+        $norm = SearchHistoryModel::normalize($keyword, $categoryId, $availability, $publishYear, $sort);
+        $currentUser = Auth::user();
+        if ($currentUser !== null && $shouldTrack && !SearchHistoryModel::isEmptyFilter($norm)) {
+            $historyModel->record(
+                (int) $currentUser['id'],
+                $norm['keyword'],
+                $norm['category_id'],
+                $norm['availability'],
+                $norm['publish_year'],
+                $norm['sort_by']
+            );
+        }
+
+        $result = $bookModel->paginate(
+            $norm['keyword'],
+            $norm['category_id'],
+            $norm['availability'],
+            $page,
+            8,
+            $norm['publish_year'],
+            $norm['sort_by']
+        );
+
+        $savedFilters = $currentUser !== null ? $historyModel->topForUser((int) $currentUser['id'], 6) : [];
+        $frequentKeywords = $currentUser !== null ? $historyModel->topKeywordsForUser((int) $currentUser['id'], 8) : [];
 
         $this->render('books/index', [
             'activeRoute' => 'books',
             'result' => $result,
             'categories' => $catModel->all(),
+            'publishYears' => $bookModel->distinctPublishYears(),
+            'savedFilters' => $savedFilters,
+            'frequentKeywords' => $frequentKeywords,
             'filters' => [
-                'q' => $keyword,
-                'category_id' => $categoryId,
-                'availability' => $availability,
+                'q' => $norm['keyword'],
+                'category_id' => $norm['category_id'],
+                'availability' => $norm['availability'],
+                'publish_year' => $norm['publish_year'],
+                'sort' => $norm['sort_by'],
             ],
         ], 'Danh mục sách — Thư viện mini');
+    }
+
+    public function deleteSearchHistory(): void
+    {
+        Auth::requireLogin();
+        $returnRoute = Helpers::inputStr($_POST, 'return_route', 'books') === 'dashboard' ? 'dashboard' : 'books';
+        $this->verifyPostCsrfOrRedirect($returnRoute);
+
+        $historyId = Helpers::inputInt($_POST, 'id');
+        (new SearchHistoryModel($this->pdo))->deleteOne((int) Auth::user()['id'], $historyId);
+        Helpers::setFlash('info', 'Đã xóa mục bộ lọc đã nhớ.');
+        Helpers::redirect(Helpers::url($returnRoute));
+    }
+
+    public function clearSearchHistory(): void
+    {
+        Auth::requireLogin();
+        $returnRoute = Helpers::inputStr($_POST, 'return_route', 'books') === 'dashboard' ? 'dashboard' : 'books';
+        $this->verifyPostCsrfOrRedirect($returnRoute);
+
+        (new SearchHistoryModel($this->pdo))->clearForUser((int) Auth::user()['id']);
+        Helpers::setFlash('info', 'Đã xóa toàn bộ lịch sử bộ lọc đã nhớ của tài khoản.');
+        Helpers::redirect(Helpers::url($returnRoute));
     }
 
     public function detail(): void

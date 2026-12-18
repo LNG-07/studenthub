@@ -27,6 +27,14 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    document.querySelectorAll('select[data-navigate-select]').forEach(function (selectEl) {
+        selectEl.addEventListener('change', function () {
+            if (selectEl.value) {
+                window.location.assign(selectEl.value);
+            }
+        });
+    });
+
     var loanDateInput = document.getElementById('loan_date');
     var dueDateInput = document.getElementById('due_date');
     if (loanDateInput && dueDateInput) {

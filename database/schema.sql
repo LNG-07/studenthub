@@ -81,6 +81,24 @@ CREATE TABLE IF NOT EXISTS loans (
         REFERENCES members (id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 6. Lịch sử tìm kiếm & bộ lọc hay dùng theo tài khoản
+CREATE TABLE IF NOT EXISTS user_search_history (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    filter_hash CHAR(64) NOT NULL,
+    keyword VARCHAR(150) NOT NULL DEFAULT '',
+    category_id INT UNSIGNED NOT NULL DEFAULT 0,
+    availability VARCHAR(20) NOT NULL DEFAULT '',
+    publish_year SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    sort_by VARCHAR(30) NOT NULL DEFAULT '',
+    search_count INT UNSIGNED NOT NULL DEFAULT 1,
+    last_searched_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_user_search (user_id, filter_hash),
+    INDEX idx_user_search_freq (user_id, search_count, last_searched_at),
+    CONSTRAINT fk_search_history_user FOREIGN KEY (user_id)
+        REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ============================================================
 -- DỮ LIỆU MẪU (SEED DATA)
 -- ============================================================

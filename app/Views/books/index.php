@@ -3,10 +3,15 @@ declare(strict_types=1);
 
 use App\Core\Auth;
 use App\Core\Helpers;
+use App\Models\SearchHistoryModel;
 
 $isLoggedIn = Auth::check();
 $csrf = Helpers::csrfToken();
 $items = $result['items'];
+$publishYears = $publishYears ?? [];
+$savedFilters = $savedFilters ?? [];
+$frequentKeywords = $frequentKeywords ?? [];
+$sortOptions = SearchHistoryModel::SORT_LABELS;
 ?>
 <section class="page-header">
     <div>
@@ -22,11 +27,12 @@ $items = $result['items'];
 </section>
 
 <section class="card filter-card">
-    <form method="get" action="index.php" class="filter-bar">
+    <form method="get" action="index.php" class="filter-bar" id="books-filter-form">
         <input type="hidden" name="route" value="books">
+        <input type="hidden" name="track" value="1">
         <div class="field grow">
             <label for="q">Từ khóa</label>
-            <input id="q" type="text" name="q" value="<?= Helpers::e($filters['q']) ?>" placeholder="Tên sách, tác giả hoặc ISBN...">
+            <input id="q" type="text" name="q" value="<?= Helpers::e($filters['q']) ?>"<?= !empty($frequentKeywords) ? ' list="frequent-keywords"' : '' ?> placeholder="Tên sách, tác giả, NXB hoặc ISBN...">
         </div>
         <div class="field">
             <label for="category_id">Thể loại</label>
@@ -47,11 +53,50 @@ $items = $result['items'];
                 <option value="out" <?= ($filters['availability'] === 'out') ? 'selected' : '' ?>>Đã mượn hết</option>
             </select>
         </div>
+        <div class="field">
+            <label for="publish_year">Năm XB</label>
+            <select id="publish_year" name="publish_year">
+                <option value="0">Tất cả năm</option>
+                <?php foreach ($publishYears as $year): ?>
+                    <option value="<?= Helpers::e($year) ?>" <?= ((int) ($filters['publish_year'] ?? 0) === (int) $year) ? 'selected' : '' ?>>
+                        <?= Helpers::e($year) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="field">
+            <label for="sort">Sắp xếp</label>
+            <select id="sort" name="sort">
+                <option value="">Mới nhất</option>
+                <?php foreach ($sortOptions as $sortKey => $sortLabel): ?>
+                    <option value="<?= Helpers::e($sortKey) ?>" <?= (($filters['sort'] ?? '') === $sortKey) ? 'selected' : '' ?>>
+                        <?= Helpers::e($sortLabel) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <?php if ($isLoggedIn && !empty($savedFilters)): ?>
+            <div class="field">
+                <label for="saved-filter-select">Bộ lọc hay tra</label>
+                <select id="saved-filter-select" data-navigate-select>
+                    <option value="">— Chọn nhanh (<?= Helpers::e(count($savedFilters)) ?>) —</option>
+                    <?php foreach ($savedFilters as $savedItem): ?>
+                        <option value="<?= Helpers::e(Helpers::url('books', SearchHistoryModel::buildQueryParams($savedItem))) ?>">
+                            <?= Helpers::e(SearchHistoryModel::formatLabel($savedItem)) ?> (<?= Helpers::e($savedItem['search_count']) ?>×)
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        <?php endif; ?>
         <div class="filter-actions">
             <button type="submit" class="btn btn-primary">Tìm kiếm</button>
             <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('books')) ?>">Đặt lại</a>
         </div>
     </form>
+    <?php
+    $returnRoute = 'books';
+    require BASE_PATH . '/app/Views/partials/saved_filters.php';
+    ?>
 </section>
 
 <section class="card">
@@ -126,6 +171,9 @@ $items = $result['items'];
                            'q' => $filters['q'],
                            'category_id' => $filters['category_id'] ?: null,
                            'availability' => $filters['availability'],
+                           'publish_year' => !empty($filters['publish_year']) ? $filters['publish_year'] : null,
+                           'sort' => $filters['sort'] ?? '',
+                           'paged' => 1,
                            'page' => $p,
                        ], static fn (mixed $v): bool => $v !== null && $v !== ''))) ?>">
                         <?= Helpers::e($p) ?>

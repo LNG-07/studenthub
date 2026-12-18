@@ -533,6 +533,41 @@ try {
     $authCtrlSrc = (string) file_get_contents($rootDir . '/app/Controllers/AuthController.php');
     check(str_contains($authCtrlSrc, "verifyPostCsrfOrRedirect('change-password')"), 'AuthController::changePassword must verify CSRF');
 
+    // 6j. Book publishYear & sort filters + per-user frequent SearchHistoryModel
+    $years = $bookModel->distinctPublishYears();
+    check(in_array(2024, $years, true), 'distinctPublishYears must list 2024');
+    $books2024 = $bookModel->paginate('', 0, '', 1, 20, 2024, 'title_asc');
+    check($books2024['total'] >= 1, 'BookModel::paginate must filter by publishYear=2024');
+    foreach ($books2024['items'] as $bItem) {
+        check((int) $bItem['publish_year'] === 2024, 'Every item returned for publishYear=2024 must have publish_year=2024');
+    }
+    if (count($books2024['items']) >= 2) {
+        check(strcmp((string) $books2024['items'][0]['title'], (string) $books2024['items'][1]['title']) <= 0, 'sort=title_asc must sort ascending');
+    }
+
+    $historyModel = new \App\Models\SearchHistoryModel($pdo);
+    $historyModel->record($adminId, '   ', 0, '', 0, '');
+    check(empty($historyModel->topForUser($adminId)), 'SearchHistoryModel::record must ignore empty filter');
+
+    $historyModel->record($adminId, 'PHP', 1, 'available', 0, '');
+    $historyModel->record($adminId, 'php', 1, 'available', 0, '');
+    $historyModel->record($adminId, 'AI', 2, '', 2024, 'year_desc');
+    $topAdmin = $historyModel->topForUser($adminId, 5);
+    check(count($topAdmin) === 2, 'SearchHistoryModel must deduplicate case-insensitively');
+    check((int) $topAdmin[0]['search_count'] === 2 && $topAdmin[0]['keyword'] === 'php', 'Most frequent search must rank first with count=2');
+    check(in_array('php', $historyModel->topKeywordsForUser($adminId), true), 'topKeywordsForUser must include frequent keyword');
+
+    \App\Core\Auth::register($pdo, 'reader01', 'Độc giả Test', 'Pass@123');
+    $readerId = (int) $pdo->query("SELECT id FROM users WHERE username = 'reader01'")->fetchColumn();
+    $historyModel->record($readerId, 'Toán', 3, '', 0, '');
+    check(count($historyModel->topForUser($readerId)) === 1 && count($historyModel->topForUser($adminId)) === 2, 'Search history must be isolated per user');
+    $historyModel->deleteOne($readerId, (int) $topAdmin[0]['id']);
+    check(count($historyModel->topForUser($adminId)) === 2, 'deleteOne must not allow deleting another user history');
+    $historyModel->deleteOne($adminId, (int) $topAdmin[1]['id']);
+    check(count($historyModel->topForUser($adminId)) === 1, 'deleteOne must remove owned history item');
+    $historyModel->clearForUser($adminId);
+    check(empty($historyModel->topForUser($adminId)) && count($historyModel->topForUser($readerId)) === 1, 'clearForUser must only clear owned history');
+
     // 7. Contributor stats updater script (--dry-run)
     $statsScript = $rootDir . '/scripts/update-readme-stats.php';
     check(is_file($statsScript), 'Missing scripts/update-readme-stats.php');
