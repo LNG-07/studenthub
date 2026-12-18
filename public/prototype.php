@@ -127,9 +127,10 @@ $jsVer = (int) @filemtime(__DIR__ . '/assets/js/prototype.js');
             <section class="reader-view" id="reader-view-loans" hidden>
                 <div class="reader-section-head">
                     <div>
-                        <h1 class="serif-title">Sách đang mượn &amp; Lịch sử</h1>
-                        <p class="warm-muted">Theo dõi hạn trả, gia hạn nhanh 1 chạm và kiểm tra phí phạt trễ hạn (5.000 đ/ngày).</p>
+                        <h1 class="serif-title">Sách đang mượn</h1>
+                        <p class="warm-muted">Hiển thị ảnh bìa sách đang giữ, đếm ngược hạn trả và gia hạn nhanh 1 chạm.</p>
                     </div>
+                    <span class="warm-count tabular" id="reader-ontime-count">0 cuốn đang giữ</span>
                 </div>
                 <div id="reader-active-loans" class="loan-cards-stack"></div>
                 <div class="empty-box warm-empty" id="reader-loans-empty" hidden>
@@ -138,8 +139,26 @@ $jsVer = (int) @filemtime(__DIR__ . '/assets/js/prototype.js');
                     <button type="button" class="btn-warm-primary" data-jump-reader="explore">Tìm sách muốn đọc</button>
                 </div>
 
-                <div class="reader-history-block">
-                    <h2 class="serif-subtitle">Lịch sử đã trả gần đây</h2>
+                <!-- Ghi riêng ở dưới: Sách quá hạn & Phí phạt -->
+                <div class="reader-separate-block" id="reader-overdue-block">
+                    <div class="separate-head">
+                        <div>
+                            <h2 class="serif-subtitle">Ghi riêng: Sách quá hạn &amp; Phí phạt</h2>
+                            <p class="warm-muted">Các đầu sách đã quá hạn trả cần mang tới quầy thư viện để hoàn tất (5.000 đ/ngày).</p>
+                        </div>
+                        <span class="status-pill is-danger tabular" id="reader-overdue-fine-badge">Tổng phạt: 0 đ</span>
+                    </div>
+                    <div id="reader-overdue-loans" class="loan-cards-stack"></div>
+                </div>
+
+                <!-- Ghi riêng ở dưới: Lịch sử đã trả -->
+                <div class="reader-separate-block">
+                    <div class="separate-head">
+                        <div>
+                            <h2 class="serif-subtitle">Ghi riêng: Lịch sử đã trả gần đây</h2>
+                            <p class="warm-muted">Đối chiếu các đầu sách bạn đã hoàn tất trả lại thư viện.</p>
+                        </div>
+                    </div>
                     <div id="reader-loan-history" class="history-list"></div>
                 </div>
             </section>

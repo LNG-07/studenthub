@@ -393,43 +393,110 @@
         });
 
         document.getElementById('badge-reader-loans').textContent = String(myActive.length);
-        var loansWrap = document.getElementById('reader-active-loans');
+
+        var myOnTime = [];
+        var myOverdue = [];
         var totalFine = 0;
 
-        loansWrap.innerHTML = myActive.map(function (loan) {
-            var book = findBook(loan.bookId);
+        myActive.forEach(function (loan) {
             var diff = diffDaysFromToday(loan.dueDate);
-            var overdueDays = diff < 0 ? Math.abs(diff) : 0;
-            var fine = overdueDays * DAILY_FINE;
-            totalFine += fine;
-
-            var badgeHtml = '';
-            if (overdueDays > 0) {
-                badgeHtml = '<span class="status-pill is-danger loan-countdown tabular">Quá hạn ' + overdueDays + ' ngày</span>';
-            } else if (diff === 0) {
-                badgeHtml = '<span class="status-pill is-warn loan-countdown">Hôm nay hết hạn</span>';
+            if (diff < 0) {
+                var overdueDays = Math.abs(diff);
+                totalFine += overdueDays * DAILY_FINE;
+                myOverdue.push({ loan: loan, overdueDays: overdueDays, fine: overdueDays * DAILY_FINE });
             } else {
-                badgeHtml = '<span class="status-pill is-ok loan-countdown tabular">Còn ' + diff + ' ngày</span>';
+                myOnTime.push({ loan: loan, diff: diff });
             }
+        });
+
+        function renderLoanCoverThumb(book) {
+            if (!book) {
+                return '<div class="loan-cover-thumb cover-tone-1"></div>';
+            }
+            var tone = COVER_TONES[book.category] || 'cover-tone-1';
+            return (
+                '<div class="loan-cover-thumb ' + tone + '" data-open-book="' + book.id + '" title="Xem chi tiết ' + escapeHtml(book.title) + '">' +
+                    '<span class="loan-cover-cat">' + escapeHtml(book.category) + '</span>' +
+                    '<strong class="loan-cover-title">' + escapeHtml(book.title) + '</strong>' +
+                '</div>'
+            );
+        }
+
+        function renderMiniCoverThumb(book) {
+            if (!book) {
+                return '<div class="loan-cover-mini cover-tone-1"></div>';
+            }
+            var tone = COVER_TONES[book.category] || 'cover-tone-1';
+            return (
+                '<div class="loan-cover-mini ' + tone + '" data-open-book="' + book.id + '" title="Xem chi tiết ' + escapeHtml(book.title) + '">' +
+                    '<span>' + escapeHtml(book.title) + '</span>' +
+                '</div>'
+            );
+        }
+
+        document.getElementById('reader-ontime-count').textContent = myOnTime.length + ' cuốn đúng hạn';
+        var loansWrap = document.getElementById('reader-active-loans');
+        loansWrap.innerHTML = myOnTime.map(function (entry) {
+            var loan = entry.loan;
+            var diff = entry.diff;
+            var book = findBook(loan.bookId);
+            var badgeHtml = diff === 0
+                ? '<span class="status-pill is-warn loan-countdown">Hôm nay hết hạn</span>'
+                : '<span class="status-pill is-ok loan-countdown tabular">Còn ' + diff + ' ngày</span>';
 
             return (
-                '<article class="warm-card reader-loan-card' + (overdueDays > 0 ? ' is-overdue' : '') + '">' +
-                    '<div>' +
-                        '<h3 class="book-card-title">' + escapeHtml(book ? book.title : 'Đầu sách') + '</h3>' +
-                        '<p class="warm-muted tabular">Mã phiếu: <span class="mono">' + escapeHtml(loan.id) + '</span> · Mượn: ' + formatDateVi(loan.loanDate) + ' · Hạn trả: <strong>' + formatDateVi(loan.dueDate) + '</strong></p>' +
-                        (overdueDays > 0 ? '<div class="fine-warning tabular">Cảnh báo phí phạt quá hạn tạm tính: ' + formatVnd(fine) + ' (5.000 đ/ngày)</div>' : '') +
+                '<article class="warm-card reader-loan-card">' +
+                    '<div class="loan-main-info">' +
+                        renderLoanCoverThumb(book) +
+                        '<div>' +
+                            '<h3 class="book-card-title">' + escapeHtml(book ? book.title : 'Đầu sách') + '</h3>' +
+                            '<p class="warm-muted">' + escapeHtml(book ? book.author : '') + '</p>' +
+                            '<p class="warm-muted tabular">Mã phiếu: <span class="mono">' + escapeHtml(loan.id) + '</span> · Mượn: ' + formatDateVi(loan.loanDate) + ' · Hạn trả: <strong>' + formatDateVi(loan.dueDate) + '</strong></p>' +
+                        '</div>' +
                     '</div>' +
                     '<div class="proto-controls">' +
                         badgeHtml +
-                        '<button type="button" class="btn-warm-primary" data-renew-loan="' + escapeHtml(loan.id) + '"' + (overdueDays > 0 ? ' disabled title="Phiếu quá hạn cần trả trực tiếp tại quầy"' : '') + '>Gia hạn nhanh (+7 ngày)</button>' +
+                        '<button type="button" class="btn-warm-primary" data-renew-loan="' + escapeHtml(loan.id) + '">Gia hạn nhanh (+7 ngày)</button>' +
                     '</div>' +
                 '</article>'
             );
         }).join('');
 
-        loansWrap.hidden = myActive.length === 0;
+        loansWrap.hidden = myOnTime.length === 0;
         document.getElementById('reader-loans-empty').hidden = myActive.length > 0;
 
+        // Separate Overdue & Fine Section
+        var overdueBlock = document.getElementById('reader-overdue-block');
+        var overdueWrap = document.getElementById('reader-overdue-loans');
+        document.getElementById('reader-overdue-fine-badge').textContent = 'Tổng phạt: ' + formatVnd(totalFine);
+        if (myOverdue.length === 0) {
+            overdueBlock.hidden = myActive.length === 0;
+            overdueWrap.innerHTML = '<div class="empty-box warm-empty"><p>Tuyệt vời — bạn không có sách nào bị quá hạn.</p></div>';
+        } else {
+            overdueBlock.hidden = false;
+            overdueWrap.innerHTML = myOverdue.map(function (entry) {
+                var loan = entry.loan;
+                var book = findBook(loan.bookId);
+                return (
+                    '<article class="warm-card reader-loan-card is-overdue">' +
+                        '<div class="loan-main-info">' +
+                            renderLoanCoverThumb(book) +
+                            '<div>' +
+                                '<h3 class="book-card-title">' + escapeHtml(book ? book.title : 'Đầu sách') + '</h3>' +
+                                '<p class="warm-muted tabular">Mã phiếu: <span class="mono">' + escapeHtml(loan.id) + '</span> · Mượn: ' + formatDateVi(loan.loanDate) + ' · Hạn trả: <strong>' + formatDateVi(loan.dueDate) + '</strong></p>' +
+                                '<div class="fine-warning tabular">Phí phạt tạm tính: ' + formatVnd(entry.fine) + ' (5.000 đ/ngày)</div>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="proto-controls">' +
+                            '<span class="status-pill is-danger loan-countdown tabular">Quá hạn ' + entry.overdueDays + ' ngày</span>' +
+                            '<button type="button" class="btn-warm-primary" data-renew-loan="' + escapeHtml(loan.id) + '" disabled title="Phiếu quá hạn cần trả trực tiếp tại quầy">Cần trả tại quầy</button>' +
+                        '</div>' +
+                    '</article>'
+                );
+            }).join('');
+        }
+
+        // Separate Returned History Section
         var histWrap = document.getElementById('reader-loan-history');
         if (myHistory.length === 0) {
             histWrap.innerHTML = '<div class="empty-box warm-empty"><p>Chưa có lịch sử trả sách.</p></div>';
@@ -438,7 +505,13 @@
                 var book = findBook(loan.bookId);
                 return (
                     '<div class="history-row">' +
-                        '<div><strong>' + escapeHtml(book ? book.title : 'Đầu sách') + '</strong> <span class="warm-muted mono">(' + escapeHtml(loan.id) + ')</span></div>' +
+                        '<div class="history-main">' +
+                            renderMiniCoverThumb(book) +
+                            '<div>' +
+                                '<strong>' + escapeHtml(book ? book.title : 'Đầu sách') + '</strong>' +
+                                '<div class="warm-muted tabular">' + escapeHtml(book ? book.author : '') + ' · <span class="mono">' + escapeHtml(loan.id) + '</span> · Mượn ' + formatDateVi(loan.loanDate) + '</div>' +
+                            '</div>' +
+                        '</div>' +
                         '<span class="status-pill is-ok tabular">Đã trả ngày ' + formatDateVi(loan.returnDate) + '</span>' +
                     '</div>'
                 );
