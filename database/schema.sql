@@ -44,9 +44,13 @@ CREATE TABLE IF NOT EXISTS books (
     description TEXT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_books_cat_available (category_id, available_copies),
+    INDEX idx_books_available_title (available_copies, title),
+    INDEX idx_books_publish_year (publish_year),
     CONSTRAINT fk_books_category FOREIGN KEY (category_id)
         REFERENCES categories (id) ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT chk_books_copies CHECK (available_copies <= total_copies)
+    CONSTRAINT chk_books_copies CHECK (total_copies >= 1 AND available_copies <= total_copies),
+    CONSTRAINT chk_books_publish_year CHECK (publish_year IS NULL OR publish_year >= 1900)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 4. Độc giả (sinh viên / giảng viên)
@@ -57,7 +61,8 @@ CREATE TABLE IF NOT EXISTS members (
     email VARCHAR(150) NOT NULL UNIQUE,
     phone VARCHAR(20) NOT NULL,
     status ENUM('active', 'locked') NOT NULL DEFAULT 'active',
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_members_status_name (status, full_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 5. Phiếu mượn / trả sách (fine_amount tính bằng VNĐ nguyên)
@@ -74,11 +79,17 @@ CREATE TABLE IF NOT EXISTS loans (
     note VARCHAR(255) NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_loans_status_due (status, due_date),
-    INDEX idx_loans_member_status (member_id, status),
+    INDEX idx_loans_member_status (member_id, status, book_id),
+    INDEX idx_loans_book_status (book_id, status),
     CONSTRAINT fk_loans_book FOREIGN KEY (book_id)
         REFERENCES books (id) ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT fk_loans_member FOREIGN KEY (member_id)
-        REFERENCES members (id) ON DELETE RESTRICT ON UPDATE CASCADE
+        REFERENCES members (id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT chk_loans_dates CHECK (due_date >= loan_date),
+    CONSTRAINT chk_loans_status_return CHECK (
+        (status = 'borrowed' AND return_date IS NULL)
+        OR (status = 'returned' AND return_date IS NOT NULL)
+    )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 6. Lịch sử tìm kiếm & bộ lọc hay dùng theo tài khoản
