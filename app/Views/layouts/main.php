@@ -36,6 +36,11 @@ if ($currentUser !== null) {
         'href' => Helpers::url('loans'),
         'icon' => '<path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>',
     ];
+    $navItems['reports'] = [
+        'label' => 'Báo cáo',
+        'href' => Helpers::url('reports'),
+        'icon' => '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    ];
 }
 ?>
 <!doctype html>
