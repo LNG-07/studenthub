@@ -9,6 +9,8 @@ use App\Controllers\CategoryController;
 use App\Controllers\DashboardController;
 use App\Controllers\LoanController;
 use App\Controllers\MemberController;
+use App\Controllers\MemberToolsController;
+use App\Controllers\ReportController;
 use App\Core\Database;
 use App\Core\Helpers;
 
@@ -65,6 +67,11 @@ try {
         'member-save' => (new MemberController($pdo))->save(),
         'member-delete' => (new MemberController($pdo))->delete(),
         'member-toggle' => (new MemberController($pdo))->toggleStatus(),
+        'member-card' => (new MemberToolsController($pdo))->card(),
+        'member-import' => (new MemberToolsController($pdo))->importForm(),
+        'member-import-store' => (new MemberToolsController($pdo))->importStore(),
+        'member-import-template' => (new MemberToolsController($pdo))->importTemplate(),
+        'reports' => (new ReportController($pdo))->index(),
         'loans' => (new LoanController($pdo))->index(),
         'loan-create' => (new LoanController($pdo))->create(),
         'loan-store' => (new LoanController($pdo))->store(),

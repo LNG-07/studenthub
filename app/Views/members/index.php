@@ -11,6 +11,8 @@ $csrf = Helpers::csrfToken();
         <p class="muted tabular">Tổng cộng <?= Helpers::e(count($members)) ?> thẻ độc giả trong danh sách.</p>
     </div>
     <div class="actions">
+        <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('member-import')) ?>">Nhập từ CSV</a>
+        <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('member-card', $keyword !== '' ? ['q' => $keyword] : [])) ?>">In thẻ hàng loạt</a>
         <a class="btn btn-primary" href="<?= Helpers::e(Helpers::url('member-form')) ?>">+ Thêm độc giả</a>
     </div>
 </section>
@@ -70,6 +72,7 @@ $csrf = Helpers::csrfToken();
                                     <a class="btn btn-sm btn-secondary" href="<?= Helpers::e(Helpers::url('loan-create', ['member_id' => $m['id']])) ?>">Mượn sách</a>
                                 <?php endif; ?>
                                 <a class="btn btn-sm btn-ghost" href="<?= Helpers::e(Helpers::url('member-form', ['id' => $m['id']])) ?>">Hồ sơ / Sửa</a>
+                                <a class="btn btn-sm btn-ghost" href="<?= Helpers::e(Helpers::url('member-card', ['id' => $m['id']])) ?>">In thẻ</a>
                                 <form method="post" action="<?= Helpers::e(Helpers::url('member-toggle')) ?>" class="inline-form" data-confirm="<?= $m['status'] === 'active' ? 'Khóa thẻ độc giả này?' : 'Mở khóa thẻ độc giả này?' ?>">
                                     <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
                                     <input type="hidden" name="id" value="<?= Helpers::e($m['id']) ?>">
