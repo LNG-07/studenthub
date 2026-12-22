@@ -1,0 +1,267 @@
+/* Thẻ thư viện, nhập độc giả CSV & báo cáo thống kê (Nguyễn Quốc Vượng)
+   File riêng, chỉ dùng class mới để không ảnh hưởng giao diện hiện có. */
+
+/* ---------- Thẻ thư viện ---------- */
+.member-card-sheet {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.member-card {
+    position: relative;
+    width: 85.6mm;
+    height: 54mm;
+    box-sizing: border-box;
+    padding: 3mm 3.5mm;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5mm;
+    overflow: hidden;
+    background: #ffffff;
+    color: #0f293e;
+    border: 1px solid #d5dde4;
+    border-radius: 3mm;
+    box-shadow: var(--shadow-md);
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.member-card-head {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    padding-bottom: 1.2mm;
+    border-bottom: 0.6mm solid #173b57;
+}
+
+.member-card-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 7mm;
+    height: 7mm;
+    border-radius: 1.5mm;
+    background: #173b57;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 3mm;
+}
+
+.member-card-head strong {
+    display: block;
+    font-size: 3.2mm;
+    letter-spacing: 0.3mm;
+    color: #173b57;
+}
+
+.member-card-head span {
+    display: block;
+    font-size: 2.3mm;
+    color: #516475;
+}
+
+.member-card-body {
+    display: flex;
+    justify-content: space-between;
+    gap: 2mm;
+    flex: 1;
+    min-height: 0;
+}
+
+.member-card-info {
+    min-width: 0;
+}
+
+.member-card-name {
+    display: block;
+    font-size: 3.6mm;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1mm;
+}
+
+.member-card-info dl {
+    margin: 0;
+    display: grid;
+    gap: 0.4mm;
+    font-size: 2.4mm;
+}
+
+.member-card-info dl div {
+    display: flex;
+    gap: 1.5mm;
+}
+
+.member-card-info dt {
+    flex: 0 0 11mm;
+    color: #516475;
+}
+
+.member-card-info dd {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.member-card-qr .qr-svg {
+    width: 19mm;
+    height: 19mm;
+}
+
+.member-card-barcode .barcode-svg {
+    display: block;
+    height: 10mm;
+    max-width: 60%;
+}
+
+.member-card.is-locked {
+    opacity: 0.75;
+}
+
+.member-card-stamp {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-18deg);
+    padding: 1mm 4mm;
+    border: 0.7mm solid #991b1b;
+    border-radius: 1mm;
+    color: #991b1b;
+    font-weight: 800;
+    font-size: 5mm;
+    letter-spacing: 0.5mm;
+    background: rgba(255, 255, 255, 0.8);
+}
+
+/* ---------- Nhập độc giả CSV ---------- */
+.import-form {
+    display: grid;
+    gap: 12px;
+    max-width: 560px;
+}
+
+.import-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.import-help {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.import-help h2 {
+    font-size: 1rem;
+    margin: 0 0 6px;
+}
+
+.import-help ul {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 4px;
+}
+
+.import-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.import-errors {
+    margin: 0;
+    padding-left: 16px;
+    color: var(--danger-text);
+    font-size: 0.875rem;
+}
+
+/* ---------- Báo cáo thống kê ---------- */
+.report-presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.report-chart-wrap {
+    overflow-x: auto;
+}
+
+.report-chart {
+    display: block;
+    width: 100%;
+    min-width: 480px;
+    height: auto;
+    font-family: inherit;
+}
+
+.report-chart .rc-bar {
+    fill: var(--accent);
+}
+
+.report-chart .rc-item:hover .rc-bar {
+    fill: var(--accent-hover);
+}
+
+.report-chart .rc-grid {
+    stroke: var(--border);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+}
+
+.report-chart .rc-baseline {
+    stroke: var(--text-muted);
+    stroke-width: 1;
+}
+
+.report-chart .rc-axis {
+    fill: var(--text-muted);
+    font-size: 11px;
+}
+
+.report-chart .rc-value {
+    fill: var(--text-main);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.report-meter-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 140px;
+}
+
+.report-meter-cell meter {
+    flex: 1;
+    height: 10px;
+}
+
+/* ---------- In ấn ---------- */
+@media print {
+    .member-card-sheet {
+        gap: 4mm;
+    }
+
+    .member-card {
+        box-shadow: none;
+        border-color: #9aa8b4;
+    }
+
+    .report-chart .rc-bar {
+        fill: #173b57;
+    }
+
+    .report-chart .rc-axis,
+    .report-chart .rc-value {
+        fill: #0f293e;
+    }
+}

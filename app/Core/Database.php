@@ -63,7 +63,10 @@ final class Database
             $password = (string) ($config['password'] ?? '');
 
             $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $host, $port, $dbname, $charset);
-            return new PDO($dsn, $username, $password, $options);
+            $pdo = new PDO($dsn, $username, $password, $options);
+            // Bật Strict Mode để từ chối dữ liệu cắt xén ngầm hoặc ngày/giá trị không hợp lệ
+            $pdo->exec("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION'");
+            return $pdo;
         } catch (PDOException $e) {
             throw new RuntimeException(
                 'Không thể kết nối CSDL. Hãy kiểm tra MySQL đang chạy, đã tạo database và cấu hình config/database.php.',
@@ -112,8 +115,13 @@ CREATE TABLE IF NOT EXISTS books (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT ON UPDATE CASCADE,
-    CHECK (available_copies <= total_copies AND available_copies >= 0)
+    CHECK (total_copies >= 1 AND available_copies <= total_copies AND available_copies >= 0),
+    CHECK (publish_year IS NULL OR publish_year >= 1900)
 );
+
+CREATE INDEX IF NOT EXISTS idx_books_cat_available ON books (category_id, available_copies);
+CREATE INDEX IF NOT EXISTS idx_books_available_title ON books (available_copies, title);
+CREATE INDEX IF NOT EXISTS idx_books_publish_year ON books (publish_year);
 
 CREATE TABLE IF NOT EXISTS members (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -124,6 +132,8 @@ CREATE TABLE IF NOT EXISTS members (
     status TEXT NOT NULL DEFAULT 'active',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX IF NOT EXISTS idx_members_status_name ON members (status, full_name);
 
 CREATE TABLE IF NOT EXISTS loans (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -138,11 +148,14 @@ CREATE TABLE IF NOT EXISTS loans (
     note TEXT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE RESTRICT ON UPDATE CASCADE,
-    FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE RESTRICT ON UPDATE CASCADE
+    FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CHECK (due_date >= loan_date),
+    CHECK ((status = 'borrowed' AND return_date IS NULL) OR (status = 'returned' AND return_date IS NOT NULL))
 );
 
 CREATE INDEX IF NOT EXISTS idx_loans_status_due ON loans (status, due_date);
-CREATE INDEX IF NOT EXISTS idx_loans_member_status ON loans (member_id, status);
+CREATE INDEX IF NOT EXISTS idx_loans_member_status ON loans (member_id, status, book_id);
+CREATE INDEX IF NOT EXISTS idx_loans_book_status ON loans (book_id, status);
 
 CREATE TABLE IF NOT EXISTS user_search_history (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
