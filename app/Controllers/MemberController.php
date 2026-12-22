@@ -62,7 +62,8 @@ final class MemberController extends BaseController
             Helpers::redirect(Helpers::url('members'));
         }
         $memberModel = new MemberModel($this->pdo);
-        if ($id > 0 && $memberModel->find($id) === null) {
+        $existing = $id > 0 ? $memberModel->find($id) : null;
+        if ($id > 0 && $existing === null) {
             Helpers::setFlash('error', 'Độc giả không tồn tại.');
             Helpers::redirect(Helpers::url('members'));
         }
@@ -72,7 +73,7 @@ final class MemberController extends BaseController
             $loanModel = new LoanModel($this->pdo);
             $this->render('members/form', [
                 'activeRoute' => 'members',
-                'member' => array_merge($_POST, ['id' => $id]),
+                'member' => array_merge($existing ?? [], $_POST, ['id' => $id]),
                 'history' => $id > 0 ? $loanModel->listByMember($id) : [],
                 'errors' => $validated['errors'],
             ], ($id > 0 ? 'Hồ sơ độc giả' : 'Thêm độc giả') . ' — Thư viện mini');

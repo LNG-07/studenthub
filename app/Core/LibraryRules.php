@@ -143,8 +143,9 @@ final class LibraryRules
             }
         }
 
+        $totalCopiesRaw = self::str($input, 'total_copies');
         $minCopies = max(1, $currentlyBorrowed);
-        if ($totalCopies < $minCopies || $totalCopies > 1000) {
+        if (!ctype_digit($totalCopiesRaw) || $totalCopies < $minCopies || $totalCopies > 1000) {
             $errors['total_copies'] = $currentlyBorrowed > 0
                 ? "Tổng số bản phải từ {$minCopies} (đang cho mượn {$currentlyBorrowed} bản) đến 1000."
                 : 'Tổng số bản phải từ 1 đến 1000.';

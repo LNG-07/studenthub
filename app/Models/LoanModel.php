@@ -195,7 +195,7 @@ final class LoanModel
 
         $this->pdo->beginTransaction();
         try {
-            $stmt = $this->pdo->prepare("SELECT id, book_id, due_date, status FROM loans WHERE id = :id LIMIT 1");
+            $stmt = $this->pdo->prepare("SELECT id, book_id, loan_date, due_date, status FROM loans WHERE id = :id LIMIT 1");
             $stmt->execute([':id' => $loanId]);
             $loan = $stmt->fetch();
             if (!is_array($loan)) {
@@ -203,6 +203,9 @@ final class LoanModel
             }
             if ($loan['status'] !== 'borrowed') {
                 throw new RuntimeException('Phiếu mượn này đã được trả trước đó.');
+            }
+            if ($returnDate < (string) $loan['loan_date']) {
+                throw new RuntimeException('Ngày trả sách không thể trước ngày mượn.');
             }
 
             $overdueDays = LibraryRules::calculateOverdueDays((string) $loan['due_date'], $returnDate);
