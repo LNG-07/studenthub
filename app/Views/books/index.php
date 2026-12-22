@@ -77,6 +77,16 @@ $sortOptions = SearchHistoryModel::SORT_LABELS;
                 <?php endforeach; ?>
             </select>
         </div>
+              <div class="field">
+          <label for="per_page">Hiển thị</label>
+          <select id="per_page" name="per_page">
+              <?php foreach ([5, 8, 10, 20] as $size): ?>
+                  <option value="<?= $size ?>" <?= ((int) ($perPage ?? 8) === $size) ? 'selected' : '' ?>>
+                      <?= $size ?> cuốn/trang
+                  </option>
+              <?php endforeach; ?>
+          </select>
+      </div>
         <?php if ($isLoggedIn && !empty($savedFilters)): ?>
             <div class="field">
                 <label for="saved-filter-select">Bộ lọc hay tra</label>
@@ -137,10 +147,19 @@ $sortOptions = SearchHistoryModel::SORT_LABELS;
 
 <section class="card">
     <?php if (empty($items)): ?>
-        <div class="empty-state">
-            <p>Không tìm thấy đầu sách nào khớp điều kiện lọc.</p>
-            <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('books')) ?>">Xem toàn bộ sách</a>
-        </div>
+        <div class="empty-state-content" style="text-align: center; padding: 1.5rem 1rem;">
+    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📭</div>
+    <h3 style="margin-bottom: 0.35rem;">Không tìm thấy đầu sách phù hợp</h3>
+    <p style="color: #64748b; margin-bottom: 1rem;">
+        Thử đổi từ khóa tìm kiếm, chọn thể loại khác hoặc đặt lại bộ lọc.
+    </p>
+    <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+        <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('books')) ?>">Xem toàn bộ sách</a>
+        <?php if (!empty($isLoggedIn)): ?>
+            <a class="btn btn-primary" href="<?= Helpers::e(Helpers::url('books', ['action' => 'create', 'category_id' => (int) ($filters['category_id'] ?? 0)])) ?>">+ Thêm sách mới</a>
+        <?php endif; ?>
+    </div>
+</div>
     <?php else: ?>
         <div class="table-wrap">
             <table class="table">

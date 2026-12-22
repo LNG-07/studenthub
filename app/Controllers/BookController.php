@@ -28,6 +28,11 @@ final class BookController extends BaseController
         $publishYear = max(0, Helpers::inputInt($_GET, 'publish_year'));
         $sort = Helpers::inputStr($_GET, 'sort');
         $page = Helpers::inputInt($_GET, 'page', 1);
+        $allowedPerPage = [5, 8, 10, 20];
+        $perPage = Helpers::inputInt($_GET, 'per_page', 8);
+        if (!in_array($perPage, $allowedPerPage, true)) {
+            $perPage = 8;
+        }
         $shouldTrack = Helpers::inputStr($_GET, 'track') === '1' && Helpers::inputStr($_GET, 'paged') !== '1';
 
         $norm = SearchHistoryModel::normalize($keyword, $categoryId, $availability, $publishYear, $sort);
@@ -48,7 +53,7 @@ final class BookController extends BaseController
             $norm['category_id'],
             $norm['availability'],
             $page,
-            8,
+            $perPage,
             $norm['publish_year'],
             $norm['sort_by']
         );
@@ -67,6 +72,7 @@ final class BookController extends BaseController
             'frequentKeywords' => $frequentKeywords,
             'basketIds' => $basketIds,
             'basketBooks' => $basketBooks,
+            'perPage' => $perPage,
             'filters' => [
                 'q' => $norm['keyword'],
                 'category_id' => $norm['category_id'],
