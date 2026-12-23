@@ -471,7 +471,7 @@
         document.getElementById('reader-overdue-fine-badge').textContent = 'Tổng phạt: ' + formatVnd(totalFine);
         if (myOverdue.length === 0) {
             overdueBlock.hidden = myActive.length === 0;
-            overdueWrap.innerHTML = '<div class="empty-box warm-empty"><p>Tuyệt vời — bạn không có sách nào bị quá hạn.</p></div>';
+            overdueWrap.innerHTML = '<div class="empty-box warm-empty"><p>Không có sách quá hạn.</p></div>';
         } else {
             overdueBlock.hidden = false;
             overdueWrap.innerHTML = myOverdue.map(function (entry) {

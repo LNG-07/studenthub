@@ -29,7 +29,7 @@ $jsVer = (int) @filemtime(__DIR__ . '/assets/js/prototype.js');
                     <span class="brand-emblem" aria-hidden="true">TV</span>
                     <span class="brand-text">
                         <strong>Thư viện Mini</strong>
-                        <small>Nhóm 6 · Heritage &amp; Precision</small>
+                        <small>Nhóm 6 · Hệ thống Thư viện</small>
                     </span>
                 </a>
             </div>

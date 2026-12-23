@@ -51,11 +51,14 @@ $total = (int) $book['total_copies'];
 <section class="card">
     <div class="book-detail-grid">
         <div>
-            <?php if (!empty($book['cover_image'])): ?>
-                <img class="book-cover-lg" src="<?= Helpers::e(Helpers::url('cover', ['file' => $book['cover_image']])) ?>" alt="Bìa <?= Helpers::e($book['title']) ?>">
-            <?php else: ?>
-                <div class="book-cover-lg-placeholder" aria-hidden="true">CHƯA CÓ ẢNH BÌA</div>
-            <?php endif; ?>
+            <figure class="book-cover-figure book-cover-figure-lg">
+                <?php if (!empty($book['cover_image'])): ?>
+                    <img class="book-cover-lg" src="<?= Helpers::e(Helpers::url('cover', ['file' => $book['cover_image']])) ?>" alt="Bìa <?= Helpers::e($book['title']) ?>">
+                <?php else: ?>
+                    <div class="book-cover-lg-placeholder" aria-hidden="true">CHƯA CÓ ẢNH BÌA</div>
+                <?php endif; ?>
+                <figcaption class="book-cover-caption">Loại sách: <?= Helpers::e($book['category_name']) ?></figcaption>
+            </figure>
         </div>
         <div>
             <span class="badge <?= $avail > 0 ? 'badge-ok' : 'badge-danger' ?> tabular">
@@ -177,3 +180,103 @@ $total = (int) $book['total_copies'];
     <?php endif; ?>
 </section>
 <?php endif; ?>
+
+<?php
+$reviews = $reviews ?? [];
+$reviewSummary = $reviewSummary ?? ['avg' => 0.0, 'count' => 0];
+$reviewErrors = $reviewErrors ?? [];
+$reviewOld = $reviewOld ?? ['reviewer_name' => '', 'rating' => 5, 'comment' => ''];
+?>
+<section class="card mt-16" id="book-reviews">
+    <div class="card-head">
+        <div>
+            <h2>Đánh giá từ độc giả</h2>
+            <?php if ((int) $reviewSummary['count'] > 0): ?>
+                <p class="muted small tabular">
+                    <strong>★ <?= Helpers::e(number_format((float) $reviewSummary['avg'], 1)) ?> / 5.0</strong>
+                    · Dựa trên <?= Helpers::e($reviewSummary['count']) ?> lượt đánh giá
+                </p>
+            <?php else: ?>
+                <p class="muted small">Chưa có đánh giá nào cho đầu sách này.</p>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <form method="post" action="<?= Helpers::e(Helpers::url('book-review-save')) ?>" class="form-grid" style="margin-bottom: 1.5rem;">
+        <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+        <input type="hidden" name="book_id" value="<?= Helpers::e($book['id']) ?>">
+
+        <div class="field">
+            <label for="reviewer_name">Tên độc giả <span class="req">*</span></label>
+            <input id="reviewer_name" type="text" name="reviewer_name" maxlength="120" required
+                   value="<?= Helpers::e($reviewOld['reviewer_name'] ?? '') ?>"
+                   placeholder="Nhập tên của bạn...">
+            <?php if (isset($reviewErrors['reviewer_name'])): ?>
+                <span class="field-error"><?= Helpers::e($reviewErrors['reviewer_name']) ?></span>
+            <?php endif; ?>
+        </div>
+
+        <div class="field">
+            <label for="rating">Điểm đánh giá <span class="req">*</span></label>
+            <select id="rating" name="rating" required>
+                <?php for ($star = 5; $star >= 1; $star--): ?>
+                    <option value="<?= $star ?>" <?= ((int) ($reviewOld['rating'] ?? 5) === $star) ? 'selected' : '' ?>>
+                        <?= str_repeat('★', $star) . str_repeat('☆', 5 - $star) ?> (<?= $star ?>/5)
+                    </option>
+                <?php endfor; ?>
+            </select>
+            <?php if (isset($reviewErrors['rating'])): ?>
+                <span class="field-error"><?= Helpers::e($reviewErrors['rating']) ?></span>
+            <?php endif; ?>
+        </div>
+
+        <div class="field span-2">
+            <label for="comment">Nhận xét về cuốn sách <span class="req">*</span></label>
+            <textarea id="comment" name="comment" rows="3" maxlength="1000" required
+                      placeholder="Chia sẻ cảm nhận ngắn của bạn về nội dung sách..."><?= Helpers::e($reviewOld['comment'] ?? '') ?></textarea>
+            <?php if (isset($reviewErrors['comment'])): ?>
+                <span class="field-error"><?= Helpers::e($reviewErrors['comment']) ?></span>
+            <?php endif; ?>
+        </div>
+
+        <div class="form-actions span-2">
+            <button type="submit" class="btn btn-primary">Gửi đánh giá</button>
+        </div>
+    </form>
+
+    <?php if (empty($reviews)): ?>
+        <div class="empty-state">
+            <p>Hãy là người đầu tiên chia sẻ cảm nhận về đầu sách này.</p>
+        </div>
+    <?php else: ?>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <?php foreach ($reviews as $rev): ?>
+                <?php $starCount = max(1, min(5, (int) $rev['rating'])); ?>
+                <article style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                        <div>
+                            <strong><?= Helpers::e($rev['reviewer_name']) ?></strong>
+                            <span style="color: #f59e0b; margin-left: 0.5rem;" aria-label="<?= $starCount ?> trên 5 sao">
+                                <?= str_repeat('★', $starCount) . str_repeat('☆', 5 - $starCount) ?>
+                            </span>
+                            <span class="muted small tabular" style="margin-left: 0.5rem;">
+                                <?= Helpers::e(Helpers::formatDate((string) $rev['created_at'])) ?>
+                            </span>
+                        </div>
+                        <?php if ($isLoggedIn): ?>
+                            <form method="post" action="<?= Helpers::e(Helpers::url('book-review-delete')) ?>" class="inline-form"
+                                  data-confirm="Xác nhận xóa đánh giá này?">
+                                <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                                <input type="hidden" name="book_id" value="<?= Helpers::e($book['id']) ?>">
+                                <input type="hidden" name="review_id" value="<?= Helpers::e($rev['id']) ?>">
+                                <button type="submit" class="btn btn-sm btn-danger-ghost">Xóa</button>
+                            </form>
+                        <?php endif; ?>
+                    </div>
+                    <p class="muted" style="margin: 0.45rem 0 0;"><?= nl2br(Helpers::e($rev['comment'])) ?></p>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</section>
+

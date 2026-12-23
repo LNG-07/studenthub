@@ -77,16 +77,16 @@ $sortOptions = SearchHistoryModel::SORT_LABELS;
                 <?php endforeach; ?>
             </select>
         </div>
-              <div class="field">
-          <label for="per_page">Hiển thị</label>
-          <select id="per_page" name="per_page">
-              <?php foreach ([5, 8, 10, 20] as $size): ?>
-                  <option value="<?= $size ?>" <?= ((int) ($perPage ?? 8) === $size) ? 'selected' : '' ?>>
-                      <?= $size ?> cuốn/trang
-                  </option>
-              <?php endforeach; ?>
-          </select>
-      </div>
+        <div class="field">
+            <label for="per_page">Hiển thị</label>
+            <select id="per_page" name="per_page">
+                <?php foreach ([5, 8, 10, 20] as $size): ?>
+                    <option value="<?= $size ?>" <?= ((int) ($perPage ?? 8) === $size) ? 'selected' : '' ?>>
+                        <?= $size ?> cuốn/trang
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
         <?php if ($isLoggedIn && !empty($savedFilters)): ?>
             <div class="field">
                 <label for="saved-filter-select">Bộ lọc hay tra</label>
@@ -148,18 +148,18 @@ $sortOptions = SearchHistoryModel::SORT_LABELS;
 <section class="card">
     <?php if (empty($items)): ?>
         <div class="empty-state-content" style="text-align: center; padding: 1.5rem 1rem;">
-    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📭</div>
-    <h3 style="margin-bottom: 0.35rem;">Không tìm thấy đầu sách phù hợp</h3>
-    <p style="color: #64748b; margin-bottom: 1rem;">
-        Thử đổi từ khóa tìm kiếm, chọn thể loại khác hoặc đặt lại bộ lọc.
-    </p>
-    <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
-        <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('books')) ?>">Xem toàn bộ sách</a>
-        <?php if (!empty($isLoggedIn)): ?>
-            <a class="btn btn-primary" href="<?= Helpers::e(Helpers::url('books', ['action' => 'create', 'category_id' => (int) ($filters['category_id'] ?? 0)])) ?>">+ Thêm sách mới</a>
-        <?php endif; ?>
-    </div>
-</div>
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📭</div>
+            <h3 style="margin-bottom: 0.35rem;">Không tìm thấy đầu sách phù hợp</h3>
+            <p class="muted" style="margin-bottom: 1rem;">
+                Thử đổi từ khóa tìm kiếm, chọn thể loại khác hoặc đặt lại bộ lọc.
+            </p>
+            <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+                <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('books')) ?>">Xem toàn bộ sách</a>
+                <?php if (!empty($isLoggedIn)): ?>
+                    <a class="btn btn-primary" href="<?= Helpers::e(Helpers::url('book-form', ['category_id' => (int) ($filters['category_id'] ?? 0)])) ?>">+ Thêm sách mới</a>
+                <?php endif; ?>
+            </div>
+        </div>
     <?php else: ?>
         <div class="table-wrap">
             <table class="table">
@@ -179,11 +179,14 @@ $sortOptions = SearchHistoryModel::SORT_LABELS;
                     <?php foreach ($items as $book): ?>
                         <tr>
                             <td class="cover-cell">
-                                <?php if (!empty($book['cover_image'])): ?>
-                                    <img class="book-thumb" src="<?= Helpers::e(Helpers::url('cover', ['file' => $book['cover_image']])) ?>" alt="Bìa <?= Helpers::e($book['title']) ?>">
-                                <?php else: ?>
-                                    <div class="book-thumb-placeholder" aria-hidden="true">SÁCH</div>
-                                <?php endif; ?>
+                                <figure class="book-cover-figure">
+                                    <?php if (!empty($book['cover_image'])): ?>
+                                        <img class="book-thumb" src="<?= Helpers::e(Helpers::url('cover', ['file' => $book['cover_image']])) ?>" alt="Bìa <?= Helpers::e($book['title']) ?>">
+                                    <?php else: ?>
+                                        <div class="book-thumb-placeholder" aria-hidden="true">SÁCH</div>
+                                    <?php endif; ?>
+                                    <figcaption class="book-cover-caption" title="<?= Helpers::e($book['category_name']) ?>"><?= Helpers::e($book['category_name']) ?></figcaption>
+                                </figure>
                             </td>
                             <td>
                                 <strong><a class="book-title-link" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $book['id']])) ?>"><?= Helpers::e($book['title']) ?></a></strong>
@@ -245,6 +248,7 @@ $sortOptions = SearchHistoryModel::SORT_LABELS;
                            'sort' => $filters['sort'] ?? '',
                            'paged' => 1,
                            'page' => $p,
+                           'per_page' => (int) ($perPage ?? 8),
                        ], static fn (mixed $v): bool => $v !== null && $v !== ''))) ?>">
                         <?= Helpers::e($p) ?>
                     </a>

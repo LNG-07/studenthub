@@ -11,6 +11,7 @@ use App\Models\BookModel;
 use App\Models\CategoryModel;
 use App\Models\LoanModel;
 use App\Models\SearchHistoryModel;
+use App\Models\BookReviewModel;
 use RuntimeException;
 use Throwable;
 
@@ -106,7 +107,7 @@ final class BookController extends BaseController
         Helpers::redirect(Helpers::url($returnRoute));
     }
 
-    public function detail(): void
+       public function detail(): void
     {
         $bookModel = new BookModel($this->pdo);
         $id = Helpers::inputInt($_GET, 'id');
@@ -117,15 +118,21 @@ final class BookController extends BaseController
         }
 
         $loans = Auth::check() ? (new LoanModel($this->pdo))->listByBook($id) : [];
+        $reviewModel = new BookReviewModel($this->pdo);
+        $reviews = $reviewModel->getByBookId($id);
+        $reviewSummary = $reviewModel->getSummaryByBookId($id);
 
         $this->render('books/detail', [
             'activeRoute' => 'books',
             'book' => $book,
             'loans' => $loans,
+            'reviews' => $reviews,
+            'reviewSummary' => $reviewSummary,
             'inBasket' => Auth::check() && BorrowBasket::contains($id),
             'today' => date('Y-m-d'),
         ], (string) $book['title'] . ' — Thư viện mini');
     }
+
 
     public function scan(): void
     {
@@ -338,5 +345,78 @@ final class BookController extends BaseController
         }
         $info = @getimagesize($tmpPath);
         return is_array($info) && isset($info['mime']) ? (string) $info['mime'] : null;
+    }
+    public function saveReview(): void
+    {
+        $bookId = Helpers::inputInt($_POST, 'book_id');
+        $this->verifyPostCsrfOrRedirect($bookId > 0 ? 'book-detail' : 'books');
+
+        $bookModel = new BookModel($this->pdo);
+        $book = $bookId > 0 ? $bookModel->find($bookId) : null;
+        if ($book === null) {
+            Helpers::setFlash('error', 'Không tìm thấy đầu sách để đánh giá.');
+            Helpers::redirect(Helpers::url('books'));
+        }
+
+        $reviewerName = trim(Helpers::inputStr($_POST, 'reviewer_name'));
+        $rating = Helpers::inputInt($_POST, 'rating', 5);
+        $comment = trim(Helpers::inputStr($_POST, 'comment'));
+
+        $errors = [];
+        if ($reviewerName === '') {
+            $errors['reviewer_name'] = 'Vui lòng nhập tên độc giả.';
+        } elseif (mb_strlen($reviewerName, 'UTF-8') > 120) {
+            $errors['reviewer_name'] = 'Tên độc giả tối đa 120 ký tự.';
+        }
+
+        if ($rating < 1 || $rating > 5) {
+            $errors['rating'] = 'Điểm đánh giá phải từ 1 đến 5 sao.';
+        }
+
+        if ($comment === '') {
+            $errors['comment'] = 'Vui lòng nhập nhận xét.';
+        } elseif (mb_strlen($comment, 'UTF-8') < 5 || mb_strlen($comment, 'UTF-8') > 1000) {
+            $errors['comment'] = 'Nhận xét phải từ 5 đến 1000 ký tự.';
+        }
+
+        if (!empty($errors)) {
+            $reviewModel = new BookReviewModel($this->pdo);
+            $this->render('books/detail', [
+                'activeRoute' => 'books',
+                'book' => $book,
+                'loans' => Auth::check() ? (new LoanModel($this->pdo))->listByBook($bookId) : [],
+                'reviews' => $reviewModel->getByBookId($bookId),
+                'reviewSummary' => $reviewModel->getSummaryByBookId($bookId),
+                'reviewErrors' => $errors,
+                'reviewOld' => [
+                    'reviewer_name' => $reviewerName,
+                    'rating' => $rating,
+                    'comment' => $comment,
+                ],
+                'inBasket' => Auth::check() && BorrowBasket::contains($bookId),
+                'today' => date('Y-m-d'),
+            ], (string) $book['title'] . ' — Thư viện mini');
+            return;
+        }
+
+        (new BookReviewModel($this->pdo))->create($bookId, null, $reviewerName, $rating, $comment);
+        Helpers::setFlash('success', 'Cảm ơn bạn đã gửi đánh giá cho cuốn sách!');
+        Helpers::redirect(Helpers::url('book-detail', ['id' => $bookId]) . '#book-reviews');
+    }
+
+    public function deleteReview(): void
+    {
+        Auth::requireLogin();
+        $bookId = Helpers::inputInt($_POST, 'book_id');
+        $reviewId = Helpers::inputInt($_POST, 'review_id');
+        $this->verifyPostCsrfOrRedirect('books');
+
+        if ($bookId > 0 && $reviewId > 0) {
+            (new BookReviewModel($this->pdo))->delete($reviewId, $bookId);
+            Helpers::setFlash('success', 'Đã xóa đánh giá.');
+            Helpers::redirect(Helpers::url('book-detail', ['id' => $bookId]) . '#book-reviews');
+        }
+
+        Helpers::redirect(Helpers::url('books'));
     }
 }

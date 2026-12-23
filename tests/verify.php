@@ -69,6 +69,16 @@ $bookErr = LibraryRules::validateBook([
 ], 3);
 check(isset($bookErr['errors']['title'], $bookErr['errors']['author'], $bookErr['errors']['isbn'], $bookErr['errors']['publish_year'], $bookErr['errors']['total_copies']), 'validateBook must reject invalid fields and copies < borrowed');
 
+$bookFloatCopies = LibraryRules::validateBook([
+    'category_id' => '1',
+    'isbn' => '978-604-123-456-7',
+    'title' => 'Lập trình Web PHP',
+    'author' => 'Nhóm 6',
+    'publish_year' => '2025',
+    'total_copies' => '3.5',
+], 0);
+check(isset($bookFloatCopies['errors']['total_copies']), 'validateBook must reject non-integer total_copies');
+
 $bookOk = LibraryRules::validateBook([
     'category_id' => '1',
     'isbn' => '978-604-123-456-7',

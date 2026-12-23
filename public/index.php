@@ -11,6 +11,7 @@ use App\Controllers\LoanController;
 use App\Controllers\MemberController;
 use App\Controllers\MemberToolsController;
 use App\Controllers\ReportController;
+use App\Controllers\ReviewController;
 use App\Core\Database;
 use App\Core\Helpers;
 
@@ -38,7 +39,6 @@ try {
         </ol>
         <div class="actions">
             <a class="btn btn-primary" href="index.php">Thử kết nối lại</a>
-            <a class="btn btn-secondary" href="about.php">Xem trang giới thiệu nhóm</a>
         </div>
     </section>
     <?php
@@ -56,6 +56,10 @@ try {
         'book-form' => (new BookController($pdo))->form(),
         'book-save' => (new BookController($pdo))->save(),
         'book-delete' => (new BookController($pdo))->delete(),
+        'book-review-save' => (new BookController($pdo))->saveReview(),
+        'book-review-delete' => (new BookController($pdo))->deleteReview(),
+        'reviews' => (new ReviewController($pdo))->index(),
+        'review-delete' => (new ReviewController($pdo))->delete(),
         'search-history-delete' => (new BookController($pdo))->deleteSearchHistory(),
         'search-history-clear' => (new BookController($pdo))->clearSearchHistory(),
         'cover' => (new BookController($pdo))->serveCover(),
