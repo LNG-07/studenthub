@@ -8,19 +8,12 @@ use App\Core\Helpers;
 $currentUser = Auth::user();
 $csrf = Helpers::csrfToken();
 $basketCount = $currentUser !== null ? BorrowBasket::count() : 0;
-$primaryNav = [
-    'dashboard' => [
-        'label' => 'Tổng quan',
-        'href' => Helpers::url('dashboard'),
-        'icon' => '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
-    ],
+$menuItems = [
     'books' => [
         'label' => 'Sách',
         'href' => Helpers::url('books'),
         'icon' => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
     ],
-];
-$menuItems = [
     'categories' => [
         'label' => 'Thể loại',
         'href' => Helpers::url('categories'),
@@ -55,6 +48,7 @@ if ($currentUser !== null) {
     ];
 }
 $isMenuActive = isset($menuItems[$activeRoute ?? '']);
+$isAccountActive = in_array($activeRoute ?? '', ['change-password', 'login', 'register'], true);
 ?>
 <!doctype html>
 <html lang="vi">
@@ -74,12 +68,10 @@ $isMenuActive = isset($menuItems[$activeRoute ?? '']);
         </a>
 
         <nav class="nav" aria-label="Điều hướng chính">
-            <?php foreach ($primaryNav as $key => $item): ?>
-                <a class="nav-link <?= ($activeRoute === $key) ? 'is-active' : '' ?>" href="<?= Helpers::e($item['href']) ?>">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $item['icon'] ?></svg>
-                    <span><?= Helpers::e($item['label']) ?></span>
-                </a>
-            <?php endforeach; ?>
+            <a class="nav-link <?= ($activeRoute === 'dashboard') ? 'is-active' : '' ?>" href="<?= Helpers::e(Helpers::url('dashboard')) ?>">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                <span>Tổng quan</span>
+            </a>
 
             <div class="nav-dropdown" data-dropdown>
                 <button type="button" class="nav-link nav-dropdown-toggle <?= $isMenuActive ? 'is-active' : '' ?>" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">
@@ -107,15 +99,33 @@ $isMenuActive = isset($menuItems[$activeRoute ?? '']);
         <div class="auth-box">
             <button type="button" class="btn btn-ghost btn-sm theme-toggle" id="theme-toggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối">🌙 Tối</button>
             <?php if ($currentUser !== null): ?>
-                <span class="user-badge"><?= Helpers::e($currentUser['full_name']) ?></span>
-                <a class="btn btn-ghost btn-sm" href="<?= Helpers::e(Helpers::url('change-password')) ?>">Đổi mật khẩu</a>
-                <form method="post" action="<?= Helpers::e(Helpers::url('logout')) ?>" class="inline-form">
-                    <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
-                    <button type="submit" class="btn btn-ghost btn-sm">Đăng xuất</button>
-                </form>
+                <div class="nav-dropdown" data-dropdown>
+                    <button type="button" class="nav-link nav-dropdown-toggle account-toggle <?= $isAccountActive ? 'is-active' : '' ?>" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span class="account-name"><?= Helpers::e($currentUser['full_name']) ?></span>
+                        <svg class="nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="nav-dropdown-menu nav-dropdown-menu-right" data-dropdown-menu hidden>
+                        <div class="account-menu-header">
+                            <strong><?= Helpers::e($currentUser['full_name']) ?></strong>
+                            <span class="muted small">Tài khoản thủ thư</span>
+                        </div>
+                        <a class="nav-dropdown-item <?= ($activeRoute === 'change-password') ? 'is-active' : '' ?>" href="<?= Helpers::e(Helpers::url('change-password')) ?>">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <span>Đổi mật khẩu</span>
+                        </a>
+                        <form method="post" action="<?= Helpers::e(Helpers::url('logout')) ?>" class="account-logout-form">
+                            <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                            <button type="submit" class="nav-dropdown-item nav-dropdown-danger">
+                                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                                <span>Đăng xuất</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
             <?php else: ?>
                 <a class="btn btn-ghost btn-sm" href="<?= Helpers::e(Helpers::url('register')) ?>">Đăng ký</a>
-                <a class="btn btn-primary btn-sm" href="<?= Helpers::e(Helpers::url('login')) ?>">Đăng nhập thủ thư</a>
+                <a class="btn btn-primary btn-sm" href="<?= Helpers::e(Helpers::url('login')) ?>">Đăng nhập</a>
             <?php endif; ?>
         </div>
     </div>

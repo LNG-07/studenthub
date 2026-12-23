@@ -35,7 +35,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    document.querySelectorAll('[data-dropdown]').forEach(function (dropdown) {
+    var dropdowns = document.querySelectorAll('[data-dropdown]');
+    dropdowns.forEach(function (dropdown) {
         var toggle = dropdown.querySelector('[data-dropdown-toggle]');
         var menu = dropdown.querySelector('[data-dropdown-menu]');
         if (!toggle || !menu) {
@@ -48,6 +49,16 @@ document.addEventListener('DOMContentLoaded', function () {
         toggle.addEventListener('click', function (event) {
             event.stopPropagation();
             var isOpen = !menu.hidden;
+            dropdowns.forEach(function (other) {
+                if (other !== dropdown) {
+                    var otherMenu = other.querySelector('[data-dropdown-menu]');
+                    var otherToggle = other.querySelector('[data-dropdown-toggle]');
+                    if (otherMenu && otherToggle) {
+                        otherMenu.hidden = true;
+                        otherToggle.setAttribute('aria-expanded', 'false');
+                    }
+                }
+            });
             menu.hidden = isOpen;
             toggle.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
         });

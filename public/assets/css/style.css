@@ -346,7 +346,46 @@ td.mono {
     margin-left: auto;
 }
 
+.nav-dropdown-menu-right {
+    left: auto;
+    right: 0;
+}
+
+.account-name {
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-menu-header {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+}
+
+.account-logout-form {
+    margin: 0;
+}
+
+.nav-dropdown-danger {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    color: var(--danger-text);
+}
+
+.nav-dropdown-danger:hover {
+    background: var(--danger-bg);
+}
+
 .auth-box {
+    margin-left: auto;
     display: flex;
     align-items: center;
     gap: 6px;
