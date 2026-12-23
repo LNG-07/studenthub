@@ -5,50 +5,50 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
 ## 1. Thành viên Nhóm 6 và đóng góp thực tế
 *(Tổng hợp từ lịch sử commit trên nhánh `main` tính đến 23/12/2026 — loại trừ 22 commit tự động của `github-actions[bot]`. Số liệu tự động chi tiết nằm ở bảng phía dưới.)*
 
-- **Nguyễn Hữu Lâm** (`@LNG-07`) — MSSV: `225002007` — **14 commit**
+- **Nguyễn Hữu Lâm** (`@LNG-07`) — MSSV: `225002007` — **14 commit mã nguồn**
   - Thiết lập bảo mật `.htaccess` (`app/`, `config/`, `database/`, `storage/`, `tests/`), cấu hình múi giờ `Asia/Ho_Chi_Minh`, cập nhật CSDL và `PHP_BINARY` trong `tests/verify.php`.
   - Phát triển đổi mật khẩu thủ thư (`change_password.php`), đăng ký tài khoản (`register.php`), sinh mã QR (`QrCodeSvg.php`), mã vạch (`BarcodeSvg.php`) và trang quét mã (`scan.php`).
   - Cải tiến giao diện thanh điều hướng (inline SVG, sticky header), chế độ giao diện tối (`theme.js`), CSS responsive và sửa lỗi.
-- **Nguyễn Trung Kiên** (`@nguyentrungkienatt-coder`) — MSSV: `225002005` — **8 commit**
+- **Nguyễn Trung Kiên** (`@nguyentrungkienatt-coder`) — MSSV: `225002005` — **7 commit mã nguồn**
   - Thiết lập GitHub Actions CI (`ci.yml`), sửa các lỗi biên/bảo mật (`escapeLike`, `fputcsv`, xoay vòng CSRF, mật khẩu UTF-8, dọn output buffer, chặn xóa ID không tồn tại) và mở rộng `tests/verify.php`.
   - Phát triển lịch sử tìm kiếm & bộ lọc đã lưu (`SearchHistoryModel.php`, `saved_filters.php`), giỏ mượn sách (`BorrowBasket.php`) và giao diện prototype (`prototype.php`, `prototype.css`, `prototype.js`).
-- **Nguyễn Quốc Vượng** — MSSV: `225002059` — **4 commit**
+- **Nguyễn Quốc Vượng** — MSSV: `225002059` — **3 commit mã nguồn**
   - Xây dựng trang báo cáo thống kê (`ReportController.php`, `ReportModel.php`, `SvgBarChart.php`, `reports/index.php`).
   - Phát triển chức năng in thẻ thư viện (`card.php`), nhập độc giả từ CSV (`MemberCsvImport.php`, `MemberImportModel.php`, `import.php`), CSS công cụ thành viên (`member-tools.css`) và bộ test riêng (`tests/verify_member_tools.php`).
-- **Nguyễn Huyền Diệu** (`@NguyenHuyenDieu31`) — MSSV: `225001980` — **2 commit**
+- **Nguyễn Huyền Diệu** (`@NguyenHuyenDieu31`) — MSSV: `225001980` — **1 commit mã nguồn**
   - Rà soát và sửa lỗi logic ở `MemberController.php`, `LibraryRules.php` và `LoanModel.php`.
-- **Nguyễn Minh Hải** — MSSV: `225001989` — **1 commit**
+- **Nguyễn Minh Hải** — MSSV: `225001989` — **1 commit mã nguồn**
   - Phát triển tự động lọc sách, cải thiện trạng thái trống (empty state) và chọn số sách hiển thị trên mỗi trang (`BookController.php`, `books/index.php`, `theme.js`).
-- **Trần Tấn Sang** (`@sagntran`) — MSSV: `225002032` — **17 commit**
+- **Trần Tấn Sang** (`@sagntran`) — MSSV: `225002032` — **7 commit mã nguồn**
   - Hỗ trợ dựng khung MVC ban đầu, bảo trì mã nguồn, dọn dẹp và thiết lập tự động cập nhật thống kê đóng góp trong `README.md`.
 
 <!-- CONTRIBUTORS:START -->
 ### Bảng & biểu đồ đóng góp thực trong project (không tính theo số dòng)
-*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-23 16:01 (UTC+7)** · Tổng: **47 commit** (non-merge) · Tỷ lệ đóng góp = **40% commit + 35% số file + 25% độ phủ module** (module chỉ được tính khi còn giữ ≥10% mã nguồn hiện tại trong module đó) · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
+*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-23 16:05 (UTC+7)** · Tổng: **33 commit mã nguồn** (non-merge, bỏ qua commit chỉ sửa `docs:`/`chore:`/`README.md`/script thống kê) · Tỷ lệ đóng góp = **40% commit + 35% số file + 25% độ phủ module** (module chỉ tính khi còn giữ ≥10% mã nguồn hiện tại trong module đó) · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
 
 | Thành viên | GitHub | Commit | File | Module | Đóng góp thực | Ngôn ngữ phụ trách |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| Trần Tấn Sang | `@sagntran` | 18 | 41 | 11 | `35.2%` `████░░░░░░` | PHP, Markdown, CSS, JavaScript |
-| Nguyễn Hữu Lâm | `@LNG-07` | 14 | 42 | 4 | `25.8%` `███░░░░░░░` | PHP, CSS, Apache, JavaScript |
-| Nguyễn Trung Kiên | `@nguyentrungkienatt-coder` | 8 | 38 | 8 | `23.3%` `██░░░░░░░░` | PHP, CSS, JavaScript, SQL |
-| Nguyễn Quốc Vượng | `@Nguyen Quoc Vuong` | 4 | 15 | 5 | `11.5%` `█░░░░░░░░░` | PHP, Markdown, CSS |
-| Nguyễn Huyền Diệu | `@NguyenHuyenDieu31` | 2 | 4 | 0 | `2.7%` `░░░░░░░░░░` | PHP, Khác |
-| Nguyễn Minh Hải | `@Nguyen Minh Hai` | 1 | 3 | 0 | `1.6%` `░░░░░░░░░░` | PHP, JavaScript |
+| Nguyễn Hữu Lâm | `@LNG-07` | 14 | 38 | 4 | `31.0%` `███░░░░░░░` | PHP, CSS, Apache, JavaScript |
+| Trần Tấn Sang | `@sagntran` | 7 | 37 | 9 | `27.0%` `███░░░░░░░` | PHP, CSS, JavaScript, Apache |
+| Nguyễn Trung Kiên | `@nguyentrungkienatt-coder` | 7 | 36 | 8 | `25.8%` `███░░░░░░░` | PHP, CSS, JavaScript, SQL |
+| Nguyễn Quốc Vượng | `@Nguyen Quoc Vuong` | 3 | 14 | 5 | `12.2%` `█░░░░░░░░░` | PHP, CSS |
+| Nguyễn Minh Hải | `@Nguyen Minh Hai` | 1 | 3 | 0 | `2.0%` `░░░░░░░░░░` | PHP, JavaScript |
+| Nguyễn Huyền Diệu | `@NguyenHuyenDieu31` | 1 | 3 | 0 | `2.0%` `░░░░░░░░░░` | PHP |
 
 ```mermaid
 xychart-beta
     title "Tỷ lệ đóng góp thực (%) theo commit, file và module"
-    x-axis ["Trần Tấn Sang", "Nguyễn Hữu Lâm", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Huyền Diệu", "Nguyễn Minh Hải"]
+    x-axis ["Nguyễn Hữu Lâm", "Trần Tấn Sang", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Minh Hải", "Nguyễn Huyền Diệu"]
     y-axis "Phần trăm (%)" 0 --> 50
-    bar [35.2, 25.8, 23.3, 11.5, 2.7, 1.6]
+    bar [31, 27, 25.8, 12.2, 2, 2]
 ```
 
 ```mermaid
 xychart-beta
     title "Số lượng commit (non-merge) theo thành viên"
-    x-axis ["Trần Tấn Sang", "Nguyễn Hữu Lâm", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Huyền Diệu", "Nguyễn Minh Hải"]
-    y-axis "Commit" 0 --> 18
-    bar [18, 14, 8, 4, 2, 1]
+    x-axis ["Nguyễn Hữu Lâm", "Trần Tấn Sang", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Minh Hải", "Nguyễn Huyền Diệu"]
+    y-axis "Commit" 0 --> 14
+    bar [14, 7, 7, 3, 1, 1]
 ```
 <!-- CONTRIBUTORS:END -->
 
