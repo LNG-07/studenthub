@@ -133,34 +133,6 @@ final class BookController extends BaseController
         ], (string) $book['title'] . ' — Thư viện mini');
     }
 
-<<<<<<< Updated upstream
-
-    public function scan(): void
-    {
-        $bookModel = new BookModel($this->pdo);
-        $code = Helpers::inputStr($_GET, 'code');
-        $notFound = false;
-
-        if ($code !== '') {
-            $book = $bookModel->findByIsbn($code);
-            if ($book !== null) {
-                Helpers::redirect(Helpers::url('book-detail', ['id' => (int) $book['id']]));
-            }
-            $notFound = true;
-        }
-
-        $sampleBooks = $bookModel->paginate('', 0, '', 1, 5)['items'];
-
-        $this->render('books/scan', [
-            'activeRoute' => 'books',
-            'code' => $code,
-            'notFound' => $notFound,
-            'sampleBooks' => $sampleBooks,
-        ], 'Quét mã sách — Thư viện mini');
-    }
-
-=======
->>>>>>> Stashed changes
     public function form(): void
     {
         Auth::requireLogin();
