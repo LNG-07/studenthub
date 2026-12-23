@@ -34,20 +34,20 @@ $roster = [
     [
         'name' => 'Nguyễn Quốc Vượng',
         'mssv' => '225002059',
-        'github' => '—',
-        'aliases' => ['nguyen quoc vuong', '225002059'],
+        'github' => 'Nguyen Quoc Vuong',
+        'aliases' => ['nguyen quoc vuong', 'vuong152k7@gmail.com', '225002059'],
     ],
     [
         'name' => 'Nguyễn Minh Hải',
         'mssv' => '225001989',
-        'github' => '—',
-        'aliases' => ['nguyen minh hai', '225001989'],
+        'github' => 'Nguyen Minh Hai',
+        'aliases' => ['nguyen minh hai', 'khahannguyenvu@gmail.com', '225001989'],
     ],
     [
         'name' => 'Nguyễn Huyền Diệu',
         'mssv' => '225001980',
-        'github' => '—',
-        'aliases' => ['nguyen huyen dieu', '225001980'],
+        'github' => 'NguyenHuyenDieu31',
+        'aliases' => ['nguyenhuyendieu31', 'nguyen huyen dieu', '225001980@daihocthudo.edu.vn', '225001980'],
     ],
 ];
 
