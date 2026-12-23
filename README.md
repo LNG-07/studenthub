@@ -3,26 +3,24 @@
 Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống quản lý thư viện mini**, xây dựng bằng PHP 8.x thuần theo mô hình MVC kết hợp PDO (MySQL `utf8mb4`), HTML5, CSS3 và JavaScript.
 
 ## 1. Thành viên Nhóm 6 và đóng góp thực tế
-*(Tổng hợp từ lịch sử commit trên nhánh `main` tính đến 23/12/2026 — loại trừ 22 commit tự động của `github-actions[bot]`. Phần số dòng còn lại trong mã nguồn hiện tại được đối chiếu bằng `git blame -w`, tổng `13.340` dòng không tính `README.md`.)*
+*(Tổng hợp từ lịch sử commit trên nhánh `main` tính đến 23/12/2026 — loại trừ 22 commit tự động của `github-actions[bot]`. Số liệu tự động chi tiết nằm ở bảng phía dưới.)*
 
-- **Trần Tấn Sang** (`@sagntran`) — MSSV: `225002032` — **11 commit · 5.145 dòng hiện còn (`38.6%`)**
-  - Khởi tạo toàn bộ nền tảng MVC (PHP 8.x, PDO, MySQL `utf8mb4`), CSDL `database/schema.sql`, giao diện HTML/CSS/JS và bộ kiểm thử `tests/verify.php`.
-  - Xây dựng trang chi tiết đầu sách, gia hạn phiếu mượn (+7 ngày), xuất báo cáo CSV (chống CSV Formula Injection), khóa/mở thẻ độc giả nhanh.
-  - Sửa lỗi vòng đời ảnh bìa, cập nhật tồn kho tương đối nguyên tử (`BookModel::update`), tách xử lý lỗi 500/503, tự động hóa thống kê đóng góp (`scripts/update-readme-stats.php`, `update-contributors.yml`), dọn rác và đại tu hệ thống.
-- **Nguyễn Hữu Lâm** (`@LNG-07`) — MSSV: `225002007` — **14 commit · 1.604 dòng hiện còn (`12.0%`)**
-  - Thiết lập bảo mật `.htaccess` (`app/`, `config/`, `database/`, `storage/`, `tests/`), múi giờ `Asia/Ho_Chi_Minh`, cập nhật CSDL và `PHP_BINARY` trong `tests/verify.php`.
+- **Nguyễn Hữu Lâm** (`@LNG-07`) — MSSV: `225002007` — **14 commit**
+  - Thiết lập bảo mật `.htaccess` (`app/`, `config/`, `database/`, `storage/`, `tests/`), cấu hình múi giờ `Asia/Ho_Chi_Minh`, cập nhật CSDL và `PHP_BINARY` trong `tests/verify.php`.
   - Phát triển đổi mật khẩu thủ thư (`change_password.php`), đăng ký tài khoản (`register.php`), sinh mã QR (`QrCodeSvg.php`), mã vạch (`BarcodeSvg.php`) và trang quét mã (`scan.php`).
   - Cải tiến giao diện thanh điều hướng (inline SVG, sticky header), chế độ giao diện tối (`theme.js`), CSS responsive và sửa lỗi.
-- **Nguyễn Trung Kiên** (`@nguyentrungkienatt-coder`) — MSSV: `225002005` — **8 commit · 4.920 dòng hiện còn (`36.9%`)**
+- **Nguyễn Trung Kiên** (`@nguyentrungkienatt-coder`) — MSSV: `225002005` — **8 commit**
   - Thiết lập GitHub Actions CI (`ci.yml`), sửa các lỗi biên/bảo mật (`escapeLike`, `fputcsv`, xoay vòng CSRF, mật khẩu UTF-8, dọn output buffer, chặn xóa ID không tồn tại) và mở rộng `tests/verify.php`.
   - Phát triển lịch sử tìm kiếm & bộ lọc đã lưu (`SearchHistoryModel.php`, `saved_filters.php`), giỏ mượn sách (`BorrowBasket.php`) và giao diện prototype (`prototype.php`, `prototype.css`, `prototype.js`).
-- **Nguyễn Quốc Vượng** — MSSV: `225002059` — **4 commit · 1.619 dòng hiện còn (`12.1%`)**
+- **Nguyễn Quốc Vượng** — MSSV: `225002059` — **4 commit**
   - Xây dựng trang báo cáo thống kê (`ReportController.php`, `ReportModel.php`, `SvgBarChart.php`, `reports/index.php`).
   - Phát triển chức năng in thẻ thư viện (`card.php`), nhập độc giả từ CSV (`MemberCsvImport.php`, `MemberImportModel.php`, `import.php`), CSS công cụ thành viên (`member-tools.css`) và bộ test riêng (`tests/verify_member_tools.php`).
-- **Nguyễn Minh Hải** — MSSV: `225001989` — **1 commit · 43 dòng hiện còn (`0.3%`)**
+- **Nguyễn Huyền Diệu** (`@NguyenHuyenDieu31`) — MSSV: `225001980` — **2 commit**
+  - Rà soát và sửa lỗi logic ở `MemberController.php`, `LibraryRules.php` và `LoanModel.php`.
+- **Nguyễn Minh Hải** — MSSV: `225001989` — **1 commit**
   - Phát triển tự động lọc sách, cải thiện trạng thái trống (empty state) và chọn số sách hiển thị trên mỗi trang (`BookController.php`, `books/index.php`, `theme.js`).
-- **Nguyễn Huyền Diệu** (`@NguyenHuyenDieu31`) — MSSV: `225001980` — **2 commit · 9 dòng hiện còn (`0.1%`)**
-  - Sửa lỗi logic ở `MemberController.php`, `LibraryRules.php` và `LoanModel.php`.
+- **Trần Tấn Sang** (`@sagntran`) — MSSV: `225002032` — **11 commit**
+  - Hỗ trợ dựng khung MVC ban đầu, bảo trì mã nguồn, dọn dẹp và thiết lập tự động cập nhật thống kê đóng góp trong `README.md`.
 
 <!-- CONTRIBUTORS:START -->
 ### Bảng & biểu đồ mức độ đóng góp (tự động cập nhật từ lịch sử Git)
