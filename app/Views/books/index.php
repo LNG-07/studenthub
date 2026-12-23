@@ -245,6 +245,7 @@ $sortOptions = SearchHistoryModel::SORT_LABELS;
                            'sort' => $filters['sort'] ?? '',
                            'paged' => 1,
                            'page' => $p,
+                           'per_page' => (int) ($perPage ?? 8),
                        ], static fn (mixed $v): bool => $v !== null && $v !== ''))) ?>">
                         <?= Helpers::e($p) ?>
                     </a>
