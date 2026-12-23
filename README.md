@@ -8,7 +8,6 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
 - **Nguyễn Hữu Lâm** (`@LNG-07`) — MSSV: `225002007` — **14 commit mã nguồn**
   - Thiết lập bảo mật `.htaccess` (`app/`, `config/`, `database/`, `storage/`, `tests/`), cấu hình múi giờ `Asia/Ho_Chi_Minh`, cập nhật CSDL và `PHP_BINARY` trong `tests/verify.php`.
   - Phát triển đổi mật khẩu thủ thư (`change_password.php`) và đăng ký tài khoản (`register.php`).
-  - Cải tiến giao diện thanh điều hướng (inline SVG, sticky header), CSS responsive và sửa lỗi.
 - **Nguyễn Trung Kiên** (`@nguyentrungkienatt-coder`) — MSSV: `225002005` — **7 commit mã nguồn**
   - Thiết lập GitHub Actions CI (`ci.yml`), sửa các lỗi biên/bảo mật (`escapeLike`, `fputcsv`, xoay vòng CSRF, mật khẩu UTF-8, dọn output buffer, chặn xóa ID không tồn tại) và mở rộng `tests/verify.php`.
   - Phát triển lịch sử tìm kiếm & bộ lọc đã lưu (`SearchHistoryModel.php`, `saved_filters.php`), giỏ mượn sách (`BorrowBasket.php`) và giao diện prototype (`prototype.php`, `prototype.css`, `prototype.js`).
