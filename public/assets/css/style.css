@@ -79,6 +79,30 @@
     border-color: var(--border);
 }
 
+[data-theme="dark"] input:focus,
+[data-theme="dark"] select:focus,
+[data-theme="dark"] textarea:focus {
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+}
+
+[data-theme="dark"] .alert-success {
+    border-color: #166534;
+}
+
+[data-theme="dark"] .alert-warning {
+    border-color: #92400e;
+}
+
+[data-theme="dark"] .alert-error {
+    border-color: #991b1b;
+}
+
+[data-theme="dark"] .alert-info {
+    background: #0c2438;
+    color: #7dd3fc;
+    border-color: #075985;
+}
+
 .theme-toggle {
     display: inline-flex;
     align-items: center;
@@ -404,7 +428,7 @@ a.kpi-card:hover {
 
 .panel-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
     gap: 16px;
 }
 
@@ -500,6 +524,8 @@ a:focus-visible {
 /* Tables */
 .table-wrap {
     overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
 }
 
 .table {
@@ -510,10 +536,14 @@ a:focus-visible {
 
 .table th,
 .table td {
-    padding: 10px 10px;
+    padding: 10px 12px;
     border-bottom: 1px solid var(--border);
     text-align: left;
     vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: 0;
 }
 
 .table th {
@@ -1114,6 +1144,13 @@ textarea:focus {
     text-decoration: none;
     color: var(--text-main);
     font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.page-link:hover {
+    background: var(--bg-inset);
+    border-color: var(--accent);
 }
 
 .page-link.is-active {
