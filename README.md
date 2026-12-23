@@ -2,13 +2,22 @@
 
 Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống quản lý thư viện mini**, xây dựng bằng PHP 8.x thuần theo mô hình MVC kết hợp PDO (MySQL `utf8mb4`), HTML5, CSS3 và JavaScript.
 
-## 1. Thành viên Nhóm 6
-- Nguyễn Trung Kiên — MSSV: `225002005` — *Nhóm trưởng · Kiến trúc MVC & Quản lý sách*
-- Nguyễn Hữu Lâm — MSSV: `225002007` — *Thiết kế CSDL MySQL, PDO & Bảo mật*
-- Trần Tấn Sang — MSSV: `225002032` — *Nghiệp vụ Mượn / Trả & Tính phí trễ hạn*
-- Nguyễn Quốc Vượng — MSSV: `225002059` — *Quản lý Độc giả & Thống kê tổng quan*
-- Nguyễn Minh Hải — MSSV: `225001989` — *Quản lý Thể loại & Tìm kiếm / Phân trang*
-- Nguyễn Huyền Diệu — MSSV: `225001980` — *Giao diện HTML/CSS/JS & Kiểm thử tích hợp*
+## 1. Thành viên Nhóm 6 và đóng góp thực tế
+- **Trần Tấn Sang** (`@sagntran`) — MSSV: `225002032`
+  - Xây dựng toàn bộ kiến trúc MVC (PHP 8.x, PDO, MySQL `utf8mb4`), CSDL `database/schema.sql`, giao diện HTML/CSS/JS và bộ kiểm thử `tests/verify.php`.
+  - Phát triển trang chi tiết đầu sách, gia hạn phiếu mượn (+7 ngày), xuất báo cáo CSV (chống CSV Formula Injection) và khóa/mở thẻ độc giả nhanh.
+  - Sửa lỗi vòng đời ảnh bìa, cập nhật tồn kho tương đối nguyên tử (`BookModel::update`), tách xử lý lỗi 500/503, tự động hóa thống kê đóng góp (`scripts/update-readme-stats.php`, `update-contributors.yml`), dọn rác và đại tu hệ thống.
+- **Nguyễn Hữu Lâm** (`@LNG-07`) — MSSV: `225002007`
+  - Thiết lập bảo mật `.htaccess` cho thư mục gốc và các thư mục nội bộ (`app/`, `config/`, `database/`, `storage/`, `tests/`), cấu hình múi giờ `Asia/Ho_Chi_Minh` và sửa `PHP_BINARY` trong `tests/verify.php`.
+  - Phát triển chức năng đổi mật khẩu thủ thư (`Auth::changePassword`, `AuthController::changePassword`, `app/Views/auth/change_password.php`).
+  - Cải tiến thanh điều hướng (inline SVG, sticky header), cập nhật CSS và tham gia rà soát/sửa lỗi hệ thống.
+- **Nguyễn Trung Kiên** (`@nguyentrungkienatt-coder`) — MSSV: `225002005`
+  - Thiết lập GitHub Actions CI (`.github/workflows/ci.yml`) và bổ sung tài liệu `README.md`.
+  - Sửa các lỗi biên và bảo mật: escape wildcard `LIKE` (`Helpers::escapeLike`) cho sách/độc giả/phiếu mượn, tham số escape cho `fputcsv`, xoay vòng CSRF token khi đăng nhập/đăng xuất, kiểm tra độ dài mật khẩu theo UTF-8, dọn output buffer khi `BaseController::render` lỗi và chặn xóa ID không tồn tại.
+  - Mở rộng bộ kiểm thử hồi quy trong `tests/verify.php` và xử lý parse đường dẫn file rename trong `scripts/update-readme-stats.php`.
+- **Nguyễn Quốc Vượng** — MSSV: `225002059` — *Chưa ghi nhận commit trên nhánh `main`.*
+- **Nguyễn Minh Hải** — MSSV: `225001989` — *Chưa ghi nhận commit trên nhánh `main`.*
+- **Nguyễn Huyền Diệu** — MSSV: `225001980` — *Chưa ghi nhận commit trên nhánh `main`.*
 
 <!-- CONTRIBUTORS:START -->
 ### Bảng & biểu đồ mức độ đóng góp (tự động cập nhật từ lịch sử Git)
