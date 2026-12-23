@@ -12,6 +12,7 @@ $csrf = Helpers::csrfToken();
     </div>
     <div class="actions">
         <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('member-import')) ?>">Nhập từ CSV</a>
+        <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('member-export', $keyword !== '' ? ['q' => $keyword] : [])) ?>">Xuất CSV</a>
         <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('member-card', $keyword !== '' ? ['q' => $keyword] : [])) ?>">In thẻ hàng loạt</a>
         <a class="btn btn-primary" href="<?= Helpers::e(Helpers::url('member-form')) ?>">+ Thêm độc giả</a>
     </div>

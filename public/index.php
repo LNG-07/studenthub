@@ -81,6 +81,7 @@ try {
         'member-import-store' => (new MemberToolsController($pdo))->importStore(),
         'member-import-confirm' => (new MemberToolsController($pdo))->importConfirm(),
         'member-import-template' => (new MemberToolsController($pdo))->importTemplate(),
+        'member-export' => (new MemberToolsController($pdo))->exportCsv(),
         'reports' => (new ReportController($pdo))->index(),
         'reports-export' => (new ReportController($pdo))->exportCsv(),
         'loans' => (new LoanController($pdo))->index(),

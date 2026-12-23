@@ -157,6 +157,29 @@ final class MemberToolsController extends BaseController
         return count(array_filter($rows, static fn (array $r): bool => empty($r['errors'])));
     }
 
+    /** Xuất danh sách độc giả (theo từ khóa đang lọc) ra CSV cùng định dạng file nhập. */
+    public function exportCsv(): void
+    {
+        Auth::requireLogin();
+        $keyword = Helpers::inputStr($_GET, 'q');
+        $members = (new MemberModel($this->pdo))->all($keyword);
+
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="danh-sach-doc-gia-' . date('Y-m-d') . '.csv"');
+        header('Cache-Control: no-store, no-cache, must-revalidate');
+
+        $out = fopen('php://output', 'wb');
+        if ($out === false) {
+            exit;
+        }
+        fwrite($out, "\xEF\xBB\xBF");
+        foreach (MemberCsvImport::exportRows($members) as $row) {
+            fputcsv($out, $row, ',', '"', '');
+        }
+        fclose($out);
+        exit;
+    }
+
     public function importTemplate(): void
     {
         Auth::requireLogin();

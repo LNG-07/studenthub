@@ -288,6 +288,29 @@ $html = renderView('members/import', ['result' => ['file_name' => 'p.csv', 'rows
 expect(str_contains($html, 'member-import-confirm') && str_contains($html, 'name="import_token" value="abc123"') && str_contains($html, 'Xác nhận nhập 1 độc giả'), 'Preview renders confirm form with token');
 expect(str_contains($html, 'name="mode" value="preview"') && str_contains($html, 'name="mode" value="import"'), 'Upload form has preview & import buttons');
 
+// ---------- 13. C2: Xuất danh sách độc giả ----------
+$exportMembers = [
+    ['member_code' => '225009401', 'full_name' => '=cmd|calc', 'email' => 'e1@student.edu.vn', 'phone' => '+84 901 009 401', 'status' => 'active'],
+    ['member_code' => '225009402', 'full_name' => 'Trần Khóa', 'email' => 'e2@student.edu.vn', 'phone' => '0901009402', 'status' => 'locked'],
+];
+$expRows = MemberCsvImport::exportRows($exportMembers);
+expect($expRows[0] === MemberCsvImport::HEADER && count($expRows) === 3, 'Export has header + 2 rows');
+expect($expRows[1][1] === "'=cmd|calc" && $expRows[1][3] === "'+84 901 009 401", 'Export neutralizes formula-like cells');
+expect($expRows[2][4] === 'locked', 'Export keeps status');
+expect(MemberCsvImport::unescapeCell("'+84 901") === '+84 901' && MemberCsvImport::unescapeCell("O'Brien") === "O'Brien" && MemberCsvImport::unescapeCell("'abc") === "'abc", 'unescapeCell only strips csvSafeCell prefix');
+
+// Xuất ra rồi nhập lại phải ra đúng dữ liệu (round-trip)
+$fh = fopen('php://temp', 'r+b');
+foreach ($expRows as $r) {
+    fputcsv($fh, $r, ',', '"', '');
+}
+rewind($fh);
+$roundTrip = MemberCsvImport::parse((string) stream_get_contents($fh));
+fclose($fh);
+expect($roundTrip['fatal'] === null && count($roundTrip['rows']) === 2, 'Exported file parses back');
+expect($roundTrip['rows'][0]['data']['phone'] === '+84 901 009 401' && $roundTrip['rows'][0]['data']['full_name'] === '=cmd|calc', 'Round-trip restores escaped phone & name');
+expect($roundTrip['rows'][1]['errors'] === [] && $roundTrip['rows'][1]['data']['status'] === 'locked' && $roundTrip['rows'][1]['data']['full_name'] === 'Trần Khóa', 'Round-trip normal row is valid and identical');
+
 // Bản cài đặt cũ chưa có bảng reservations / book_reviews → trả null, không lỗi trang
 $legacy = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
 $legacyModel = new ReportModel($legacy);
@@ -295,7 +318,7 @@ expect($legacyModel->reservationStats('2026-12-01', '2026-12-31') === null && $l
 
 // ---------- 7. Route đã được đăng ký ----------
 $index = (string) file_get_contents(BASE_PATH . '/public/index.php');
-foreach (['member-card', 'member-import', 'member-import-store', 'member-import-template', 'member-import-confirm', 'reports', 'reports-export'] as $route) {
+foreach (['member-card', 'member-import', 'member-import-store', 'member-import-template', 'member-import-confirm', 'member-export', 'reports', 'reports-export'] as $route) {
     expect(str_contains($index, "'{$route}' =>"), "Route {$route} registered");
 }
 
