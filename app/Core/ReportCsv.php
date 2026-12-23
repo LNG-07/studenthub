@@ -56,6 +56,35 @@ final class ReportCsv
             $rows[] = [LibraryRules::csvSafeCell((string) $c['name']), (string) $c['count'], self::num($c['count'] * 100 / $total)];
         }
 
+        $resv = $report['reservations'] ?? null;
+        if (is_array($resv)) {
+            $rows[] = [];
+            $rows[] = ['ĐẶT TRƯỚC SÁCH', 'Giá trị'];
+            $rows[] = ['Lượt đặt trong kỳ', (string) $resv['total']];
+            $rows[] = ['Tỷ lệ đáp ứng (%)', $resv['fulfill_rate'] === null ? '' : self::num((float) $resv['fulfill_rate'])];
+            $rows[] = ['Đang chờ (hiện tại)', (string) $resv['waiting_now']];
+            foreach (['pending' => 'Đang chờ', 'ready' => 'Sẵn sàng nhận', 'fulfilled' => 'Đã chuyển mượn', 'expired' => 'Hết hạn', 'cancelled' => 'Đã hủy'] as $key => $label) {
+                $rows[] = ['Trạng thái: ' . $label, (string) ($resv['by_status'][$key] ?? 0)];
+            }
+            foreach ($resv['top_books'] as $b) {
+                $rows[] = ['Sách đặt nhiều', LibraryRules::csvSafeCell((string) $b['title']), (string) $b['count']];
+            }
+        }
+
+        $revw = $report['reviews'] ?? null;
+        if (is_array($revw)) {
+            $rows[] = [];
+            $rows[] = ['ĐÁNH GIÁ SÁCH', 'Giá trị'];
+            $rows[] = ['Đánh giá trong kỳ', (string) $revw['total']];
+            $rows[] = ['Điểm trung bình', $revw['average'] === null ? '' : self::num((float) $revw['average'])];
+            foreach ($revw['by_star'] as $star => $count) {
+                $rows[] = [$star . ' sao', (string) $count];
+            }
+            foreach ($revw['top_rated'] as $b) {
+                $rows[] = ['Sách điểm cao', LibraryRules::csvSafeCell((string) $b['title']), self::num((float) $b['average'])];
+            }
+        }
+
         return $rows;
     }
 

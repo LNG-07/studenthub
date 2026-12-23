@@ -264,6 +264,45 @@
     color: var(--text-muted);
 }
 
+.report-mini-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.report-mini-stats > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-inset);
+}
+
+.report-mini-stats strong {
+    font-size: 1.35rem;
+}
+
+.report-status-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.report-stars {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.report-star-label {
+    flex: 0 0 34px;
+    color: var(--warn-text);
+}
+
 /* ---------- In ấn ---------- */
 @media print {
     .member-card-sheet {

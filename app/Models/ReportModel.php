@@ -7,6 +7,7 @@ use App\Core\LibraryRules;
 use DateTimeImmutable;
 use DateTimeZone;
 use PDO;
+use PDOException;
 
 /**
  * Báo cáo thống kê hoạt động thư viện theo khoảng thời gian.
@@ -34,8 +35,122 @@ final class ReportModel
         $report['fines_collected'] = $this->finesCollected($from, $to);
         $report['outstanding'] = $this->outstandingOverdue($today);
         $report['new_members'] = $this->newMembers($from, $to);
+        $report['reservations'] = $this->reservationStats($from, $to, $topLimit);
+        $report['reviews'] = $this->reviewStats($from, $to, $topLimit);
 
         return $report;
+    }
+
+    /**
+     * Thống kê đặt trước sách (module của Nguyễn Minh Hải) theo ngày đặt trong kỳ.
+     * Trả về null nếu CSDL chưa có bảng reservations (bản cài đặt cũ).
+     *
+     * @return array{total: int, by_status: array<string, int>, fulfill_rate: ?float, waiting_now: int, top_books: array<int, array<string, mixed>>}|null
+     */
+    public function reservationStats(string $from, string $to, int $topLimit = 5): ?array
+    {
+        try {
+            $stmt = $this->pdo->prepare(
+                'SELECT status, COUNT(*) AS cnt FROM reservations
+                 WHERE reserved_date >= :from_date AND reserved_date <= :to_date
+                 GROUP BY status'
+            );
+            $stmt->execute([':from_date' => $from, ':to_date' => $to]);
+            $byStatus = ['pending' => 0, 'ready' => 0, 'fulfilled' => 0, 'cancelled' => 0, 'expired' => 0];
+            foreach ($stmt->fetchAll() as $row) {
+                $byStatus[(string) $row['status']] = (int) $row['cnt'];
+            }
+
+            $waiting = (int) $this->pdo->query("SELECT COUNT(*) FROM reservations WHERE status IN ('pending', 'ready')")->fetchColumn();
+
+            $top = $this->pdo->prepare(
+                'SELECT b.id, b.title, b.author, COUNT(*) AS cnt
+                 FROM reservations r INNER JOIN books b ON b.id = r.book_id
+                 WHERE r.reserved_date >= :from_date AND r.reserved_date <= :to_date
+                 GROUP BY b.id, b.title, b.author
+                 ORDER BY cnt DESC, b.title ASC
+                 LIMIT ' . max(1, $topLimit)
+            );
+            $top->execute([':from_date' => $from, ':to_date' => $to]);
+            $topBooks = array_map(
+                static fn (array $r): array => ['id' => (int) $r['id'], 'title' => (string) $r['title'], 'author' => (string) $r['author'], 'count' => (int) $r['cnt']],
+                $top->fetchAll()
+            );
+        } catch (PDOException) {
+            return null;
+        }
+
+        return [
+            'total' => array_sum($byStatus),
+            'by_status' => $byStatus,
+            'fulfill_rate' => self::fulfillRate($byStatus),
+            'waiting_now' => $waiting,
+            'top_books' => $topBooks,
+        ];
+    }
+
+    /**
+     * Tỷ lệ đáp ứng = số phiếu đã giao sách / số phiếu đã kết thúc (giao sách, hủy hoặc hết hạn giữ chỗ).
+     *
+     * @param array<string, int> $byStatus
+     */
+    public static function fulfillRate(array $byStatus): ?float
+    {
+        $closed = ($byStatus['fulfilled'] ?? 0) + ($byStatus['cancelled'] ?? 0) + ($byStatus['expired'] ?? 0);
+        return $closed > 0 ? round(($byStatus['fulfilled'] ?? 0) * 100 / $closed, 1) : null;
+    }
+
+    /**
+     * Thống kê đánh giá sách (module của Nguyễn Minh Hải) theo ngày viết trong kỳ.
+     * Trả về null nếu CSDL chưa có bảng book_reviews.
+     *
+     * @return array{total: int, average: ?float, by_star: array<int, int>, top_rated: array<int, array<string, mixed>>}|null
+     */
+    public function reviewStats(string $from, string $to, int $topLimit = 5): ?array
+    {
+        $toNext = (new DateTimeImmutable($to, new DateTimeZone('UTC')))->modify('+1 day')->format('Y-m-d');
+        $params = [':from_date' => $from, ':to_next' => $toNext];
+        try {
+            $stmt = $this->pdo->prepare(
+                'SELECT rating, COUNT(*) AS cnt FROM book_reviews
+                 WHERE created_at >= :from_date AND created_at < :to_next
+                 GROUP BY rating'
+            );
+            $stmt->execute($params);
+            $byStar = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+            $sum = 0;
+            foreach ($stmt->fetchAll() as $row) {
+                $star = (int) $row['rating'];
+                if (isset($byStar[$star])) {
+                    $byStar[$star] = (int) $row['cnt'];
+                    $sum += $star * (int) $row['cnt'];
+                }
+            }
+
+            $top = $this->pdo->prepare(
+                'SELECT b.id, b.title, b.author, AVG(br.rating) AS avg_rating, COUNT(*) AS cnt
+                 FROM book_reviews br INNER JOIN books b ON b.id = br.book_id
+                 WHERE br.created_at >= :from_date AND br.created_at < :to_next
+                 GROUP BY b.id, b.title, b.author
+                 ORDER BY avg_rating DESC, cnt DESC, b.title ASC
+                 LIMIT ' . max(1, $topLimit)
+            );
+            $top->execute($params);
+            $topRated = array_map(
+                static fn (array $r): array => ['id' => (int) $r['id'], 'title' => (string) $r['title'], 'author' => (string) $r['author'], 'average' => round((float) $r['avg_rating'], 1), 'count' => (int) $r['cnt']],
+                $top->fetchAll()
+            );
+        } catch (PDOException) {
+            return null;
+        }
+
+        $total = array_sum($byStar);
+        return [
+            'total' => $total,
+            'average' => $total > 0 ? round($sum / $total, 1) : null,
+            'by_star' => $byStar,
+            'top_rated' => $topRated,
+        ];
     }
 
     /**

@@ -219,10 +219,46 @@ try {
     expect(str_contains($html, '▼ -66,7%') && str_contains($html, 'kpi-delta is-bad'), 'Loans down 66.7% shown as bad');
     expect(str_contains($html, 'So sánh với kỳ trước: 01/11/2026'), 'Previous period label shown');
     expect(str_contains($html, 'reports-export') && !preg_match('/\sstyle\s*=/', $html), 'Export button present, no inline style');
+
+    // ---------- 10. A3: Thống kê đặt trước & đánh giá ----------
+    $pdo2->exec("INSERT INTO reservations (reservation_code, book_id, member_id, status, reserved_date) VALUES
+        ('DT-1', 1, 1, 'fulfilled', '2026-12-02'),
+        ('DT-2', 1, 2, 'fulfilled', '2026-12-03'),
+        ('DT-3', 3, 3, 'expired',   '2026-12-04'),
+        ('DT-4', 1, 4, 'pending',   '2026-12-05'),
+        ('DT-5', 2, 5, 'cancelled', '2026-11-05')");
+    $pdo2->exec("INSERT INTO book_reviews (book_id, member_id, reviewer_name, rating, comment, created_at) VALUES
+        (1, 1, 'An', 5, 'Hay', '2026-12-10 09:00:00'),
+        (1, 2, 'Bình', 4, 'Tốt', '2026-12-31 23:59:00'),
+        (2, 3, 'Chi', 3, 'Ổn', '2026-12-15 10:00:00'),
+        (2, 4, 'Dũng', 1, 'Cũ', '2026-11-20 10:00:00')");
+    $resStats = $rm->reservationStats('2026-12-01', '2026-12-31');
+    expect($resStats !== null && $resStats['total'] === 4, 'Reservations in range: 4 (November one excluded)');
+    expect($resStats['by_status']['fulfilled'] === 2 && $resStats['by_status']['expired'] === 1 && $resStats['by_status']['pending'] === 1, 'Reservations by status');
+    expect($resStats['fulfill_rate'] === 66.7, 'Fulfill rate = 2 / (2 fulfilled + 1 expired)');
+    expect($resStats['waiting_now'] === 1, 'Currently waiting = 1 pending');
+    expect($resStats['top_books'][0]['id'] === 1 && $resStats['top_books'][0]['count'] === 3, 'Most reserved book');
+    expect(ReportModel::fulfillRate(['pending' => 3]) === null, 'No closed reservations → rate null');
+
+    $revStats = $rm->reviewStats('2026-12-01', '2026-12-31');
+    expect($revStats !== null && $revStats['total'] === 3, 'Reviews in range: 3 (includes 23:59 on last day, excludes November)');
+    expect($revStats['average'] === 4.0 && $revStats['by_star'][5] === 1 && $revStats['by_star'][1] === 0, 'Average rating & star breakdown');
+    expect($revStats['top_rated'][0]['id'] === 1 && $revStats['top_rated'][0]['average'] === 4.5, 'Top rated book');
+
+    $rep3 = $rm->build('2026-12-01', '2026-12-31', '2026-12-21');
+    $html = renderView('reports/index', ['report' => $rep3, 'previous' => $sumNov, 'from' => '2026-12-01', 'to' => '2026-12-31', 'today' => '2026-12-21', 'rangeError' => null]);
+    expect(str_contains($html, 'Đặt trước sách') && str_contains($html, '66,7%') && str_contains($html, '4,0 ★') && str_contains($html, '4,5 ★'), 'Report view shows reservation & review stats');
+    $flat3 = array_merge(...array_map(static fn (array $r): array => $r === [] ? [''] : $r, ReportCsv::rows($rep3)));
+    expect(in_array('ĐẶT TRƯỚC SÁCH', $flat3, true) && in_array('ĐÁNH GIÁ SÁCH', $flat3, true) && in_array('66,7', $flat3, true), 'CSV includes reservation & review sections');
 } finally {
     $pdo2 = null;
     @unlink($tmpDb2);
 }
+
+// Bản cài đặt cũ chưa có bảng reservations / book_reviews → trả null, không lỗi trang
+$legacy = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+$legacyModel = new ReportModel($legacy);
+expect($legacyModel->reservationStats('2026-12-01', '2026-12-31') === null && $legacyModel->reviewStats('2026-12-01', '2026-12-31') === null, 'Missing tables → null instead of crash');
 
 // ---------- 7. Route đã được đăng ký ----------
 $index = (string) file_get_contents(BASE_PATH . '/public/index.php');

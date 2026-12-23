@@ -210,3 +210,94 @@ $rateText = static fn (?float $r): string => $r === null ? '—' : number_format
         </div>
     <?php endif; ?>
 </section>
+
+<?php
+$resv = $report['reservations'] ?? null;
+$revw = $report['reviews'] ?? null;
+$resvLabels = ['pending' => 'Đang chờ', 'ready' => 'Sẵn sàng nhận', 'fulfilled' => 'Đã chuyển mượn', 'expired' => 'Hết hạn', 'cancelled' => 'Đã hủy'];
+?>
+<?php if ($resv !== null || $revw !== null): ?>
+<section class="panel-grid mt-16">
+    <?php if ($resv !== null): ?>
+    <div class="card">
+        <div class="card-head">
+            <h2>Đặt trước sách</h2>
+            <a class="link-subtle" href="<?= Helpers::e(Helpers::url('reservations')) ?>">Quản lý đặt trước</a>
+        </div>
+        <div class="report-mini-stats tabular">
+            <div><span class="muted small">Lượt đặt trong kỳ</span><strong><?= Helpers::e($resv['total']) ?></strong></div>
+            <div><span class="muted small">Tỷ lệ đáp ứng</span><strong><?= Helpers::e($rateText($resv['fulfill_rate'])) ?></strong></div>
+            <div><span class="muted small">Đang chờ (hiện tại)</span><strong><?= Helpers::e($resv['waiting_now']) ?></strong></div>
+        </div>
+        <?php if ($resv['total'] === 0): ?>
+            <div class="empty-state"><p>Không có lượt đặt trước nào trong kỳ.</p></div>
+        <?php else: ?>
+            <div class="report-status-chips">
+                <?php foreach ($resvLabels as $key => $label): ?>
+                    <span class="badge badge-neutral tabular"><?= Helpers::e($label) ?>: <?= Helpers::e($resv['by_status'][$key] ?? 0) ?></span>
+                <?php endforeach; ?>
+            </div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Sách được đặt trước nhiều</th><th class="num">Lượt đặt</th></tr></thead>
+                    <tbody>
+                        <?php foreach ($resv['top_books'] as $b): ?>
+                            <tr>
+                                <td>
+                                    <a class="book-title-link" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $b['id']])) ?>"><?= Helpers::e($b['title']) ?></a>
+                                    <div class="muted small"><?= Helpers::e($b['author']) ?></div>
+                                </td>
+                                <td class="num tabular"><?= Helpers::e($b['count']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
+
+    <?php if ($revw !== null): ?>
+    <div class="card">
+        <div class="card-head">
+            <h2>Đánh giá sách</h2>
+            <a class="link-subtle" href="<?= Helpers::e(Helpers::url('reviews')) ?>">Quản lý đánh giá</a>
+        </div>
+        <div class="report-mini-stats tabular">
+            <div><span class="muted small">Đánh giá trong kỳ</span><strong><?= Helpers::e($revw['total']) ?></strong></div>
+            <div><span class="muted small">Điểm trung bình</span><strong><?= $revw['average'] === null ? '—' : Helpers::e(number_format((float) $revw['average'], 1, ',', '.')) . ' ★' ?></strong></div>
+        </div>
+        <?php if ($revw['total'] === 0): ?>
+            <div class="empty-state"><p>Không có đánh giá nào trong kỳ.</p></div>
+        <?php else: ?>
+            <div class="report-stars">
+                <?php foreach ($revw['by_star'] as $star => $count): ?>
+                    <div class="report-meter-cell tabular">
+                        <span class="report-star-label"><?= Helpers::e($star) ?> ★</span>
+                        <meter min="0" max="<?= Helpers::e($revw['total']) ?>" value="<?= Helpers::e($count) ?>"></meter>
+                        <span><?= Helpers::e($count) ?></span>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Sách được chấm cao nhất</th><th class="num">Điểm</th><th class="num">Lượt</th></tr></thead>
+                    <tbody>
+                        <?php foreach ($revw['top_rated'] as $b): ?>
+                            <tr>
+                                <td>
+                                    <a class="book-title-link" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $b['id']])) ?>"><?= Helpers::e($b['title']) ?></a>
+                                    <div class="muted small"><?= Helpers::e($b['author']) ?></div>
+                                </td>
+                                <td class="num tabular"><?= Helpers::e(number_format((float) $b['average'], 1, ',', '.')) ?> ★</td>
+                                <td class="num tabular"><?= Helpers::e($b['count']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
+</section>
+<?php endif; ?>
