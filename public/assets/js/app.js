@@ -35,6 +35,34 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    document.querySelectorAll('[data-dropdown]').forEach(function (dropdown) {
+        var toggle = dropdown.querySelector('[data-dropdown-toggle]');
+        var menu = dropdown.querySelector('[data-dropdown-menu]');
+        if (!toggle || !menu) {
+            return;
+        }
+        var closeMenu = function () {
+            menu.hidden = true;
+            toggle.setAttribute('aria-expanded', 'false');
+        };
+        toggle.addEventListener('click', function (event) {
+            event.stopPropagation();
+            var isOpen = !menu.hidden;
+            menu.hidden = isOpen;
+            toggle.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+        });
+        document.addEventListener('click', function (event) {
+            if (!dropdown.contains(event.target)) {
+                closeMenu();
+            }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeMenu();
+            }
+        });
+    });
+
     var loanDateInput = document.getElementById('loan_date');
     var dueDateInput = document.getElementById('due_date');
     if (loanDateInput && dueDateInput) {
