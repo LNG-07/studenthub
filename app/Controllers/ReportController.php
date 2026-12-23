@@ -23,9 +23,11 @@ final class ReportController extends BaseController
         );
 
         $model = new ReportModel($this->pdo);
+        [$prevFrom, $prevTo] = ReportModel::previousRange($from, $to);
         $this->render('reports/index', [
             'activeRoute' => 'reports',
             'report' => $model->build($from, $to, $today),
+            'previous' => $model->summary($prevFrom, $prevTo),
             'from' => $from,
             'to' => $to,
             'today' => $today,

@@ -197,6 +197,33 @@ expect(!in_array('=HYPERLINK("http://evil")', $flat, true) && in_array("'=HYPERL
 expect(in_array('11/2026', $flat, true) && in_array('12/2026', $flat, true), 'CSV has monthly rows');
 expect(ReportCsv::filename('2026-11-01', '2026-12-31') === 'bao-cao-thu-vien-2026-11-01_2026-12-31.csv', 'CSV filename');
 
+// ---------- 9. A2: So sánh với kỳ trước ----------
+expect(ReportModel::previousRange('2026-12-01', '2026-12-31') === ['2026-10-31', '2026-11-30'], 'previousRange: 31-day month');
+expect(ReportModel::previousRange('2026-03-01', '2026-03-01') === ['2026-02-28', '2026-02-28'], 'previousRange: single day');
+expect(ReportModel::previousRange('2026-01-01', '2026-12-31') === ['2025-01-01', '2025-12-31'], 'previousRange: full year');
+expect(ReportModel::changePercent(15, 10) === 50.0 && ReportModel::changePercent(5, 10) === -50.0, 'changePercent up/down');
+expect(ReportModel::changePercent(3, 0) === null && ReportModel::changePercent(0, 4) === -100.0, 'changePercent with zero');
+
+$tmpDb2 = sys_get_temp_dir() . '/studenthub_tools2_' . bin2hex(random_bytes(6)) . '.sqlite';
+try {
+    $pdo2 = Database::connect(['driver' => 'sqlite', 'sqlite_path' => $tmpDb2]);
+    Database::initSqliteSchema($pdo2);
+    $rm = new ReportModel($pdo2);
+    $sumNov = $rm->summary('2026-11-01', '2026-11-30');
+    $sumDec = $rm->summary('2026-12-01', '2026-12-31');
+    expect($sumNov['total_loans'] === 3 && $sumDec['total_loans'] === 1, 'summary counts loans per period (seed: 3 in Nov, 1 in Dec)');
+    expect($sumNov['on_time_rate'] === 100.0 && $sumDec['on_time_rate'] === null, 'summary on-time rate');
+
+    $rep = $rm->build('2026-12-01', '2026-12-31', '2026-12-21');
+    $html = renderView('reports/index', ['report' => $rep, 'previous' => $sumNov, 'from' => '2026-12-01', 'to' => '2026-12-31', 'today' => '2026-12-21', 'rangeError' => null]);
+    expect(str_contains($html, '▼ -66,7%') && str_contains($html, 'kpi-delta is-bad'), 'Loans down 66.7% shown as bad');
+    expect(str_contains($html, 'So sánh với kỳ trước: 01/11/2026'), 'Previous period label shown');
+    expect(str_contains($html, 'reports-export') && !preg_match('/\sstyle\s*=/', $html), 'Export button present, no inline style');
+} finally {
+    $pdo2 = null;
+    @unlink($tmpDb2);
+}
+
 // ---------- 7. Route đã được đăng ký ----------
 $index = (string) file_get_contents(BASE_PATH . '/public/index.php');
 foreach (['member-card', 'member-import', 'member-import-store', 'member-import-template', 'reports', 'reports-export'] as $route) {

@@ -245,6 +245,25 @@
     height: 10px;
 }
 
+.kpi-delta {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-delta.is-good {
+    color: var(--ok-text);
+}
+
+.kpi-delta.is-bad {
+    color: var(--danger-text);
+}
+
+.kpi-delta.is-flat {
+    color: var(--text-muted);
+}
+
 /* ---------- In ấn ---------- */
 @media print {
     .member-card-sheet {

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Core\Helpers;
 use App\Core\SvgBarChart;
+use App\Models\ReportModel;
 
 $cssVersion = (int) @filemtime(BASE_PATH . '/public/assets/css/member-tools.css');
 $chartPoints = array_map(
@@ -19,6 +20,25 @@ $presets = [
     'Năm nay' => [date('Y-01-01', strtotime($today)), $today],
     '12 tháng' => ['', ''],
 ];
+
+$previous = $previous ?? null;
+/**
+ * Dòng so sánh với kỳ trước. $diff: mức chênh (% hoặc điểm %), null = không so sánh được.
+ * $goodWhenUp: chỉ số tăng là tốt (xanh) hay xấu (đỏ).
+ */
+$deltaLine = static function (?float $diff, string $unit, string $prevText, bool $goodWhenUp = true): string {
+    if ($diff === null) {
+        return '<span class="kpi-delta is-flat">Kỳ trước: ' . Helpers::e($prevText) . '</span>';
+    }
+    if ($diff == 0) {
+        return '<span class="kpi-delta is-flat">= kỳ trước (' . Helpers::e($prevText) . ')</span>';
+    }
+    $up = $diff > 0;
+    $class = ($up === $goodWhenUp) ? 'is-good' : 'is-bad';
+    $text = ($up ? '▲ +' : '▼ ') . number_format($diff, 1, ',', '.') . $unit;
+    return '<span class="kpi-delta ' . $class . '" title="So với kỳ trước">' . Helpers::e($text) . ' · kỳ trước ' . Helpers::e($prevText) . '</span>';
+};
+$rateText = static fn (?float $r): string => $r === null ? '—' : number_format($r, 1, ',', '.') . '%';
 ?>
 <link rel="stylesheet" href="assets/css/member-tools.css?v=<?= $cssVersion ?>">
 
@@ -26,6 +46,9 @@ $presets = [
     <div>
         <h1>Báo cáo thống kê</h1>
         <p class="muted">Hoạt động mượn trả từ <strong class="tabular"><?= Helpers::e(Helpers::formatDate($from)) ?></strong> đến <strong class="tabular"><?= Helpers::e(Helpers::formatDate($to)) ?></strong>.</p>
+        <?php if ($previous !== null): ?>
+            <p class="muted small tabular">So sánh với kỳ trước: <?= Helpers::e(Helpers::formatDate($previous['from'])) ?> – <?= Helpers::e(Helpers::formatDate($previous['to'])) ?></p>
+        <?php endif; ?>
     </div>
     <div class="actions">
         <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('reports-export', ['from' => $from, 'to' => $to])) ?>">Xuất CSV</a>
@@ -65,16 +88,29 @@ $presets = [
         <span class="kpi-label">Lượt mượn trong kỳ</span>
         <strong class="kpi-value tabular"><?= Helpers::e($report['total_loans']) ?></strong>
         <span class="kpi-sub tabular">Đã trả <?= Helpers::e($report['returned']) ?> · Chưa trả <?= Helpers::e($report['still_borrowed']) ?></span>
+        <?php if ($previous !== null): ?>
+            <?= $deltaLine(ReportModel::changePercent((int) $report['total_loans'], $previous['total_loans']), '%', (string) $previous['total_loans']) ?>
+        <?php endif; ?>
     </article>
     <article class="kpi-card">
         <span class="kpi-label">Tỷ lệ trả đúng hạn</span>
         <strong class="kpi-value tabular"><?= $report['on_time_rate'] === null ? '—' : Helpers::e(number_format((float) $report['on_time_rate'], 1, ',', '.')) . '%' ?></strong>
         <span class="kpi-sub tabular"><?= Helpers::e($report['returned_late']) ?> lượt trả trễ hạn</span>
+        <?php if ($previous !== null): ?>
+            <?= $deltaLine(
+                ($report['on_time_rate'] === null || $previous['on_time_rate'] === null) ? null : round((float) $report['on_time_rate'] - (float) $previous['on_time_rate'], 1),
+                ' điểm %',
+                $rateText($previous['on_time_rate'])
+            ) ?>
+        <?php endif; ?>
     </article>
     <article class="kpi-card">
         <span class="kpi-label">Tiền phạt đã thu</span>
         <strong class="kpi-value tabular"><?= Helpers::e(Helpers::formatVnd((int) $report['fines_collected'])) ?></strong>
         <span class="kpi-sub">Theo ngày trả sách trong kỳ</span>
+        <?php if ($previous !== null): ?>
+            <?= $deltaLine(ReportModel::changePercent((int) $report['fines_collected'], $previous['fines_collected']), '%', Helpers::formatVnd($previous['fines_collected']), false) ?>
+        <?php endif; ?>
     </article>
     <a class="kpi-card <?= $report['outstanding']['count'] > 0 ? 'kpi-warn' : '' ?>" href="<?= Helpers::e(Helpers::url('loans', ['filter' => 'overdue'])) ?>">
         <span class="kpi-label">Đang quá hạn (hôm nay)</span>

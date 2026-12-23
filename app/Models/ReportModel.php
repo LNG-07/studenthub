@@ -39,6 +39,49 @@ final class ReportModel
     }
 
     /**
+     * Chỉ số rút gọn của một kỳ, dùng để so sánh với kỳ đang xem.
+     *
+     * @return array{from: string, to: string, total_loans: int, on_time_rate: ?float, fines_collected: int, new_members: int}
+     */
+    public function summary(string $from, string $to): array
+    {
+        $agg = self::aggregate($this->loansInRange($from, $to), $from, $to, 0);
+        return [
+            'from' => $from,
+            'to' => $to,
+            'total_loans' => (int) $agg['total_loans'],
+            'on_time_rate' => $agg['on_time_rate'],
+            'fines_collected' => $this->finesCollected($from, $to),
+            'new_members' => $this->newMembers($from, $to),
+        ];
+    }
+
+    /**
+     * Kỳ liền trước có cùng số ngày. VD: 01/12–31/12 → 31/10–30/11.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public static function previousRange(string $from, string $to): array
+    {
+        $tz = new DateTimeZone('UTC');
+        $start = new DateTimeImmutable($from, $tz);
+        $end = new DateTimeImmutable($to, $tz);
+        $days = (int) $start->diff($end)->days;
+        $prevEnd = $start->modify('-1 day');
+        $prevStart = $prevEnd->modify('-' . $days . ' days');
+        return [$prevStart->format('Y-m-d'), $prevEnd->format('Y-m-d')];
+    }
+
+    /** Phần trăm thay đổi so với kỳ trước; null khi kỳ trước bằng 0 (không chia được). */
+    public static function changePercent(int|float $current, int|float $previous): ?float
+    {
+        if ($previous == 0) {
+            return null;
+        }
+        return round(($current - $previous) * 100 / $previous, 1);
+    }
+
+    /**
      * @return array<int, array<string, mixed>>
      */
     public function loansInRange(string $from, string $to): array
