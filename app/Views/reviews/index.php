@@ -68,7 +68,7 @@ $totalReviews = array_sum($counts);
                                 <div class="muted small mono">ISBN: <?= Helpers::e($rev['isbn']) ?></div>
                             </td>
                             <td><?= Helpers::e($rev['reviewer_name']) ?></td>
-                            <td style="color: #f59e0b; white-space: nowrap;">
+                            <td class="review-stars-cell">
                                 <?= str_repeat('★', $starCount) . str_repeat('☆', 5 - $starCount) ?>
                             </td>
                             <td><?= nl2br(Helpers::e($rev['comment'])) ?></td>

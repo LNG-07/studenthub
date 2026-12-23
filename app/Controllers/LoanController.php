@@ -186,11 +186,19 @@ final class LoanController extends BaseController
 
         try {
             $result = $loanModel->returnBook($id, $today);
+            $holdMsg = '';
+            if (!empty($result['ready_reservation']) && is_array($result['ready_reservation'])) {
+                $res = $result['ready_reservation'];
+                $holdMsg = ' Lưu ý giữ sách cho độc giả đặt trước: ' . $res['member_name']
+                    . ' (' . $res['member_code'] . ') đến ' . Helpers::formatDate((string) $res['expires_at']) . '.';
+            }
             if ($result['fine_amount'] > 0) {
                 Helpers::setFlash(
                     'warning',
-                    'Đã ghi nhận trả sách. Trễ hạn ' . $result['overdue_days'] . ' ngày — Tiền phạt: ' . Helpers::formatVnd($result['fine_amount']) . '.'
+                    'Đã ghi nhận trả sách. Trễ hạn ' . $result['overdue_days'] . ' ngày — Tiền phạt: ' . Helpers::formatVnd($result['fine_amount']) . '.' . $holdMsg
                 );
+            } elseif ($holdMsg !== '') {
+                Helpers::setFlash('info', 'Đã ghi nhận trả sách đúng hạn.' . $holdMsg);
             } else {
                 Helpers::setFlash('success', 'Đã ghi nhận trả sách đúng hạn.');
             }

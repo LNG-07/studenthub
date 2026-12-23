@@ -11,6 +11,7 @@ use App\Controllers\LoanController;
 use App\Controllers\MemberController;
 use App\Controllers\MemberToolsController;
 use App\Controllers\ReportController;
+use App\Controllers\ReservationController;
 use App\Controllers\ReviewController;
 use App\Core\Database;
 use App\Core\Helpers;
@@ -59,6 +60,11 @@ try {
         'book-review-delete' => (new BookController($pdo))->deleteReview(),
         'reviews' => (new ReviewController($pdo))->index(),
         'review-delete' => (new ReviewController($pdo))->delete(),
+        'reservations' => (new ReservationController($pdo))->index(),
+        'reservation-store' => (new ReservationController($pdo))->store(),
+        'reservation-cancel' => (new ReservationController($pdo))->cancel(),
+        'reservation-fulfill' => (new ReservationController($pdo))->fulfill(),
+        'reservation-expire' => (new ReservationController($pdo))->expire(),
         'search-history-delete' => (new BookController($pdo))->deleteSearchHistory(),
         'search-history-clear' => (new BookController($pdo))->clearSearchHistory(),
         'cover' => (new BookController($pdo))->serveCover(),

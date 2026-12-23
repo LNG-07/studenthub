@@ -10,6 +10,8 @@ use App\Core\LibraryRules;
 use App\Models\BookModel;
 use App\Models\CategoryModel;
 use App\Models\LoanModel;
+use App\Models\MemberModel;
+use App\Models\ReservationModel;
 use App\Models\SearchHistoryModel;
 use App\Models\BookReviewModel;
 use RuntimeException;
@@ -118,6 +120,8 @@ final class BookController extends BaseController
         }
 
         $loans = Auth::check() ? (new LoanModel($this->pdo))->listByBook($id) : [];
+        $reservations = Auth::check() ? (new ReservationModel($this->pdo))->listActiveByBook($id) : [];
+        $activeMembers = Auth::check() ? (new MemberModel($this->pdo))->activeMembers() : [];
         $reviewModel = new BookReviewModel($this->pdo);
         $reviews = $reviewModel->getByBookId($id);
         $reviewSummary = $reviewModel->getSummaryByBookId($id);
@@ -126,6 +130,8 @@ final class BookController extends BaseController
             'activeRoute' => 'books',
             'book' => $book,
             'loans' => $loans,
+            'reservations' => $reservations,
+            'activeMembers' => $activeMembers,
             'reviews' => $reviews,
             'reviewSummary' => $reviewSummary,
             'inBasket' => Auth::check() && BorrowBasket::contains($id),

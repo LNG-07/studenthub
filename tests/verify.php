@@ -640,6 +640,100 @@ try {
     $ratingCounts = $reviewModel->countByRating();
     check(($ratingCounts[5] ?? 0) >= 1, 'countByRating must reflect 5-star review');
     check($reviewModel->deleteById($revId) === true, 'deleteById must delete review');
+    // 6l. Reservation / Hold Module (Pure Core + FIFO Queue + Auto-promote on Return + Fulfill + Cancel + Expire)
+    check(empty(LibraryRules::validateReservationRequest('active', 0, 0, false, false)), 'Valid reservation request must pass');
+    check(isset(LibraryRules::validateReservationRequest('locked', 0, 0, false, false)['member_id']), 'Locked member cannot reserve');
+    check(isset(LibraryRules::validateReservationRequest('active', LibraryRules::MAX_ACTIVE_RESERVATIONS, 0, false, false)['member_id']), 'Reservation quota must be enforced');
+    check(isset(LibraryRules::validateReservationRequest('active', 0, 1, false, false)['book_id']), 'Cannot reserve when copies are still available');
+    check(isset(LibraryRules::validateReservationRequest('active', 0, 0, true, false)['book_id']), 'Active borrower cannot reserve same book');
+    check(isset(LibraryRules::validateReservationRequest('active', 0, 0, false, true)['book_id']), 'Cannot create duplicate active reservation');
+
+    $resModel = new \App\Models\ReservationModel($pdo);
+    $resBookId = $bookModel->create([
+        'category_id' => $catId,
+        'isbn' => '9786049996661',
+        'title' => 'Sách kiểm thử đặt trước giữ chỗ',
+        'author' => 'Tác giả Hold',
+        'publisher' => 'NXB Test',
+        'publish_year' => 2026,
+        'total_copies' => 1,
+        'available_copies' => 1,
+        'shelf_location' => 'R1-01',
+        'cover_image' => null,
+        'description' => null,
+    ]);
+    $mRes1 = (int) $members[0]['id'];
+    $mRes2 = (int) $members[1]['id'];
+    $mRes3 = (int) $members[2]['id'];
+    $mRes4 = (int) $members[3]['id'];
+
+    // Reject reservation while book is still available
+    $resAvailBlocked = false;
+    try {
+        $resModel->create($resBookId, $mRes2, '2026-12-10');
+    } catch (RuntimeException $ex) {
+        $resAvailBlocked = true;
+    }
+    check($resAvailBlocked, 'ReservationModel::create must reject when available_copies > 0');
+
+    // Borrow the only copy -> now available_copies = 0
+    $resLoanId = $loanModel->borrow($resBookId, $mRes1, '2026-12-10', '2026-12-20');
+
+    // Current borrower cannot reserve same book
+    $resSelfBlocked = false;
+    try {
+        $resModel->create($resBookId, $mRes1, '2026-12-11');
+    } catch (RuntimeException $ex) {
+        $resSelfBlocked = true;
+    }
+    check($resSelfBlocked, 'Borrower must not be able to reserve same book');
+
+    // Create 3 FIFO reservations
+    $r1 = $resModel->create($resBookId, $mRes2, '2026-12-11', 'Cần gấp');
+    $r2 = $resModel->create($resBookId, $mRes3, '2026-12-12', 'Hàng đợi 2');
+    $r3 = $resModel->create($resBookId, $mRes4, '2026-12-13', 'Hàng đợi 3');
+    check($r1 > 0 && $r2 > $r1 && $r3 > $r2, 'FIFO reservations must be created in order');
+
+    // Duplicate reservation blocked
+    $dupResBlocked = false;
+    try {
+        $resModel->create($resBookId, $mRes2, '2026-12-14');
+    } catch (RuntimeException $ex) {
+        $dupResBlocked = true;
+    }
+    check($dupResBlocked, 'Duplicate active reservation must be rejected');
+
+    // Verify FIFO queue positions
+    $bookQueue = $resModel->listActiveByBook($resBookId);
+    check(count($bookQueue) === 3 && (int) $bookQueue[0]['queue_position'] === 1 && (int) $bookQueue[2]['queue_position'] === 3, 'FIFO queue positions must be 1, 2, 3');
+
+    // Return book -> must auto-promote r1 to 'ready' with expires_at = 2026-12-18 (2026-12-15 + 3 days)
+    $retWithHold = $loanModel->returnBook($resLoanId, '2026-12-15');
+    check(is_array($retWithHold['ready_reservation']) && (int) $retWithHold['ready_reservation']['id'] === $r1, 'Returning book must promote oldest pending reservation');
+    $r1Row = $resModel->find($r1);
+    check($r1Row !== null && $r1Row['status'] === 'ready' && $r1Row['expires_at'] === '2026-12-18', 'Promoted reservation must be ready with 3-day hold expiry');
+
+    // Cancel ready r1 -> must auto-promote r2 to 'ready'
+    $cancelRes = $resModel->cancel($r1, '2026-12-16');
+    check($cancelRes['promoted'] !== null && (int) $cancelRes['promoted']['id'] === $r2, 'Cancelling ready reservation must promote next pending');
+
+    // Expire overdue r2 (expires_at = 2026-12-19, run expire on 2026-12-20) -> must expire r2 and promote r3
+    $expRes = $resModel->expireOverdue('2026-12-20');
+    check($expRes['expired_count'] === 1 && $expRes['promoted_count'] === 1, 'expireOverdue must expire r2 and promote r3');
+    check($resModel->find($r2)['status'] === 'expired' && $resModel->find($r3)['status'] === 'ready', 'Statuses after expireOverdue must match');
+
+    // Fulfill ready r3 into a loan -> decrements available_copies to 0 and marks r3 fulfilled
+    $fulfilledLoanId = $resModel->fulfill($r3, '2026-12-20', '2027-01-03');
+    check($fulfilledLoanId > 0, 'ReservationModel::fulfill must return created loan ID');
+    check($resModel->find($r3)['status'] === 'fulfilled', 'Fulfilled reservation status must be fulfilled');
+    check((int) $bookModel->find($resBookId)['available_copies'] === 0, 'Fulfilling reservation must decrement available_copies');
+
+    // LIKE wildcard escaping in ReservationModel::listReservations
+    check(count($resModel->listReservations('all', '%', '2026-12-20')) === 0, 'listReservations must escape % LIKE wildcard');
+
+    // Clean up test loan & book
+    $loanModel->returnBook($fulfilledLoanId, '2026-12-21');
+    $bookModel->delete($resBookId);
 
     // 7. Contributor stats updater script (--dry-run)
     $statsScript = $rootDir . '/scripts/update-readme-stats.php';

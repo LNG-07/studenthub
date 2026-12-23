@@ -164,12 +164,16 @@ td.mono {
     box-shadow: 0 1px 4px rgba(42, 33, 27, 0.04);
 }
 
+.topbar .container {
+    width: min(1320px, 96%);
+}
+
 .topbar-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 10px;
-    padding: 10px 0;
+    gap: 8px;
+    padding: 9px 0;
     flex-wrap: wrap;
 }
 
@@ -216,12 +220,12 @@ td.mono {
 .nav-link {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 5px 9px;
+    gap: 4px;
+    padding: 5px 8px;
     border-radius: 999px;
     text-decoration: none;
     color: var(--text-muted);
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 600;
     white-space: nowrap;
     transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
@@ -250,6 +254,11 @@ td.mono {
     gap: 6px;
     flex-shrink: 0;
     white-space: nowrap;
+}
+
+.auth-box .btn-sm {
+    padding: 5px 8px;
+    font-size: 0.8rem;
 }
 
 .user-badge {
@@ -1425,6 +1434,11 @@ textarea:focus {
 .review-stars {
     color: #d97706;
     margin-left: 0.5rem;
+}
+
+.review-stars-cell {
+    color: #d97706;
+    white-space: nowrap;
 }
 
 .review-date {

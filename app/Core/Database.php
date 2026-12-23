@@ -186,6 +186,25 @@ CREATE TABLE IF NOT EXISTS book_reviews (
 );
 
 CREATE INDEX IF NOT EXISTS idx_reviews_book ON book_reviews (book_id);
+CREATE TABLE IF NOT EXISTS reservations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reservation_code TEXT NOT NULL UNIQUE,
+    book_id INTEGER NOT NULL,
+    member_id INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    reserved_date TEXT NOT NULL,
+    ready_date TEXT NULL,
+    expires_at TEXT NULL,
+    note TEXT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CHECK (status IN ('pending', 'ready', 'fulfilled', 'cancelled', 'expired'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_reservations_book_status ON reservations (book_id, status, id);
+CREATE INDEX IF NOT EXISTS idx_reservations_member_status ON reservations (member_id, status);
+CREATE INDEX IF NOT EXISTS idx_reservations_status_expires ON reservations (status, expires_at);
 
 INSERT OR IGNORE INTO users (id, username, password_hash, full_name, role) VALUES
 (1, 'admin', '$2y$12$.m5AKdYyKHkZeDWZRjvzo.o7SEsip8W/IZwLR4yr4DHPLGY7sNLnW', 'Thủ thư Quản trị (Nhóm 6)', 'admin');
