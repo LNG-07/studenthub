@@ -35,6 +35,45 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    var dropdowns = document.querySelectorAll('[data-dropdown]');
+    dropdowns.forEach(function (dropdown) {
+        var toggle = dropdown.querySelector('[data-dropdown-toggle]');
+        var menu = dropdown.querySelector('[data-dropdown-menu]');
+        if (!toggle || !menu) {
+            return;
+        }
+        var closeMenu = function () {
+            menu.hidden = true;
+            toggle.setAttribute('aria-expanded', 'false');
+        };
+        toggle.addEventListener('click', function (event) {
+            event.stopPropagation();
+            var isOpen = !menu.hidden;
+            dropdowns.forEach(function (other) {
+                if (other !== dropdown) {
+                    var otherMenu = other.querySelector('[data-dropdown-menu]');
+                    var otherToggle = other.querySelector('[data-dropdown-toggle]');
+                    if (otherMenu && otherToggle) {
+                        otherMenu.hidden = true;
+                        otherToggle.setAttribute('aria-expanded', 'false');
+                    }
+                }
+            });
+            menu.hidden = isOpen;
+            toggle.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+        });
+        document.addEventListener('click', function (event) {
+            if (!dropdown.contains(event.target)) {
+                closeMenu();
+            }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeMenu();
+            }
+        });
+    });
+
     var loanDateInput = document.getElementById('loan_date');
     var dueDateInput = document.getElementById('due_date');
     if (loanDateInput && dueDateInput) {
@@ -78,5 +117,35 @@ document.addEventListener('DOMContentLoaded', function () {
         btn.addEventListener('click', function () {
             window.print();
         });
+    });
+});
+
+// [Thành viên: Nguyễn Hữu Lâm] Xử lý nút chuyển đổi giao diện Sáng/Tối (#theme-toggle): đổi thuộc tính data-theme trên <html> và lưu vào localStorage
+document.addEventListener('DOMContentLoaded', function () {
+    var toggleBtn = document.getElementById('theme-toggle');
+    if (!toggleBtn) {
+        return;
+    }
+
+    function syncThemeButton() {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        toggleBtn.textContent = isDark ? '☀️ Sáng' : '🌙 Tối';
+        toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    }
+
+    syncThemeButton();
+
+    toggleBtn.addEventListener('click', function () {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        var next = isDark ? 'light' : 'dark';
+        if (next === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+        }
+        try {
+            localStorage.setItem('studenthub_theme', next);
+        } catch (e) {}
+        syncThemeButton();
     });
 });

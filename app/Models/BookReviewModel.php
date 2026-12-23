@@ -88,6 +88,38 @@ class BookReviewModel
         ];
     }
 
+    /**
+     * @param array<int, int|string> $bookIds
+     * @return array<int, array{avg: float, count: int}>
+     */
+    public function getSummariesByBookIds(array $bookIds): array
+    {
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $bookIds), static fn (int $id): bool => $id > 0)));
+        if (empty($cleanIds)) {
+            return [];
+        }
+        $this->ensureTable();
+        $placeholders = implode(', ', array_fill(0, count($cleanIds), '?'));
+        $stmt = $this->pdo->prepare(
+            "SELECT book_id, COALESCE(AVG(rating), 0) AS avg_rating, COUNT(*) AS total
+             FROM book_reviews
+             WHERE book_id IN ({$placeholders})
+             GROUP BY book_id"
+        );
+        foreach ($cleanIds as $idx => $bookId) {
+            $stmt->bindValue($idx + 1, $bookId, PDO::PARAM_INT);
+        }
+        $stmt->execute();
+        $summaries = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $summaries[(int) $row['book_id']] = [
+                'avg' => round((float) $row['avg_rating'], 1),
+                'count' => (int) $row['total'],
+            ];
+        }
+        return $summaries;
+    }
+
     public function create(int $bookId, ?int $memberId, string $reviewerName, int $rating, string $comment): int
     {
         $this->ensureTable();

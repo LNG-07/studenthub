@@ -8,12 +8,12 @@ use App\Core\BorrowBasket;
 use App\Core\Helpers;
 use App\Core\LibraryRules;
 use App\Models\BookModel;
+use App\Models\BookReviewModel;
 use App\Models\CategoryModel;
 use App\Models\LoanModel;
 use App\Models\MemberModel;
 use App\Models\ReservationModel;
 use App\Models\SearchHistoryModel;
-use App\Models\BookReviewModel;
 use RuntimeException;
 use Throwable;
 
@@ -65,6 +65,7 @@ final class BookController extends BaseController
         $frequentKeywords = $currentUser !== null ? $historyModel->topKeywordsForUser((int) $currentUser['id'], 8) : [];
         $basketIds = $currentUser !== null ? BorrowBasket::all() : [];
         $basketBooks = !empty($basketIds) ? $bookModel->findMany($basketIds) : [];
+        $reviewSummaries = (new BookReviewModel($this->pdo))->getSummariesByBookIds(array_column($result['items'], 'id'));
 
         $this->render('books/index', [
             'activeRoute' => 'books',
@@ -75,6 +76,7 @@ final class BookController extends BaseController
             'frequentKeywords' => $frequentKeywords,
             'basketIds' => $basketIds,
             'basketBooks' => $basketBooks,
+            'reviewSummaries' => $reviewSummaries,
             'perPage' => $perPage,
             'filters' => [
                 'q' => $norm['keyword'],
