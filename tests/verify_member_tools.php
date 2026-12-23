@@ -11,6 +11,8 @@ require_once dirname(__DIR__) . '/app/bootstrap.php';
 use App\Controllers\MemberToolsController;
 use App\Controllers\ReportController;
 use App\Core\Database;
+use App\Core\LibraryRules;
+use App\Core\MemberCardRules;
 use App\Core\MemberCsvImport;
 use App\Core\ReportCsv;
 use App\Core\SvgBarChart;
@@ -169,7 +171,7 @@ try {
 
     $cardMembers = [$memberModel->find(4), ['id' => 9, 'member_code' => 'LOCK01', 'full_name' => '<script>x</script>', 'email' => 'l@x.vn', 'phone' => '0900000000', 'status' => 'locked', 'created_at' => '2026-12-01 08:00:00']];
     $html = renderView('members/card', ['members' => $cardMembers, 'single' => false, 'keyword' => '']);
-    expect(substr_count($html, '<article class="member-card') === 2 && str_contains($html, 'qr-svg') && str_contains($html, 'barcode-svg'), 'Card view renders QR & barcode');
+    expect(substr_count($html, 'class="member-card-logo"') === 2 && str_contains($html, 'qr-svg') && str_contains($html, 'barcode-svg'), 'Card view renders QR & barcode');
     expect(str_contains($html, '225002059') && str_contains($html, 'ĐÃ KHÓA'), 'Card shows code & locked stamp');
     expect(!str_contains($html, '<script>x') && !preg_match('/\sstyle\s*=/', $html), 'Card view escapes data, no inline style');
 
@@ -254,6 +256,19 @@ try {
     $pdo2 = null;
     @unlink($tmpDb2);
 }
+
+// ---------- 11. B1: Mặt sau thẻ ----------
+$rules = MemberCardRules::lines();
+expect(count($rules) === 5, 'Card back has 5 rules');
+expect(str_contains($rules[0], (string) LibraryRules::MAX_ACTIVE_LOANS) && str_contains($rules[0], (string) LibraryRules::DEFAULT_LOAN_DAYS), 'Rule 1 uses live loan limits');
+expect(str_contains($rules[1], '5.000 đ'), 'Rule 2 shows daily fine');
+expect(str_contains($rules[3], (string) LibraryRules::MAX_ACTIVE_RESERVATIONS) && str_contains($rules[3], (string) LibraryRules::RESERVATION_HOLD_DAYS), 'Rule 4 uses reservation limits');
+$backMember = ['id' => 4, 'member_code' => '225002059', 'full_name' => 'Nguyễn Quốc Vượng', 'email' => 'v@x.vn', 'phone' => '0900000000', 'status' => 'active', 'created_at' => '2026-12-01'];
+$html = renderView('members/card', ['members' => [$backMember], 'single' => true, 'keyword' => '', 'withBack' => true, 'memberId' => 4]);
+expect(str_contains($html, 'member-card-back') && str_contains($html, 'NỘI QUY THƯ VIỆN') && str_contains($html, 'Chữ ký chủ thẻ'), 'Card view renders back side');
+expect(str_contains($html, 'back=0') && str_contains($html, 'Chỉ in mặt trước'), 'Toggle link to hide back side');
+$html = renderView('members/card', ['members' => [$backMember], 'single' => true, 'keyword' => '', 'withBack' => false, 'memberId' => 4]);
+expect(!str_contains($html, 'member-card-back') && str_contains($html, 'back=1'), 'Back side hidden when withBack=false');
 
 // Bản cài đặt cũ chưa có bảng reservations / book_reviews → trả null, không lỗi trang
 $legacy = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);

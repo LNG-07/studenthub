@@ -42,6 +42,8 @@ final class MemberToolsController extends BaseController
             'members' => $members,
             'single' => $id > 0,
             'keyword' => $keyword,
+            'withBack' => Helpers::inputStr($_GET, 'back', '1') !== '0',
+            'memberId' => $id,
         ], 'In thẻ thư viện — Thư viện mini');
     }
 

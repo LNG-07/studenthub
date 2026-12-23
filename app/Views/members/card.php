@@ -3,9 +3,15 @@ declare(strict_types=1);
 
 use App\Core\BarcodeSvg;
 use App\Core\Helpers;
+use App\Core\MemberCardRules;
 use App\Core\QrCodeSvg;
 
 $cssVersion = (int) @filemtime(BASE_PATH . '/public/assets/css/member-tools.css');
+$withBack = $withBack ?? true;
+$memberId = $memberId ?? 0;
+$toggleParams = array_filter(['id' => $memberId > 0 ? $memberId : null, 'q' => $keyword !== '' ? $keyword : null], static fn ($v) => $v !== null);
+$toggleParams['back'] = $withBack ? '0' : '1';
+$ruleLines = MemberCardRules::lines();
 ?>
 <link rel="stylesheet" href="assets/css/member-tools.css?v=<?= $cssVersion ?>">
 
@@ -22,6 +28,7 @@ $cssVersion = (int) @filemtime(BASE_PATH . '/public/assets/css/member-tools.css'
     </div>
     <div class="actions">
         <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('members')) ?>">Quay lại danh sách</a>
+        <a class="btn btn-ghost" href="<?= Helpers::e(Helpers::url('member-card', $toggleParams)) ?>"><?= $withBack ? 'Chỉ in mặt trước' : 'In kèm mặt sau' ?></a>
         <?php if (!empty($members)): ?>
             <button type="button" class="btn btn-primary" data-print-trigger>In thẻ</button>
         <?php endif; ?>
@@ -63,6 +70,7 @@ $cssVersion = (int) @filemtime(BASE_PATH . '/public/assets/css/member-tools.css'
             $barcodeMarkup = BarcodeSvg::renderCode128($code, 40, 2);
             $isLocked = $m['status'] !== 'active';
             ?>
+            <div class="member-card-pair">
             <article class="member-card<?= $isLocked ? ' is-locked' : '' ?>">
                 <header class="member-card-head">
                     <span class="member-card-logo">TV</span>
@@ -94,6 +102,21 @@ $cssVersion = (int) @filemtime(BASE_PATH . '/public/assets/css/member-tools.css'
                     <span class="member-card-stamp">ĐÃ KHÓA</span>
                 <?php endif; ?>
             </article>
+            <?php if ($withBack): ?>
+                <article class="member-card member-card-back" aria-label="Mặt sau thẻ <?= Helpers::e($code) ?>">
+                    <strong class="member-card-back-title">NỘI QUY THƯ VIỆN</strong>
+                    <ol class="member-card-rules">
+                        <?php foreach ($ruleLines as $line): ?>
+                            <li><?= Helpers::e($line) ?></li>
+                        <?php endforeach; ?>
+                    </ol>
+                    <div class="member-card-back-foot">
+                        <span><?= Helpers::e(MemberCardRules::lostCardNotice()) ?></span>
+                        <span class="member-card-sign">Chữ ký chủ thẻ</span>
+                    </div>
+                </article>
+            <?php endif; ?>
+            </div>
         <?php endforeach; ?>
     </section>
 <?php endif; ?>
