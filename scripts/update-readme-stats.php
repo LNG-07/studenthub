@@ -170,9 +170,64 @@ foreach ($logLines as $rawLine) {
     }
 
     $stats[$currentIdx]['files'][$line] = true;
-    $stats[$currentIdx]['modules'][detectModule($line)] = true;
     $lang = detectLanguage($line);
     $stats[$currentIdx]['langs'][$lang] = ($stats[$currentIdx]['langs'][$lang] ?? 0) + 1;
+}
+
+// Lọc module đóng góp hợp lệ: chỉ tính module nếu phần mã hiện còn của thành viên >= 10% module đó
+const MODULE_MIN_OWNERSHIP = 0.10;
+$moduleTotals = [];
+$moduleByMember = [];
+
+$trackedFiles = [];
+$lsCode = 0;
+exec('git -C ' . escapeshellarg($rootDir) . ' ls-files 2>&1', $trackedFiles, $lsCode);
+if ($lsCode !== 0) {
+    fwrite(STDERR, "Không thể liệt kê file git: " . implode("\n", $trackedFiles) . "\n");
+    exit(1);
+}
+
+foreach ($trackedFiles as $rawFile) {
+    $relFile = trim($rawFile);
+    if ($relFile === '' || $relFile === 'README.md' || str_ends_with($relFile, '.gitkeep')) {
+        continue;
+    }
+    $mod = detectModule($relFile);
+    $blameLines = [];
+    $blameCode = 0;
+    exec('git -C ' . escapeshellarg($rootDir) . ' blame --line-porcelain -w ' . escapeshellarg($relFile) . ' 2>&1', $blameLines, $blameCode);
+    if ($blameCode !== 0) {
+        continue;
+    }
+
+    $authorName = '';
+    $authorEmail = '';
+    foreach ($blameLines as $bl) {
+        if (str_starts_with($bl, 'author ')) {
+            $authorName = substr($bl, 7);
+        } elseif (str_starts_with($bl, 'author-mail ')) {
+            $authorEmail = trim(substr($bl, 12), " <>\r\n");
+            if (str_contains(strtolower($authorName), 'github-actions') || str_contains(strtolower($authorEmail), 'github-actions')) {
+                continue;
+            }
+            $idx = matchRosterIndex($authorName, $authorEmail, $roster);
+            if ($idx !== null) {
+                $moduleTotals[$mod] = ($moduleTotals[$mod] ?? 0) + 1;
+                $moduleByMember[$mod][$idx] = ($moduleByMember[$mod][$idx] ?? 0) + 1;
+            }
+        }
+    }
+}
+
+foreach ($moduleTotals as $mod => $modTotal) {
+    if ($modTotal <= 0) {
+        continue;
+    }
+    foreach ($moduleByMember[$mod] ?? [] as $idx => $owned) {
+        if (($owned / $modTotal) >= MODULE_MIN_OWNERSHIP) {
+            $stats[$idx]['modules'][$mod] = true;
+        }
+    }
 }
 
 $totalCommits = array_sum(array_column($stats, 'commits'));
@@ -235,7 +290,7 @@ $updatedAt = gmdate('Y-m-d H:i', time() + 7 * 3600) . ' (UTC+7)';
 
 $block = "<!-- CONTRIBUTORS:START -->\n"
     . "### Bảng & biểu đồ đóng góp thực trong project (không tính theo số dòng)\n"
-    . "*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **{$updatedAt}** · Tổng: **{$totalCommits} commit** (non-merge) · Tỷ lệ đóng góp = **40% commit + 35% số file + 25% độ phủ module** · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*\n\n"
+    . "*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **{$updatedAt}** · Tổng: **{$totalCommits} commit** (non-merge) · Tỷ lệ đóng góp = **40% commit + 35% số file + 25% độ phủ module** (module chỉ được tính khi còn giữ ≥10% mã nguồn hiện tại trong module đó) · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*\n\n"
     . "| Thành viên | GitHub | Commit | File | Module | Đóng góp thực | Ngôn ngữ phụ trách |\n"
     . "| :--- | :--- | :---: | :---: | :---: | :--- | :--- |\n"
     . implode("\n", $rows) . "\n\n"
