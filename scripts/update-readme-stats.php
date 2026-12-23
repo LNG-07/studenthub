@@ -107,12 +107,35 @@ foreach ($roster as $idx => $member) {
     ];
 }
 
-function detectModule(string $filePath): string
+function normalizeGitPath(string $filePath): string
 {
     if (str_contains($filePath, ' => ')) {
         $filePath = trim(substr($filePath, (int) strrpos($filePath, ' => ') + 4), " }\t\r\n");
     }
-    $path = str_replace('\\', '/', $filePath);
+    return str_replace('\\', '/', trim($filePath));
+}
+
+function isSourceCodeFile(string $filePath): bool
+{
+    $path = normalizeGitPath($filePath);
+    if ($path === '' || $path === 'README.md' || $path === 'Commit' || $path === 'Commit.txt') {
+        return false;
+    }
+    if (str_starts_with($path, 'scripts/update-readme-stats.php')
+        || str_starts_with($path, '.github/workflows/update-contributors.yml')) {
+        return false;
+    }
+    $base = strtolower(basename($path));
+    if ($base === '.htaccess' || $base === '.gitkeep') {
+        return $base === '.htaccess';
+    }
+    $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    return in_array($ext, ['php', 'css', 'js', 'sql', 'yml', 'yaml', 'html', 'htm'], true);
+}
+
+function detectModule(string $filePath): string
+{
+    $path = normalizeGitPath($filePath);
     return match (true) {
         str_starts_with($path, 'app/Core/') => 'Core',
         str_starts_with($path, 'app/Controllers/') => 'Controllers',
@@ -123,12 +146,11 @@ function detectModule(string $filePath): string
         str_starts_with($path, 'database/') => 'Database',
         str_starts_with($path, 'tests/') => 'Tests',
         str_starts_with($path, '.github/') => 'CI/CD',
-        str_starts_with($path, 'scripts/') => 'Scripts',
-        default => 'Config/Docs',
+        default => 'Config',
     };
 }
 
-// Thu thập số commit, danh sách file và module đã tham gia (không dựa trên số dòng code)
+// Thu thập số commit, danh sách file mã nguồn (loại bỏ commit chỉ sửa docs/chore/script thống kê)
 $cmd = 'git -C ' . escapeshellarg($rootDir) . ' log --no-merges --format="COMMIT:%aN|%aE|%s" --name-only HEAD 2>&1';
 $logLines = [];
 $exitCode = 0;
@@ -140,18 +162,37 @@ if ($exitCode !== 0) {
 
 $currentIdx = null;
 $ignoreCurrent = false;
+$commitCodeFiles = [];
+$flushCommit = static function (?int $idx, array $codeFiles) use (&$stats): void {
+    if ($idx === null || empty($codeFiles)) {
+        return;
+    }
+    $stats[$idx]['commits']++;
+    foreach ($codeFiles as $file) {
+        $stats[$idx]['files'][$file] = true;
+        $lang = detectLanguage($file);
+        $stats[$idx]['langs'][$lang] = ($stats[$idx]['langs'][$lang] ?? 0) + 1;
+    }
+};
+
 foreach ($logLines as $rawLine) {
     $line = trim($rawLine);
     if ($line === '') {
         continue;
     }
     if (str_starts_with($line, 'COMMIT:')) {
+        if (!$ignoreCurrent) {
+            $flushCommit($currentIdx, $commitCodeFiles);
+        }
+        $commitCodeFiles = [];
+
         $parts = explode('|', substr($line, 7), 3);
         $aName = $parts[0] ?? '';
         $aEmail = $parts[1] ?? '';
         $subject = $parts[2] ?? '';
 
-        if (str_contains(strtolower($aName), 'github-actions') || str_starts_with($subject, 'chore: update contributor stats')) {
+        if (str_contains(strtolower($aName), 'github-actions')
+            || preg_match('/^(docs|chore)\b/i', $subject) === 1) {
             $ignoreCurrent = true;
             $currentIdx = null;
             continue;
@@ -159,9 +200,6 @@ foreach ($logLines as $rawLine) {
 
         $ignoreCurrent = false;
         $currentIdx = matchRosterIndex($aName, $aEmail, $roster);
-        if ($currentIdx !== null) {
-            $stats[$currentIdx]['commits']++;
-        }
         continue;
     }
 
@@ -169,9 +207,12 @@ foreach ($logLines as $rawLine) {
         continue;
     }
 
-    $stats[$currentIdx]['files'][$line] = true;
-    $lang = detectLanguage($line);
-    $stats[$currentIdx]['langs'][$lang] = ($stats[$currentIdx]['langs'][$lang] ?? 0) + 1;
+    if (isSourceCodeFile($line)) {
+        $commitCodeFiles[] = normalizeGitPath($line);
+    }
+}
+if (!$ignoreCurrent) {
+    $flushCommit($currentIdx, $commitCodeFiles);
 }
 
 // Lọc module đóng góp hợp lệ: chỉ tính module nếu phần mã hiện còn của thành viên >= 10% module đó
@@ -189,7 +230,7 @@ if ($lsCode !== 0) {
 
 foreach ($trackedFiles as $rawFile) {
     $relFile = trim($rawFile);
-    if ($relFile === '' || $relFile === 'README.md' || str_ends_with($relFile, '.gitkeep')) {
+    if (!isSourceCodeFile($relFile)) {
         continue;
     }
     $mod = detectModule($relFile);
@@ -253,9 +294,7 @@ usort($stats, static function (array $a, array $b): int {
 });
 
 $rows = [];
-$chartLabels = [];
-$chartPct = [];
-$chartCommits = [];
+$pieLines = [];
 
 foreach ($stats as $s) {
     $fileCount = count($s['files']);
@@ -280,33 +319,24 @@ foreach ($stats as $s) {
         $langStr
     );
 
-    $chartLabels[] = '"' . $s['name'] . '"';
-    $chartPct[] = round($sharePct, 1);
-    $chartCommits[] = $s['commits'];
+    $roundedPct = round($sharePct, 1);
+    if ($roundedPct > 0) {
+        $pieLines[] = sprintf('    "%s" : %.1f', $s['name'], $roundedPct);
+    }
 }
 
-$maxCommits = max(2, ...$chartCommits);
 $updatedAt = gmdate('Y-m-d H:i', time() + 7 * 3600) . ' (UTC+7)';
 
 $block = "<!-- CONTRIBUTORS:START -->\n"
     . "### Bảng & biểu đồ đóng góp thực trong project (không tính theo số dòng)\n"
-    . "*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **{$updatedAt}** · Tổng: **{$totalCommits} commit** (non-merge) · Tỷ lệ đóng góp = **40% commit + 35% số file + 25% độ phủ module** (module chỉ được tính khi còn giữ ≥10% mã nguồn hiện tại trong module đó) · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*\n\n"
+    . "*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **{$updatedAt}** · Tổng: **{$totalCommits} commit mã nguồn** (non-merge, bỏ qua commit chỉ sửa `docs:`/`chore:`/`README.md`/script thống kê) · Tỷ lệ đóng góp = **40% commit + 35% số file + 25% độ phủ module** (module chỉ tính khi còn giữ ≥10% mã nguồn hiện tại trong module đó) · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*\n\n"
     . "| Thành viên | GitHub | Commit | File | Module | Đóng góp thực | Ngôn ngữ phụ trách |\n"
     . "| :--- | :--- | :---: | :---: | :---: | :--- | :--- |\n"
     . implode("\n", $rows) . "\n\n"
     . "```mermaid\n"
-    . "xychart-beta\n"
-    . "    title \"Tỷ lệ đóng góp thực (%) theo commit, file và module\"\n"
-    . "    x-axis [" . implode(', ', $chartLabels) . "]\n"
-    . "    y-axis \"Phần trăm (%)\" 0 --> 50\n"
-    . "    bar [" . implode(', ', $chartPct) . "]\n"
-    . "```\n\n"
-    . "```mermaid\n"
-    . "xychart-beta\n"
-    . "    title \"Số lượng commit (non-merge) theo thành viên\"\n"
-    . "    x-axis [" . implode(', ', $chartLabels) . "]\n"
-    . "    y-axis \"Commit\" 0 --> {$maxCommits}\n"
-    . "    bar [" . implode(', ', $chartCommits) . "]\n"
+    . "pie showData\n"
+    . "    title Tỷ lệ đóng góp thực (%) trong project\n"
+    . implode("\n", $pieLines) . "\n"
     . "```\n"
     . "<!-- CONTRIBUTORS:END -->";
 
