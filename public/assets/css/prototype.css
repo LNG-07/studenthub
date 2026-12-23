@@ -3,7 +3,7 @@
    ===================================================================== */
 :root {
     --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-serif: Georgia, "Cambria", "Times New Roman", serif;
+    --font-serif: "Cambria", "Times New Roman", Georgia, serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
     /* Shared tokens overridden per role */
