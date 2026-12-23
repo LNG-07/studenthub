@@ -97,7 +97,7 @@ $activeMembersList = $activeMembers ?? [];
     </div>
 
     <?php if ($avail === 0 && !empty($activeMembersList)): ?>
-        <form method="post" action="<?= Helpers::e(Helpers::url('reservation-store')) ?>" class="form-grid" style="margin-bottom: 1.25rem;">
+        <form method="post" action="<?= Helpers::e(Helpers::url('reservation-store')) ?>" class="form-grid review-form">
             <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
             <input type="hidden" name="book_id" value="<?= Helpers::e($book['id']) ?>">
             <input type="hidden" name="return_route" value="book-detail">

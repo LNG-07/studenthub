@@ -14,6 +14,56 @@ final class ReservationModel
 {
     public function __construct(private PDO $pdo)
     {
+        $this->ensureTable();
+    }
+
+    private function ensureTable(): void
+    {
+        $driver = (string) $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        if ($driver === 'sqlite') {
+            $this->pdo->exec(
+                "CREATE TABLE IF NOT EXISTS reservations (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    reservation_code TEXT NOT NULL UNIQUE,
+                    book_id INTEGER NOT NULL,
+                    member_id INTEGER NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'pending',
+                    reserved_date TEXT NOT NULL,
+                    ready_date TEXT NULL,
+                    expires_at TEXT NULL,
+                    note TEXT NULL,
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE ON UPDATE CASCADE,
+                    FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE CASCADE ON UPDATE CASCADE,
+                    CHECK (status IN ('pending', 'ready', 'fulfilled', 'cancelled', 'expired'))
+                )"
+            );
+            $this->pdo->exec('CREATE INDEX IF NOT EXISTS idx_reservations_book_status ON reservations (book_id, status, id)');
+            $this->pdo->exec('CREATE INDEX IF NOT EXISTS idx_reservations_member_status ON reservations (member_id, status)');
+            $this->pdo->exec('CREATE INDEX IF NOT EXISTS idx_reservations_status_expires ON reservations (status, expires_at)');
+        } else {
+            $this->pdo->exec(
+                "CREATE TABLE IF NOT EXISTS reservations (
+                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                    reservation_code VARCHAR(32) NOT NULL UNIQUE,
+                    book_id INT UNSIGNED NOT NULL,
+                    member_id INT UNSIGNED NOT NULL,
+                    status ENUM('pending', 'ready', 'fulfilled', 'cancelled', 'expired') NOT NULL DEFAULT 'pending',
+                    reserved_date DATE NOT NULL,
+                    ready_date DATE NULL,
+                    expires_at DATE NULL,
+                    note VARCHAR(255) NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    INDEX idx_reservations_book_status (book_id, status, id),
+                    INDEX idx_reservations_member_status (member_id, status),
+                    INDEX idx_reservations_status_expires (status, expires_at),
+                    CONSTRAINT fk_reservations_book FOREIGN KEY (book_id)
+                        REFERENCES books (id) ON DELETE CASCADE ON UPDATE CASCADE,
+                    CONSTRAINT fk_reservations_member FOREIGN KEY (member_id)
+                        REFERENCES members (id) ON DELETE CASCADE ON UPDATE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+            );
+        }
     }
 
     /**
