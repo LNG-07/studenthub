@@ -80,10 +80,6 @@ if ($currentUser !== null) {
                     <?php endif; ?>
                 </a>
             <?php endforeach; ?>
-            <a class="nav-link <?= ($activeRoute === 'about') ? 'is-active' : '' ?>" href="about.php">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                <span>Giới thiệu</span>
-            </a>
         </nav>
 
         <div class="auth-box">
