@@ -24,24 +24,23 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
 
 <!-- CONTRIBUTORS:START -->
 ### Bảng & biểu đồ đóng góp thực trong project (tự động cập nhật từ lịch sử Git)
-*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-23 15:51 (UTC+7)** · Tổng: **42 commit** (non-merge), **14.643 dòng thêm** · Tỷ lệ đóng góp thực được tính theo mã nguồn hiện còn trong `HEAD` (`git blame -w`, không tính `README.md`) · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
+*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-23 15:57 (UTC+7)** · Tổng: **43 commit** (non-merge) · Tỷ lệ đóng góp thực được tính theo mã nguồn hiện còn trong `HEAD` (`git blame -w`, không tính `README.md`) · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
 
-| Thành viên | GitHub | Commit | Dòng thêm / xóa | Đóng góp thực | Ngôn ngữ phụ trách |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| Trần Tấn Sang | `@sagntran` | 13 (31.0%) | `+5.505` / `-748` | `38.3%` `████░░░░░░` | PHP, CSS, SQL, JavaScript |
-| Nguyễn Trung Kiên | `@nguyentrungkienatt-coder` | 8 (19.0%) | `+5.024` / `-182` | `37.0%` `████░░░░░░` | PHP, CSS, JavaScript, YAML |
-| Nguyễn Quốc Vượng | `@Nguyen Quoc Vuong` | 4 (9.5%) | `+1.627` / `-4` | `12.2%` `█░░░░░░░░░` | PHP, CSS |
-| Nguyễn Hữu Lâm | `@LNG-07` | 14 (33.3%) | `+2.433` / `-606` | `12.1%` `█░░░░░░░░░` | PHP, CSS, JavaScript, Apache |
-| Nguyễn Minh Hải | `@Nguyen Minh Hai` | 1 (2.4%) | `+45` / `-5` | `0.3%` `░░░░░░░░░░` | PHP, JavaScript |
-| Nguyễn Huyền Diệu | `@NguyenHuyenDieu31` | 2 (4.8%) | `+9` / `-4` | `0.1%` `░░░░░░░░░░` | PHP |
+| Thành viên | GitHub | Commit | Đóng góp thực | Ngôn ngữ phụ trách |
+| :--- | :--- | :---: | :--- | :--- |
+| Trần Tấn Sang | `@sagntran` | 14 (32.6%) | `38.6%` `████░░░░░░` | PHP, CSS, SQL, JavaScript |
+| Nguyễn Trung Kiên | `@nguyentrungkienatt-coder` | 8 (18.6%) | `36.8%` `████░░░░░░` | PHP, CSS, JavaScript, YAML |
+| Nguyễn Quốc Vượng | `@Nguyen Quoc Vuong` | 4 (9.3%) | `12.1%` `█░░░░░░░░░` | PHP, CSS |
+| Nguyễn Hữu Lâm | `@LNG-07` | 14 (32.6%) | `12.0%` `█░░░░░░░░░` | PHP, CSS, JavaScript, Apache |
+| Nguyễn Minh Hải | `@Nguyen Minh Hai` | 1 (2.3%) | `0.3%` `░░░░░░░░░░` | PHP, JavaScript |
+| Nguyễn Huyền Diệu | `@NguyenHuyenDieu31` | 2 (4.7%) | `0.1%` `░░░░░░░░░░` | PHP |
 
 ```mermaid
 xychart-beta
     title "Tỷ lệ đóng góp thực (%) trong project hiện tại"
     x-axis ["Trần Tấn Sang", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Hữu Lâm", "Nguyễn Minh Hải", "Nguyễn Huyền Diệu"]
     y-axis "Phần trăm (%)" 0 --> 100
-    bar [38.3, 37, 12.2, 12.1, 0.3, 0.1]
-```
+    bar [38.6, 36.8, 12.1, 12, 0.3, 0.1]
 ```
 
 ```mermaid
@@ -49,7 +48,7 @@ xychart-beta
     title "Số lượng commit (non-merge) theo thành viên"
     x-axis ["Trần Tấn Sang", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Hữu Lâm", "Nguyễn Minh Hải", "Nguyễn Huyền Diệu"]
     y-axis "Commit" 0 --> 14
-    bar [13, 8, 4, 14, 1, 2]
+    bar [14, 8, 4, 14, 1, 2]
 ```
 <!-- CONTRIBUTORS:END -->
 
