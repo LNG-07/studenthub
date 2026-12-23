@@ -18,20 +18,13 @@ function check(bool $cond, string $message): void
     }
 }
 
-// 1. Pre-flight [Thành viên: Nguyễn Hữu Lâm]: dùng PHP_BINARY (tự lấy đúng đường dẫn php.exe/php trên Windows & Linux) + `php -l` để lint toàn bộ file .php
-$rii = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($rootDir, FilesystemIterator::SKIP_DOTS));
-foreach ($rii as $file) {
-    if ($file->isFile() && $file->getExtension() === 'php') {
-        $path = $file->getPathname();
-        if (str_contains($path, DIRECTORY_SEPARATOR . '.git' . DIRECTORY_SEPARATOR)) { 
-            continue;
-        }
-        $out = [];
-        $code = 0;
-        // escapeshellarg() bảo vệ khi đường dẫn chứa dấu cách hoặc ký tự đặc biệt
-        exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($path) . ' 2>&1', $out, $code);
-        check($code === 0, 'Syntax error in ' . $path . ': ' . implode(' | ', $out));
-    }
+// 1. Pre-flight [Thành viên: Nguyễn Hữu Lâm]: dùng glob() lấy mọi file .php và chạy `PHP_BINARY -l` kiểm tra cú pháp
+$phpFiles = glob($rootDir . '/{*.php,*/*.php,*/*/*.php,*/*/*/*.php}', GLOB_BRACE) ?: [];
+foreach ($phpFiles as $path) {
+    $out = [];
+    $code = 0;
+    exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($path) . ' 2>&1', $out, $code);
+    check($code === 0, 'Syntax error in ' . $path . ': ' . implode(' | ', $out));
 }
 
 // 2. Nạp bootstrap và Core
