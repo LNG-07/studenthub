@@ -1,3 +1,4 @@
+# Chặn truy cập trực tiếp từ trình duyệt vào thư mục nội bộ (trả 403 Forbidden; Apache 2.4+ dùng Require all denied, Apache 2.2 dùng Deny from all)
 <IfModule mod_authz_core.c>
     Require all denied
 </IfModule> 
