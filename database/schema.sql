@@ -153,3 +153,14 @@ INSERT INTO loans (id, loan_code, book_id, member_id, loan_date, due_date, retur
 (3, 'PM-20261120-003', 2, 3, '2026-11-20', '2026-12-04', '2026-12-02', 'returned', 0, 'Đã trả nguyên vẹn'),
 (4, 'PM-20261128-004', 5, 4, '2026-11-28', '2026-12-10', NULL, 'borrowed', 0, 'Mượn nghiên cứu chuyên đề AI')
 ON DUPLICATE KEY UPDATE loan_code = VALUES(loan_code);
+
+CREATE TABLE IF NOT EXISTS book_reviews (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    book_id INT UNSIGNED NOT NULL,
+    member_id INT UNSIGNED NULL,
+    reviewer_name VARCHAR(120) NOT NULL,
+    rating TINYINT NOT NULL,
+    comment TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_reviews_book (book_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
