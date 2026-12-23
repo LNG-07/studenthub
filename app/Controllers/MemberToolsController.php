@@ -6,6 +6,7 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\Helpers;
 use App\Core\MemberCsvImport;
+use App\Core\MemberImportSession;
 use App\Models\MemberImportModel;
 use App\Models\MemberModel;
 use RuntimeException;
@@ -42,6 +43,8 @@ final class MemberToolsController extends BaseController
             'members' => $members,
             'single' => $id > 0,
             'keyword' => $keyword,
+            'withBack' => Helpers::inputStr($_GET, 'back', '1') !== '0',
+            'memberId' => $id,
         ], 'In thẻ thư viện — Thư viện mini');
     }
 
@@ -75,32 +78,106 @@ final class MemberToolsController extends BaseController
 
         $importModel = new MemberImportModel($this->pdo);
         $rows = $importModel->markExisting($parsed['rows']);
-        $dryRun = Helpers::inputStr($_POST, 'dry_run') === '1';
-        $validCount = count(array_filter($rows, static fn (array $r): bool => empty($r['errors'])));
+        $fileName = (string) ($file['name'] ?? '');
+        // Mặc định: xem trước rồi xác nhận. "Nhập ngay" (mode=import) bỏ qua bước xem trước.
+        $preview = Helpers::inputStr($_POST, 'mode', 'preview') !== 'import' || Helpers::inputStr($_POST, 'dry_run') === '1';
 
+        if ($preview) {
+            MemberImportSession::clear($_SESSION);
+            $token = self::countValid($rows) > 0 ? MemberImportSession::save($_SESSION, $rows, $fileName, time()) : null;
+            $this->renderResult($fileName, $rows, 0, true, null, $token);
+            return;
+        }
+
+        $this->importAndRender($importModel, $fileName, $rows);
+    }
+
+    /** Bước 2: thủ thư bấm "Xác nhận nhập" sau khi xem trước. */
+    public function importConfirm(): void
+    {
+        Auth::requireLogin();
+        $this->verifyPostCsrfOrRedirect('member-import');
+
+        $pending = MemberImportSession::take($_SESSION, Helpers::inputStr($_POST, 'import_token'), time());
+        if ($pending === null) {
+            Helpers::setFlash('error', 'Bản xem trước đã hết hạn hoặc đã được nhập. Vui lòng tải file lên lại.');
+            Helpers::redirect(Helpers::url('member-import'));
+        }
+
+        $importModel = new MemberImportModel($this->pdo);
+        // Kiểm tra trùng lại: trong lúc xem trước có thể đã có người thêm độc giả trùng mã / email.
+        $rows = $importModel->markExisting($pending['rows']);
+        $this->importAndRender($importModel, $pending['file_name'], $rows);
+    }
+
+    /**
+     * @param array<int, array{line: int, data: array<string, string>, errors: array<string, string>}> $rows
+     */
+    private function importAndRender(MemberImportModel $importModel, string $fileName, array $rows): void
+    {
         $inserted = 0;
         $fatal = null;
-        if (!$dryRun && $validCount > 0) {
+        if (self::countValid($rows) > 0) {
             try {
                 $inserted = $importModel->importValid($rows);
             } catch (RuntimeException $e) {
                 $fatal = $e->getMessage();
             }
         }
+        $this->renderResult($fileName, $rows, $inserted, false, $fatal, null);
+    }
 
+    /**
+     * @param array<int, array{line: int, data: array<string, string>, errors: array<string, string>}> $rows
+     */
+    private function renderResult(string $fileName, array $rows, int $inserted, bool $preview, ?string $fatal, ?string $token): void
+    {
+        $validCount = self::countValid($rows);
         $this->render('members/import', [
             'activeRoute' => 'members',
             'result' => [
-                'file_name' => (string) ($file['name'] ?? ''),
+                'file_name' => $fileName,
                 'rows' => $rows,
                 'total' => count($rows),
                 'valid' => $validCount,
                 'invalid' => count($rows) - $validCount,
                 'inserted' => $inserted,
-                'dry_run' => $dryRun,
+                'dry_run' => $preview,
                 'fatal' => $fatal,
+                'confirm_token' => $token,
             ],
         ], 'Nhập độc giả từ CSV — Thư viện mini');
+    }
+
+    /**
+     * @param array<int, array{errors: array<string, string>}> $rows
+     */
+    public static function countValid(array $rows): int
+    {
+        return count(array_filter($rows, static fn (array $r): bool => empty($r['errors'])));
+    }
+
+    /** Xuất danh sách độc giả (theo từ khóa đang lọc) ra CSV cùng định dạng file nhập. */
+    public function exportCsv(): void
+    {
+        Auth::requireLogin();
+        $keyword = Helpers::inputStr($_GET, 'q');
+        $members = (new MemberModel($this->pdo))->all($keyword);
+
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="danh-sach-doc-gia-' . date('Y-m-d') . '.csv"');
+        header('Cache-Control: no-store, no-cache, must-revalidate');
+
+        $out = fopen('php://output', 'wb');
+        if ($out === false) {
+            exit;
+        }
+        fwrite($out, "\xEF\xBB\xBF");
+        foreach (MemberCsvImport::exportRows($members) as $row) {
+            fputcsv($out, $row, ',', '"', '');
+        }
+        fclose($out);
+        exit;
     }
 
     public function importTemplate(): void

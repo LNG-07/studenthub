@@ -81,7 +81,7 @@ final class MemberCsvImport
 
             $input = [];
             foreach (self::COLUMNS as $col) {
-                $input[$col] = isset($map[$col]) ? trim((string) ($cells[$map[$col]] ?? '')) : '';
+                $input[$col] = isset($map[$col]) ? trim(self::unescapeCell((string) ($cells[$map[$col]] ?? ''))) : '';
             }
             $input['status'] = self::normalizeStatus($input['status']);
 
@@ -147,6 +147,42 @@ final class MemberCsvImport
             'locked', 'khoa', 'dakhoa', 'lock' => 'locked',
             default => $value,
         };
+    }
+
+    /**
+     * Gỡ dấu nháy đơn mà LibraryRules::csvSafeCell thêm vào khi xuất (VD "'+84901..." → "+84901..."),
+     * để file xuất ra có thể nhập lại nguyên vẹn.
+     */
+    public static function unescapeCell(string $value): string
+    {
+        if (strlen($value) >= 2 && $value[0] === "'" && in_array($value[1], ['=', '+', '-', '@', "\t", "\r", "\n", ' '], true)) {
+            return substr($value, 1);
+        }
+        return $value;
+    }
+
+    /** Dòng tiêu đề dùng chung cho file mẫu và file xuất (nhập lại được ngay). */
+    public const HEADER = ['Mã thẻ/MSSV', 'Họ tên', 'Email', 'SĐT', 'Trạng thái'];
+
+    /**
+     * Danh sách độc giả → các dòng CSV đúng định dạng file nhập (chống CSV Formula Injection).
+     *
+     * @param array<int, array<string, mixed>> $members
+     * @return array<int, array<int, string>>
+     */
+    public static function exportRows(array $members): array
+    {
+        $rows = [self::HEADER];
+        foreach ($members as $m) {
+            $rows[] = [
+                LibraryRules::csvSafeCell((string) $m['member_code']),
+                LibraryRules::csvSafeCell((string) $m['full_name']),
+                LibraryRules::csvSafeCell((string) $m['email']),
+                LibraryRules::csvSafeCell((string) $m['phone']),
+                ($m['status'] ?? 'active') === 'active' ? 'active' : 'locked',
+            ];
+        }
+        return $rows;
     }
 
     /** Nội dung file CSV mẫu cho người dùng tải về. */
