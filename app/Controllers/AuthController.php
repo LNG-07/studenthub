@@ -40,7 +40,7 @@ final class AuthController extends BaseController
         ], 'Đăng nhập — Thư viện mini');
     }
 
-    // Xử lý trang đăng ký tài khoản thủ thư mới (kiểm tra CSRF + khớp mật khẩu rồi gọi Auth::register)
+    // [Thành viên: Nguyễn Hữu Lâm] Xử lý trang đăng ký tài khoản thủ thư mới (kiểm tra CSRF + khớp mật khẩu rồi gọi Auth::register)
     public function register(): void
     {
         if (Auth::check()) {
@@ -89,7 +89,7 @@ final class AuthController extends BaseController
         Helpers::redirect(Helpers::url('dashboard'));
     }
 
-    // Xử lý trang đổi mật khẩu (bắt buộc đã đăng nhập + kiểm tra CSRF + khớp mật khẩu rồi gọi Auth::changePassword)
+    // [Thành viên: Nguyễn Hữu Lâm] Xử lý trang đổi mật khẩu (bắt buộc đã đăng nhập + kiểm tra CSRF + khớp mật khẩu rồi gọi Auth::changePassword)
     public function changePassword(): void
     {
         Auth::requireLogin();

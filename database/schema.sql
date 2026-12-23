@@ -9,7 +9,7 @@ USE mini_library;
 
 SET NAMES utf8mb4;
 
--- 1. Tài khoản thủ thư / quản trị (InnoDB hỗ trợ khóa ngoại & transaction; utf8mb4 lưu tiếng Việt đầy đủ)
+-- 1. [Thành viên: Nguyễn Hữu Lâm] Tài khoản thủ thư / quản trị (InnoDB hỗ trợ khóa ngoại & transaction; utf8mb4 lưu tiếng Việt đầy đủ)
 CREATE TABLE IF NOT EXISTS users (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
@@ -44,14 +44,14 @@ CREATE TABLE IF NOT EXISTS books (
     description TEXT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    -- Composite INDEX giúp lọc sách theo thể loại + tình trạng còn/hết nhanh hơn
+    -- [Thành viên: Nguyễn Hữu Lâm] Composite INDEX giúp lọc sách theo thể loại + tình trạng còn/hết nhanh hơn
     INDEX idx_books_cat_available (category_id, available_copies),
     INDEX idx_books_available_title (available_copies, title),
     INDEX idx_books_publish_year (publish_year),
-    -- ON DELETE RESTRICT: chặn xóa thể loại nếu vẫn còn sách thuộc thể loại đó
+    -- [Thành viên: Nguyễn Hữu Lâm] ON DELETE RESTRICT: chặn xóa thể loại nếu vẫn còn sách thuộc thể loại đó
     CONSTRAINT fk_books_category FOREIGN KEY (category_id)
         REFERENCES categories (id) ON DELETE RESTRICT ON UPDATE CASCADE,
-    -- CHECK constraint đảm bảo nghiệp vụ ở tầng DB: tổng bản >= 1 và số bản khả dụng không vượt tổng bản
+    -- [Thành viên: Nguyễn Hữu Lâm] CHECK constraint đảm bảo nghiệp vụ ở tầng DB: tổng bản >= 1 và số bản khả dụng không vượt tổng bản
     CONSTRAINT chk_books_copies CHECK (total_copies >= 1 AND available_copies <= total_copies),
     CONSTRAINT chk_books_publish_year CHECK (publish_year IS NULL OR publish_year >= 1900)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS loans (
         REFERENCES books (id) ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT fk_loans_member FOREIGN KEY (member_id)
         REFERENCES members (id) ON DELETE RESTRICT ON UPDATE CASCADE,
-    -- CHECK đảm bảo ngày hẹn trả >= ngày mượn và trạng thái 'borrowed'/'returned' luôn khớp với return_date
+    -- [Thành viên: Nguyễn Hữu Lâm] CHECK đảm bảo ngày hẹn trả >= ngày mượn và trạng thái 'borrowed'/'returned' luôn khớp với return_date
     CONSTRAINT chk_loans_dates CHECK (due_date >= loan_date),
     CONSTRAINT chk_loans_status_return CHECK (
         (status = 'borrowed' AND return_date IS NULL)

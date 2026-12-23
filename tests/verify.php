@@ -18,7 +18,7 @@ function check(bool $cond, string $message): void
     }
 }
 
-// 1. Pre-flight: dùng PHP_BINARY (tự lấy đúng đường dẫn php.exe/php trên Windows & Linux) + `php -l` để lint toàn bộ file .php
+// 1. Pre-flight [Thành viên: Nguyễn Hữu Lâm]: dùng PHP_BINARY (tự lấy đúng đường dẫn php.exe/php trên Windows & Linux) + `php -l` để lint toàn bộ file .php
 $rii = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($rootDir, FilesystemIterator::SKIP_DOTS));
 foreach ($rii as $file) {
     if ($file->isFile() && $file->getExtension() === 'php') {

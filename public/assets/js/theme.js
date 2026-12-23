@@ -1,4 +1,4 @@
-// Chạy sớm trong <head> trước khi vẽ trang để tránh nháy trắng (FOUC); đọc localStorage hoặc giao diện tối của hệ điều hành
+// [Thành viên: Nguyễn Hữu Lâm] Chạy sớm trong <head> trước khi vẽ trang để tránh nháy trắng (FOUC); đọc localStorage hoặc giao diện tối của hệ điều hành
 (function () {
     try {
         var saved = localStorage.getItem('studenthub_theme');
