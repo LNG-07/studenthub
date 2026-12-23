@@ -87,7 +87,6 @@ if ($currentUser !== null) {
         </nav>
 
         <div class="auth-box">
-            <button type="button" class="btn btn-ghost btn-sm theme-toggle" id="theme-toggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối">🌙 Tối</button>
             <?php if ($currentUser !== null): ?>
                 <span class="user-badge"><?= Helpers::e($currentUser['full_name']) ?></span>
                 <a class="btn btn-ghost btn-sm" href="<?= Helpers::e(Helpers::url('change-password')) ?>">Đổi mật khẩu</a>

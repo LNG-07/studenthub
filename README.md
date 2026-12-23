@@ -8,7 +8,7 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
 - **Nguyễn Hữu Lâm** (`@LNG-07`) — MSSV: `225002007` — **14 commit mã nguồn**
   - Thiết lập bảo mật `.htaccess` (`app/`, `config/`, `database/`, `storage/`, `tests/`), cấu hình múi giờ `Asia/Ho_Chi_Minh`, cập nhật CSDL và `PHP_BINARY` trong `tests/verify.php`.
   - Phát triển đổi mật khẩu thủ thư (`change_password.php`) và đăng ký tài khoản (`register.php`).
-  - Cải tiến giao diện thanh điều hướng (inline SVG, sticky header), chế độ giao diện tối (`theme.js`), CSS responsive và sửa lỗi.
+  - Cải tiến giao diện thanh điều hướng (inline SVG, sticky header), CSS responsive và sửa lỗi.
 - **Nguyễn Trung Kiên** (`@nguyentrungkienatt-coder`) — MSSV: `225002005` — **7 commit mã nguồn**
   - Thiết lập GitHub Actions CI (`ci.yml`), sửa các lỗi biên/bảo mật (`escapeLike`, `fputcsv`, xoay vòng CSRF, mật khẩu UTF-8, dọn output buffer, chặn xóa ID không tồn tại) và mở rộng `tests/verify.php`.
   - Phát triển lịch sử tìm kiếm & bộ lọc đã lưu (`SearchHistoryModel.php`, `saved_filters.php`), giỏ mượn sách (`BorrowBasket.php`) và giao diện prototype (`prototype.php`, `prototype.css`, `prototype.js`).
@@ -55,7 +55,7 @@ pie showData
 - **Nhập độc giả hàng loạt từ CSV:** Tải lên file CSV UTF-8 (tối đa 1 MB / 1.000 dòng, phân cách `,` hoặc `;`), tự nhận cột theo dòng tiêu đề tiếng Việt, kiểm tra từng dòng theo đúng quy tắc của form thêm độc giả, báo dòng lỗi / trùng trong file / trùng với hệ thống, chế độ "Chỉ kiểm tra" và file mẫu tải về; ghi dữ liệu trong một giao dịch (lỗi bất ngờ → hoàn tác toàn bộ).
 - **Báo cáo thống kê:** Lọc theo khoảng ngày (chọn nhanh 30 ngày / tháng này / năm nay / 12 tháng), chỉ số lượt mượn, tỷ lệ trả đúng hạn, tiền phạt đã thu, phiếu đang quá hạn kèm phạt dự kiến; biểu đồ cột lượt mượn theo tháng (SVG thuần, không cần JavaScript), top sách được mượn nhiều, top độc giả, tỷ lệ theo thể loại và hỗ trợ in báo cáo.
 - **Nghiệp vụ Mượn / Trả sách:** Giỏ mượn sách (`BorrowBasket.php`) hỗ trợ gom nhiều đầu sách khi lập phiếu, kiểm tra thẻ hoạt động, hạn mức tối đa 5 cuốn/độc giả, chống mượn trùng cùng 1 đầu sách chưa trả, giao dịch nguyên tử (PDO Transaction), gia hạn phiếu mượn (+7 ngày khi chưa quá hạn), tự động tính phí trễ hạn (`5.000 đ/ngày`) và xuất danh sách phiếu mượn ra file CSV (hỗ trợ UTF-8 Excel, chống CSV Formula Injection).
-- **Xác thực, Bảo mật & Giao diện:** Đăng nhập / đăng ký tài khoản / đổi mật khẩu thủ thư (`admin` / `Admin@123`), chế độ giao diện sáng/tối (`theme.js`), trang giao diện thử nghiệm (`prototype.php`), Prepared Statements chống SQLi, escape đầu ra chống XSS, CSRF token (xoay vòng khi đăng nhập/đăng xuất), kiểm tra MIME thực tế khi upload ảnh, chống Path Traversal và chặn truy cập thư mục nội bộ bằng `.htaccess`.
+- **Xác thực, Bảo mật & Giao diện:** Đăng nhập / đăng ký tài khoản / đổi mật khẩu thủ thư (`admin` / `Admin@123`), trang giao diện thử nghiệm (`prototype.php`), Prepared Statements chống SQLi, escape đầu ra chống XSS, CSRF token (xoay vòng khi đăng nhập/đăng xuất), kiểm tra MIME thực tế khi upload ảnh, chống Path Traversal và chặn truy cập thư mục nội bộ bằng `.htaccess`.
 - **Tự động hóa CI/CD:** Kiểm tra cú pháp và chạy bộ test tự động trên GitHub Actions (`ci.yml`), tự động cập nhật bảng và biểu đồ tròn tỷ lệ đóng góp thực trong `README.md` (`update-contributors.yml`).
 
 ## 3. Công nghệ sử dụng
