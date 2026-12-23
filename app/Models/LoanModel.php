@@ -187,7 +187,7 @@ final class LoanModel
     }
 
     /**
-     * @return array{overdue_days: int, fine_amount: int}
+     * @return array{overdue_days: int, fine_amount: int, ready_reservation: ?array<string, mixed>}
      */
     public function returnBook(int $loanId, string $returnDate): array
     {
@@ -235,10 +235,14 @@ final class LoanModel
                 throw new RuntimeException('Lỗi đồng bộ số lượng bản sách trong kho.');
             }
 
+            $readyReservation = (new ReservationModel($this->pdo))
+                ->promoteNextPendingInTransaction((int) $loan['book_id'], $returnDate);
+
             $this->pdo->commit();
             return [
                 'overdue_days' => $overdueDays,
                 'fine_amount' => $fineAmount,
+                'ready_reservation' => $readyReservation,
             ];
         } catch (Throwable $e) {
             if ($this->pdo->inTransaction()) {

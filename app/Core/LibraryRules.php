@@ -12,6 +12,8 @@ use DateTimeZone;
 final class LibraryRules
 {
     public const MAX_ACTIVE_LOANS = 5;
+    public const MAX_ACTIVE_RESERVATIONS = 3;
+    public const RESERVATION_HOLD_DAYS = 3;
     public const DEFAULT_LOAN_DAYS = 14;
     public const MAX_LOAN_DAYS = 60;
     public const DAILY_FINE_VND = 5000;
@@ -369,6 +371,37 @@ final class LibraryRules
         }
 
         return ['new_due_date' => $newDueDt->format('Y-m-d'), 'error' => null];
+    }
+
+    /**
+     * Kiểm tra điều kiện đặt trước / giữ chỗ sách khi hết bản in (Pure Core).
+     *
+     * @return array<string, string>
+     */
+    public static function validateReservationRequest(
+        string $memberStatus,
+        int $activeReservationCount,
+        int $availableCopies,
+        bool $alreadyBorrowingSameBook,
+        bool $alreadyReservingSameBook
+    ): array {
+        $errors = [];
+
+        if ($memberStatus !== 'active') {
+            $errors['member_id'] = 'Thẻ độc giả đang bị khóa, không thể đặt trước sách.';
+        } elseif ($activeReservationCount >= self::MAX_ACTIVE_RESERVATIONS) {
+            $errors['member_id'] = 'Độc giả đã đạt giới hạn tối đa ' . self::MAX_ACTIVE_RESERVATIONS . ' phiếu đặt trước đang hoạt động.';
+        }
+
+        if ($availableCopies > 0) {
+            $errors['book_id'] = 'Sách vẫn còn ' . $availableCopies . ' bản khả dụng trong kho, hãy lập phiếu mượn trực tiếp thay vì đặt trước.';
+        } elseif ($alreadyBorrowingSameBook) {
+            $errors['book_id'] = 'Độc giả đang mượn một bản của đầu sách này chưa trả.';
+        } elseif ($alreadyReservingSameBook) {
+            $errors['book_id'] = 'Độc giả đã có một phiếu đặt trước đang hoạt động cho đầu sách này.';
+        }
+
+        return $errors;
     }
 
     /**

@@ -77,6 +77,108 @@ $total = (int) $book['total_copies'];
 </section>
 
 <?php if ($isLoggedIn): ?>
+<?php
+$bookReservations = $reservations ?? [];
+$activeMembersList = $activeMembers ?? [];
+?>
+<?php if ($avail === 0 || !empty($bookReservations)): ?>
+<section class="card mt-16" id="book-reservations">
+    <div class="card-head">
+        <div>
+            <h2>Hàng đợi đặt trước / Giữ chỗ</h2>
+            <p class="muted small">
+                <?php if ($avail === 0): ?>
+                    Đầu sách hiện đã mượn hết. Khi có bản trả về, hệ thống sẽ tự động giữ sách <?= Helpers::e(LibraryRules::RESERVATION_HOLD_DAYS) ?> ngày cho người đứng đầu hàng đợi.
+                <?php else: ?>
+                    Các phiếu đặt trước đang hiệu lực cho đầu sách này.
+                <?php endif; ?>
+            </p>
+        </div>
+    </div>
+
+    <?php if ($avail === 0 && !empty($activeMembersList)): ?>
+        <form method="post" action="<?= Helpers::e(Helpers::url('reservation-store')) ?>" class="form-grid" style="margin-bottom: 1.25rem;">
+            <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+            <input type="hidden" name="book_id" value="<?= Helpers::e($book['id']) ?>">
+            <input type="hidden" name="return_route" value="book-detail">
+            <div class="field">
+                <label for="detail_res_member">Độc giả đặt trước <span class="req">*</span></label>
+                <select id="detail_res_member" name="member_id" required>
+                    <option value="">— Chọn độc giả —</option>
+                    <?php foreach ($activeMembersList as $m): ?>
+                        <option value="<?= Helpers::e($m['id']) ?>">
+                            <?= Helpers::e($m['full_name']) ?> (<?= Helpers::e($m['member_code']) ?>)
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="field">
+                <label for="detail_res_note">Ghi chú (tùy chọn)</label>
+                <input id="detail_res_note" type="text" name="note" maxlength="255" placeholder="Liên hệ khi sách về...">
+            </div>
+            <div class="form-actions span-2">
+                <button type="submit" class="btn btn-primary">+ Đặt trước đầu sách này</button>
+            </div>
+        </form>
+    <?php endif; ?>
+
+    <?php if (empty($bookReservations)): ?>
+        <div class="empty-state"><p>Chưa có độc giả nào trong hàng đợi đặt trước cho đầu sách này.</p></div>
+    <?php else: ?>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Mã phiếu</th>
+                        <th>Độc giả</th>
+                        <th>Ngày đặt</th>
+                        <th>Trạng thái</th>
+                        <th class="num">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($bookReservations as $res): ?>
+                        <?php $isReady = $res['status'] === 'ready'; ?>
+                        <tr>
+                            <td class="mono"><?= Helpers::e($res['reservation_code']) ?></td>
+                            <td><?= Helpers::e($res['member_name']) ?> <span class="muted mono">(<?= Helpers::e($res['member_code']) ?>)</span></td>
+                            <td class="tabular"><?= Helpers::e(Helpers::formatDate((string) $res['reserved_date'])) ?></td>
+                            <td>
+                                <?php if ($isReady): ?>
+                                    <span class="badge badge-ok">Sẵn sàng nhận (đến <?= Helpers::e(Helpers::formatDate((string) $res['expires_at'])) ?>)</span>
+                                <?php else: ?>
+                                    <span class="badge badge-warn tabular">Đang chờ (#<?= Helpers::e($res['queue_position'] ?? '?') ?>)</span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="num row-actions">
+                                <?php if ($isReady || $avail > 0): ?>
+                                    <form method="post" action="<?= Helpers::e(Helpers::url('reservation-fulfill')) ?>" class="inline-form"
+                                          data-confirm="Chuyển phiếu đặt trước này thành phiếu mượn?">
+                                        <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                                        <input type="hidden" name="id" value="<?= Helpers::e($res['id']) ?>">
+                                        <input type="hidden" name="book_id" value="<?= Helpers::e($book['id']) ?>">
+                                        <input type="hidden" name="return_route" value="book-detail">
+                                        <button type="submit" class="btn btn-sm btn-primary">Lập phiếu mượn</button>
+                                    </form>
+                                <?php endif; ?>
+                                <form method="post" action="<?= Helpers::e(Helpers::url('reservation-cancel')) ?>" class="inline-form"
+                                      data-confirm="Xác nhận hủy phiếu đặt trước này?">
+                                    <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                                    <input type="hidden" name="id" value="<?= Helpers::e($res['id']) ?>">
+                                    <input type="hidden" name="book_id" value="<?= Helpers::e($book['id']) ?>">
+                                    <input type="hidden" name="return_route" value="book-detail">
+                                    <button type="submit" class="btn btn-sm btn-danger-ghost">Hủy</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</section>
+<?php endif; ?>
+
 <section class="card mt-16">
     <div class="card-head">
         <h2>Lịch sử mượn / trả đầu sách này</h2>

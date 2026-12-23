@@ -164,3 +164,24 @@ CREATE TABLE IF NOT EXISTS book_reviews (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_reviews_book (book_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 7. Đặt trước / Giữ chỗ sách khi hết bản in
+CREATE TABLE IF NOT EXISTS reservations (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    reservation_code VARCHAR(30) NOT NULL UNIQUE,
+    book_id INT UNSIGNED NOT NULL,
+    member_id INT UNSIGNED NOT NULL,
+    status ENUM('pending', 'ready', 'fulfilled', 'cancelled', 'expired') NOT NULL DEFAULT 'pending',
+    reserved_date DATE NOT NULL,
+    ready_date DATE NULL,
+    expires_at DATE NULL,
+    note VARCHAR(255) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_reservations_book_status (book_id, status, id),
+    INDEX idx_reservations_member_status (member_id, status),
+    INDEX idx_reservations_status_expires (status, expires_at),
+    CONSTRAINT fk_reservations_book FOREIGN KEY (book_id)
+        REFERENCES books (id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_reservations_member FOREIGN KEY (member_id)
+        REFERENCES members (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
