@@ -11,6 +11,7 @@ use App\Controllers\LoanController;
 use App\Controllers\MemberController;
 use App\Controllers\MemberToolsController;
 use App\Controllers\ReportController;
+use App\Controllers\ReviewController;
 use App\Core\Database;
 use App\Core\Helpers;
 
@@ -57,6 +58,8 @@ try {
         'book-delete' => (new BookController($pdo))->delete(),
         'book-review-save' => (new BookController($pdo))->saveReview(),
         'book-review-delete' => (new BookController($pdo))->deleteReview(),
+        'reviews' => (new ReviewController($pdo))->index(),
+        'review-delete' => (new ReviewController($pdo))->delete(),
         'search-history-delete' => (new BookController($pdo))->deleteSearchHistory(),
         'search-history-clear' => (new BookController($pdo))->clearSearchHistory(),
         'cover' => (new BookController($pdo))->serveCover(),

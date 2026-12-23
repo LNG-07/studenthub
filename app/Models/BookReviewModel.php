@@ -76,4 +76,51 @@ class BookReviewModel
 
         return $stmt->rowCount() > 0;
     }
+    /** @return array<int, array<string, mixed>> */
+    public function listAll(int $rating = 0, string $keyword = ''): array
+    {
+        $sql = 'SELECT r.*, b.title AS book_title, b.isbn
+                FROM book_reviews r
+                INNER JOIN books b ON b.id = r.book_id
+                WHERE 1=1';
+        $params = [];
+
+        if ($rating >= 1 && $rating <= 5) {
+            $sql .= ' AND r.rating = :rating';
+            $params['rating'] = $rating;
+        }
+
+        if ($keyword !== '') {
+            $sql .= ' AND (r.reviewer_name LIKE :kw OR r.comment LIKE :kw OR b.title LIKE :kw OR b.isbn LIKE :kw)';
+            $params['kw'] = '%' . $keyword . '%';
+        }
+
+        $sql .= ' ORDER BY r.created_at DESC, r.id DESC';
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    /** @return array<int, int> */
+    public function countByRating(): array
+    {
+        $stmt = $this->pdo->query('SELECT rating, COUNT(*) AS total FROM book_reviews GROUP BY rating');
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $counts = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+        foreach ($rows as $row) {
+            $star = (int) $row['rating'];
+            if (isset($counts[$star])) {
+                $counts[$star] = (int) $row['total'];
+            }
+        }
+        return $counts;
+    }
+
+    public function deleteById(int $reviewId): bool
+    {
+        $stmt = $this->pdo->prepare('DELETE FROM book_reviews WHERE id = :id');
+        $stmt->execute(['id' => $reviewId]);
+        return $stmt->rowCount() > 0;
+    }
 }
