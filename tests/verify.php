@@ -626,6 +626,20 @@ try {
     }
     check($delReturnedOk && $bookModel->find($concBookId) === null, 'BookModel::delete must allow deleting book whose loans are all returned');
 
+    // 6l. BookReviewModel (ensureTable, create, summary, keyword search with ATTR_EMULATE_PREPARES=false, delete)
+    $reviewModel = new \App\Models\BookReviewModel($pdo);
+    $revId = $reviewModel->create((int) $availList[0]['id'], $mQuota, 'Độc giả Đánh Giá', 5, 'Sách rất dễ hiểu!');
+    check($revId > 0, 'BookReviewModel::create must insert review');
+    $revList = $reviewModel->getByBookId((int) $availList[0]['id']);
+    check(count($revList) === 1 && (int) $revList[0]['rating'] === 5, 'getByBookId must return created review');
+    $revSum = $reviewModel->getSummaryByBookId((int) $availList[0]['id']);
+    check($revSum['count'] === 1 && $revSum['avg'] === 5.0, 'getSummaryByBookId must compute avg=5.0, count=1');
+    check(count($reviewModel->listAll(5, 'dễ hiểu')) === 1, 'BookReviewModel::listAll must support keyword search with ATTR_EMULATE_PREPARES=false');
+    check(count($reviewModel->listAll(0, '%')) === 0, 'BookReviewModel::listAll must escape LIKE % wildcard');
+    $ratingCounts = $reviewModel->countByRating();
+    check(($ratingCounts[5] ?? 0) >= 1, 'countByRating must reflect 5-star review');
+    check($reviewModel->deleteById($revId) === true, 'deleteById must delete review');
+
     // 7. Contributor stats updater script (--dry-run)
     $statsScript = $rootDir . '/scripts/update-readme-stats.php';
     check(is_file($statsScript), 'Missing scripts/update-readme-stats.php');

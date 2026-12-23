@@ -174,6 +174,19 @@ CREATE TABLE IF NOT EXISTS user_search_history (
 
 CREATE INDEX IF NOT EXISTS idx_user_search_freq ON user_search_history (user_id, search_count, last_searched_at);
 
+CREATE TABLE IF NOT EXISTS book_reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    book_id INTEGER NOT NULL,
+    member_id INTEGER NULL,
+    reviewer_name TEXT NOT NULL,
+    rating INTEGER NOT NULL,
+    comment TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_reviews_book ON book_reviews (book_id);
+
 INSERT OR IGNORE INTO users (id, username, password_hash, full_name, role) VALUES
 (1, 'admin', '$2y$12$.m5AKdYyKHkZeDWZRjvzo.o7SEsip8W/IZwLR4yr4DHPLGY7sNLnW', 'Thủ thư Quản trị (Nhóm 6)', 'admin');
 

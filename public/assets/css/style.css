@@ -136,6 +136,10 @@ code {
     font-size: 0.88em;
 }
 
+td.mono {
+    white-space: nowrap;
+}
+
 .muted {
     color: var(--text-muted);
 }
@@ -213,11 +217,11 @@ code {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 6px 11px;
+    padding: 5px 9px;
     border-radius: 999px;
     text-decoration: none;
     color: var(--text-muted);
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     font-weight: 600;
     white-space: nowrap;
     transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
@@ -412,10 +416,12 @@ a.kpi-card:hover {
     border-radius: 8px;
     border: 1px solid transparent;
     font-size: 0.9rem;
+    line-height: 1.2;
     font-weight: 600;
     font-family: inherit;
     text-decoration: none;
     cursor: pointer;
+    box-sizing: border-box;
     transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
 }
 
@@ -658,6 +664,10 @@ a:focus-visible {
 .inline-search {
     display: flex;
     gap: 8px;
+}
+
+.inline-search input[type="text"] {
+    min-width: 240px;
 }
 
 .form-card {
@@ -1254,7 +1264,7 @@ textarea:focus {
 /* Reader Book Cards & Jackets (PHP MVC Integration) */
 .reader-book-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 18px;
 }
 
@@ -1364,11 +1374,14 @@ textarea:focus {
     border-top: 1px solid var(--border);
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    align-items: center;
+    gap: 5px;
 }
 
 .book-card-footer .btn {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
+    padding: 5px 8px;
+    font-size: 0.78rem;
 }
 
 .recent-book-cell {
@@ -1423,4 +1436,42 @@ textarea:focus {
     gap: 8px;
     justify-content: center;
     flex-wrap: wrap;
+}
+
+.review-form {
+    margin-bottom: 1.5rem;
+}
+
+.review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.review-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    background: var(--bg-inset);
+}
+
+.review-item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.review-stars {
+    color: #d97706;
+    margin-left: 0.5rem;
+}
+
+.review-date {
+    margin-left: 0.5rem;
+}
+
+.review-comment {
+    margin: 0.45rem 0 0;
 }
