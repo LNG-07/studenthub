@@ -145,15 +145,14 @@ $sortOptions = SearchHistoryModel::SORT_LABELS;
 </section>
 <?php endif; ?>
 
-<section class="card">
+<section>
     <?php if (empty($items)): ?>
-        <div class="empty-state-content" style="text-align: center; padding: 1.5rem 1rem;">
-            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📭</div>
-            <h3 style="margin-bottom: 0.35rem;">Không tìm thấy đầu sách phù hợp</h3>
-            <p class="muted" style="margin-bottom: 1rem;">
+        <div class="card empty-state-content">
+            <h3>Không tìm thấy đầu sách phù hợp</h3>
+            <p class="muted">
                 Thử đổi từ khóa tìm kiếm, chọn thể loại khác hoặc đặt lại bộ lọc.
             </p>
-            <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+            <div class="empty-state-actions">
                 <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('books')) ?>">Xem toàn bộ sách</a>
                 <?php if (!empty($isLoggedIn)): ?>
                     <a class="btn btn-primary" href="<?= Helpers::e(Helpers::url('book-form', ['category_id' => (int) ($filters['category_id'] ?? 0)])) ?>">+ Thêm sách mới</a>
@@ -161,79 +160,70 @@ $sortOptions = SearchHistoryModel::SORT_LABELS;
             </div>
         </div>
     <?php else: ?>
-        <div class="table-wrap">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Bìa</th>
-                        <th>Thông tin sách</th>
-                        <th>Thể loại</th>
-                        <th>Kệ</th>
-                        <th class="num">Khả dụng</th>
-                        <?php if ($isLoggedIn): ?>
-                            <th class="num">Thao tác</th>
+        <div class="reader-book-grid">
+            <?php foreach ($items as $book): ?>
+                <?php
+                $tone = (((int) $book['category_id'] - 1) % 6) + 1;
+                $availCount = (int) $book['available_copies'];
+                $totalCount = (int) $book['total_copies'];
+                $inBasket = $isLoggedIn && in_array((int) $book['id'], $basketIds, true);
+                ?>
+                <article class="reader-book-card">
+                    <a class="book-jacket-link" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $book['id']])) ?>">
+                        <?php if (!empty($book['cover_image'])): ?>
+                            <img class="book-jacket-img" src="<?= Helpers::e(Helpers::url('cover', ['file' => $book['cover_image']])) ?>" alt="Bìa <?= Helpers::e($book['title']) ?>">
+                        <?php else: ?>
+                            <div class="book-jacket cover-tone-<?= $tone ?>">
+                                <span class="book-jacket-cat"><?= Helpers::e($book['category_name']) ?></span>
+                                <strong class="book-jacket-title"><?= Helpers::e($book['title']) ?></strong>
+                                <span class="book-jacket-author"><?= Helpers::e($book['author']) ?></span>
+                            </div>
                         <?php endif; ?>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($items as $book): ?>
-                        <tr>
-                            <td class="cover-cell">
-                                <figure class="book-cover-figure">
-                                    <?php if (!empty($book['cover_image'])): ?>
-                                        <img class="book-thumb" src="<?= Helpers::e(Helpers::url('cover', ['file' => $book['cover_image']])) ?>" alt="Bìa <?= Helpers::e($book['title']) ?>">
-                                    <?php else: ?>
-                                        <div class="book-thumb-placeholder" aria-hidden="true">SÁCH</div>
-                                    <?php endif; ?>
-                                    <figcaption class="book-cover-caption" title="<?= Helpers::e($book['category_name']) ?>"><?= Helpers::e($book['category_name']) ?></figcaption>
-                                </figure>
-                            </td>
-                            <td>
-                                <strong><a class="book-title-link" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $book['id']])) ?>"><?= Helpers::e($book['title']) ?></a></strong>
-                                <div class="muted small">Tác giả: <?= Helpers::e($book['author']) ?> · ISBN: <span class="mono"><?= Helpers::e($book['isbn']) ?></span></div>
-                                <?php if (!empty($book['publisher']) || !empty($book['publish_year'])): ?>
-                                    <div class="muted small"><?= Helpers::e($book['publisher'] ?? '—') ?><?= !empty($book['publish_year']) ? ' (' . Helpers::e($book['publish_year']) . ')' : '' ?></div>
-                                <?php endif; ?>
-                            </td>
-                            <td><?= Helpers::e($book['category_name']) ?></td>
-                            <td><?= Helpers::e($book['shelf_location'] ?? '—') ?></td>
-                            <td class="num tabular">
-                                <span class="badge <?= (int) $book['available_copies'] > 0 ? 'badge-ok' : 'badge-danger' ?>">
-                                    <?= Helpers::e($book['available_copies']) ?> / <?= Helpers::e($book['total_copies']) ?>
-                                </span>
-                            </td>
-                            <?php if ($isLoggedIn): ?>
-                                <?php $inBasket = in_array((int) $book['id'], $basketIds, true); ?>
-                                <td class="num row-actions">
-                                    <?php if ((int) $book['available_copies'] > 0): ?>
-                                        <?php if ($inBasket): ?>
-                                            <form method="post" action="<?= Helpers::e(Helpers::url('basket-remove')) ?>" class="inline-form">
-                                                <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
-                                                <input type="hidden" name="book_id" value="<?= Helpers::e($book['id']) ?>">
-                                                <input type="hidden" name="return_route" value="books">
-                                                <button type="submit" class="btn btn-sm btn-warn-ghost">Bỏ sách</button>
-                                            </form>
-                                        <?php else: ?>
-                                            <form method="post" action="<?= Helpers::e(Helpers::url('basket-add')) ?>" class="inline-form">
-                                                <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
-                                                <input type="hidden" name="book_id" value="<?= Helpers::e($book['id']) ?>">
-                                                <input type="hidden" name="return_route" value="books">
-                                                <button type="submit" class="btn btn-sm btn-secondary">+ Thêm sách</button>
-                                            </form>
-                                        <?php endif; ?>
-                                    <?php endif; ?>
-                                    <a class="btn btn-sm btn-ghost" href="<?= Helpers::e(Helpers::url('book-form', ['id' => $book['id']])) ?>">Sửa</a>
-                                    <form method="post" action="<?= Helpers::e(Helpers::url('book-delete')) ?>" class="inline-form" data-confirm="Xác nhận xóa đầu sách này khỏi kho? (Sách không có người đang mượn sẽ được xóa.)">
+                    </a>
+
+                    <div class="book-card-meta">
+                        <span class="badge <?= $availCount > 0 ? 'badge-ok' : 'badge-danger' ?> tabular">
+                            <?= $availCount > 0 ? "Còn sách ({$availCount}/{$totalCount})" : "Đã mượn hết (0/{$totalCount})" ?>
+                        </span>
+                        <span class="muted small"><?= Helpers::e($book['shelf_location'] ?? '—') ?></span>
+                    </div>
+
+                    <h3 class="book-card-title">
+                        <a class="book-title-link" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $book['id']])) ?>"><?= Helpers::e($book['title']) ?></a>
+                    </h3>
+                    <div class="muted small"><?= Helpers::e($book['author']) ?><?= !empty($book['publish_year']) ? ' · ' . Helpers::e($book['publish_year']) : '' ?></div>
+                    <div class="muted small mono">ISBN: <?= Helpers::e($book['isbn']) ?></div>
+
+                    <div class="book-card-footer">
+                        <a class="btn btn-sm btn-secondary" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $book['id']])) ?>">Chi tiết</a>
+                        <?php if ($isLoggedIn): ?>
+                            <?php if ($availCount > 0): ?>
+                                <?php if ($inBasket): ?>
+                                    <form method="post" action="<?= Helpers::e(Helpers::url('basket-remove')) ?>" class="inline-form">
                                         <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
-                                        <input type="hidden" name="id" value="<?= Helpers::e($book['id']) ?>">
-                                        <button type="submit" class="btn btn-sm btn-danger-ghost">Xóa khỏi kho</button>
+                                        <input type="hidden" name="book_id" value="<?= Helpers::e($book['id']) ?>">
+                                        <input type="hidden" name="return_route" value="books">
+                                        <button type="submit" class="btn btn-sm btn-warn-ghost">Bỏ sách</button>
                                     </form>
-                                </td>
+                                <?php else: ?>
+                                    <form method="post" action="<?= Helpers::e(Helpers::url('basket-add')) ?>" class="inline-form">
+                                        <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                                        <input type="hidden" name="book_id" value="<?= Helpers::e($book['id']) ?>">
+                                        <input type="hidden" name="return_route" value="books">
+                                        <button type="submit" class="btn btn-sm btn-primary">+ Thêm sách</button>
+                                    </form>
+                                <?php endif; ?>
                             <?php endif; ?>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+                            <a class="btn btn-sm btn-ghost" href="<?= Helpers::e(Helpers::url('book-form', ['id' => $book['id']])) ?>">Sửa</a>
+                            <form method="post" action="<?= Helpers::e(Helpers::url('book-delete')) ?>" class="inline-form" data-confirm="Xác nhận xóa đầu sách này khỏi kho? (Sách không có người đang mượn sẽ được xóa.)">
+                                <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                                <input type="hidden" name="id" value="<?= Helpers::e($book['id']) ?>">
+                                <button type="submit" class="btn btn-sm btn-danger-ghost">Xóa</button>
+                            </form>
+                        <?php endif; ?>
+                    </div>
+                </article>
+            <?php endforeach; ?>
         </div>
 
         <?php if ($result['total_pages'] > 1): ?>

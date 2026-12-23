@@ -71,8 +71,8 @@ final class DashboardModel
      */
     public function getRecentBooks(int $limit = 6): array
     {
-        $sql = 'SELECT b.id, b.isbn, b.title, b.author, b.available_copies, b.total_copies,
-                       b.shelf_location, c.name AS category_name
+        $sql = 'SELECT b.id, b.category_id, b.isbn, b.title, b.author, b.available_copies, b.total_copies,
+                       b.shelf_location, b.cover_image, c.name AS category_name
                 FROM books b
                 INNER JOIN categories c ON c.id = b.category_id
                 ORDER BY b.id DESC

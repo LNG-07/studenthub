@@ -160,10 +160,20 @@ $csrf = Helpers::csrfToken();
                     </thead>
                     <tbody>
                         <?php foreach ($recentBooks as $book): ?>
+                            <?php $tone = (((int) ($book['category_id'] ?? 1) - 1) % 6) + 1; ?>
                             <tr>
                                 <td>
-                                    <strong><a class="book-title-link" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $book['id']])) ?>"><?= Helpers::e($book['title']) ?></a></strong>
-                                    <div class="muted small"><?= Helpers::e($book['author']) ?></div>
+                                    <div class="recent-book-cell">
+                                        <?php if (!empty($book['cover_image'])): ?>
+                                            <img class="mini-jacket-img" src="<?= Helpers::e(Helpers::url('cover', ['file' => $book['cover_image']])) ?>" alt="">
+                                        <?php else: ?>
+                                            <a class="mini-jacket cover-tone-<?= $tone ?>" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $book['id']])) ?>" aria-hidden="true">SÁCH</a>
+                                        <?php endif; ?>
+                                        <div>
+                                            <strong><a class="book-title-link" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $book['id']])) ?>"><?= Helpers::e($book['title']) ?></a></strong>
+                                            <div class="muted small"><?= Helpers::e($book['author']) ?></div>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td><?= Helpers::e($book['category_name']) ?></td>
                                 <td class="num tabular">
