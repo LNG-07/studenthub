@@ -4,20 +4,60 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Core\Database;
+use App\Core\Helpers;
 use PDO;
 
 class BookReviewModel
 {
     private PDO $pdo;
+    private bool $tableEnsured = false;
 
     public function __construct(?PDO $pdo = null)
     {
-        $this->pdo = $pdo ?? Database::getInstance();
+        $this->pdo = $pdo ?? Database::getConnection();
+    }
+
+    private function ensureTable(): void
+    {
+        if ($this->tableEnsured) {
+            return;
+        }
+        $driver = (string) $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        if ($driver === 'sqlite') {
+            $this->pdo->exec(
+                'CREATE TABLE IF NOT EXISTS book_reviews (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    book_id INTEGER NOT NULL,
+                    member_id INTEGER NULL,
+                    reviewer_name TEXT NOT NULL,
+                    rating INTEGER NOT NULL,
+                    comment TEXT NOT NULL,
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE ON UPDATE CASCADE
+                )'
+            );
+            $this->pdo->exec('CREATE INDEX IF NOT EXISTS idx_reviews_book ON book_reviews (book_id)');
+        } else {
+            $this->pdo->exec(
+                'CREATE TABLE IF NOT EXISTS book_reviews (
+                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                    book_id INT UNSIGNED NOT NULL,
+                    member_id INT UNSIGNED NULL,
+                    reviewer_name VARCHAR(120) NOT NULL,
+                    rating TINYINT NOT NULL,
+                    comment TEXT NOT NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    INDEX idx_reviews_book (book_id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+            );
+        }
+        $this->tableEnsured = true;
     }
 
     /** @return array<int, array<string, mixed>> */
     public function getByBookId(int $bookId): array
     {
+        $this->ensureTable();
         $stmt = $this->pdo->prepare(
             'SELECT r.id, r.book_id, r.member_id, r.reviewer_name, r.rating, r.comment, r.created_at,
                     m.member_code
@@ -33,6 +73,7 @@ class BookReviewModel
     /** @return array{avg: float, count: int} */
     public function getSummaryByBookId(int $bookId): array
     {
+        $this->ensureTable();
         $stmt = $this->pdo->prepare(
             'SELECT COALESCE(AVG(rating), 0) AS avg_rating, COUNT(*) AS total
              FROM book_reviews
@@ -49,6 +90,7 @@ class BookReviewModel
 
     public function create(int $bookId, ?int $memberId, string $reviewerName, int $rating, string $comment): int
     {
+        $this->ensureTable();
         $stmt = $this->pdo->prepare(
             'INSERT INTO book_reviews (book_id, member_id, reviewer_name, rating, comment)
              VALUES (:book_id, :member_id, :reviewer_name, :rating, :comment)'
@@ -66,6 +108,7 @@ class BookReviewModel
 
     public function delete(int $reviewId, int $bookId): bool
     {
+        $this->ensureTable();
         $stmt = $this->pdo->prepare(
             'DELETE FROM book_reviews WHERE id = :id AND book_id = :book_id'
         );
@@ -79,6 +122,7 @@ class BookReviewModel
     /** @return array<int, array<string, mixed>> */
     public function listAll(int $rating = 0, string $keyword = ''): array
     {
+        $this->ensureTable();
         $sql = 'SELECT r.*, b.title AS book_title, b.isbn
                 FROM book_reviews r
                 INNER JOIN books b ON b.id = r.book_id
@@ -87,12 +131,16 @@ class BookReviewModel
 
         if ($rating >= 1 && $rating <= 5) {
             $sql .= ' AND r.rating = :rating';
-            $params['rating'] = $rating;
+            $params[':rating'] = $rating;
         }
 
         if ($keyword !== '') {
-            $sql .= ' AND (r.reviewer_name LIKE :kw OR r.comment LIKE :kw OR b.title LIKE :kw OR b.isbn LIKE :kw)';
-            $params['kw'] = '%' . $keyword . '%';
+            $sql .= " AND (r.reviewer_name LIKE :kw_name ESCAPE '!' OR r.comment LIKE :kw_comment ESCAPE '!' OR b.title LIKE :kw_title ESCAPE '!' OR b.isbn LIKE :kw_isbn ESCAPE '!')";
+            $like = '%' . Helpers::escapeLike($keyword) . '%';
+            $params[':kw_name'] = $like;
+            $params[':kw_comment'] = $like;
+            $params[':kw_title'] = $like;
+            $params[':kw_isbn'] = $like;
         }
 
         $sql .= ' ORDER BY r.created_at DESC, r.id DESC';
@@ -105,6 +153,7 @@ class BookReviewModel
     /** @return array<int, int> */
     public function countByRating(): array
     {
+        $this->ensureTable();
         $stmt = $this->pdo->query('SELECT rating, COUNT(*) AS total FROM book_reviews GROUP BY rating');
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         $counts = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
@@ -119,6 +168,7 @@ class BookReviewModel
 
     public function deleteById(int $reviewId): bool
     {
+        $this->ensureTable();
         $stmt = $this->pdo->prepare('DELETE FROM book_reviews WHERE id = :id');
         $stmt->execute(['id' => $reviewId]);
         return $stmt->rowCount() > 0;

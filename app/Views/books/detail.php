@@ -202,7 +202,7 @@ $reviewOld = $reviewOld ?? ['reviewer_name' => '', 'rating' => 5, 'comment' => '
         </div>
     </div>
 
-    <form method="post" action="<?= Helpers::e(Helpers::url('book-review-save')) ?>" class="form-grid" style="margin-bottom: 1.5rem;">
+    <form method="post" action="<?= Helpers::e(Helpers::url('book-review-save')) ?>" class="form-grid review-form">
         <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
         <input type="hidden" name="book_id" value="<?= Helpers::e($book['id']) ?>">
 
@@ -249,17 +249,17 @@ $reviewOld = $reviewOld ?? ['reviewer_name' => '', 'rating' => 5, 'comment' => '
             <p>Hãy là người đầu tiên chia sẻ cảm nhận về đầu sách này.</p>
         </div>
     <?php else: ?>
-        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <div class="review-list">
             <?php foreach ($reviews as $rev): ?>
                 <?php $starCount = max(1, min(5, (int) $rev['rating'])); ?>
-                <article style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem 1rem;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <article class="review-item">
+                    <div class="review-item-head">
                         <div>
                             <strong><?= Helpers::e($rev['reviewer_name']) ?></strong>
-                            <span style="color: #f59e0b; margin-left: 0.5rem;" aria-label="<?= $starCount ?> trên 5 sao">
+                            <span class="review-stars" aria-label="<?= $starCount ?> trên 5 sao">
                                 <?= str_repeat('★', $starCount) . str_repeat('☆', 5 - $starCount) ?>
                             </span>
-                            <span class="muted small tabular" style="margin-left: 0.5rem;">
+                            <span class="muted small tabular review-date">
                                 <?= Helpers::e(Helpers::formatDate((string) $rev['created_at'])) ?>
                             </span>
                         </div>
@@ -273,7 +273,7 @@ $reviewOld = $reviewOld ?? ['reviewer_name' => '', 'rating' => 5, 'comment' => '
                             </form>
                         <?php endif; ?>
                     </div>
-                    <p class="muted" style="margin: 0.45rem 0 0;"><?= nl2br(Helpers::e($rev['comment'])) ?></p>
+                    <p class="muted review-comment"><?= nl2br(Helpers::e($rev['comment'])) ?></p>
                 </article>
             <?php endforeach; ?>
         </div>
