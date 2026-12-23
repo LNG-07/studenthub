@@ -38,7 +38,6 @@ try {
         </ol>
         <div class="actions">
             <a class="btn btn-primary" href="index.php">Thử kết nối lại</a>
-            <a class="btn btn-secondary" href="about.php">Xem trang giới thiệu nhóm</a>
         </div>
     </section>
     <?php

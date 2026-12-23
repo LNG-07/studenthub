@@ -7,16 +7,7 @@ use App\Core\Helpers;
 
 Helpers::sendSecurityHeaders();
 
-$members = [
-    ['mssv' => '225002005', 'name' => 'Nguyễn Trung Kiên', 'role' => 'Nhóm trưởng · Kiến trúc MVC & Quản lý sách'],
-    ['mssv' => '225002007', 'name' => 'Nguyễn Hữu Lâm', 'role' => 'Thiết kế CSDL MySQL, PDO & Bảo mật'],
-    ['mssv' => '225002032', 'name' => 'Trần Tấn Sang', 'role' => 'Nghiệp vụ Mượn / Trả & Tính phí trễ hạn'],
-    ['mssv' => '225002059', 'name' => 'Nguyễn Quốc Vượng', 'role' => 'Quản lý Độc giả & Thống kê tổng quan'],
-    ['mssv' => '225001989', 'name' => 'Nguyễn Minh Hải', 'role' => 'Quản lý Thể loại & Tìm kiếm / Phân trang'],
-    ['mssv' => '225001980', 'name' => 'Nguyễn Huyền Diệu', 'role' => 'Giao diện HTML/CSS/JS & Kiểm thử tích hợp'],
-];
-
-$pageTitle = 'Giới thiệu Nhóm 6 — Thư viện mini';
+$pageTitle = 'Giới thiệu đề tài — Thư viện mini';
 $activeRoute = 'about';
 $flash = Helpers::pullFlash();
 
@@ -24,8 +15,8 @@ ob_start();
 ?>
 <section class="page-header">
     <div>
-        <h1>Giới thiệu nhóm và đề tài</h1>
-        <p class="muted">Bài tập lớn học phần Lập trình web — Chủ đề 2: Hệ thống quản lý thư viện mini.</p>
+        <h1>Giới thiệu đề tài</h1>
+        <p class="muted">Hệ thống quản lý thư viện mini — Xây dựng bằng PHP 8.x thuần theo mô hình MVC.</p>
     </div>
     <div class="actions">
         <a class="btn btn-primary" href="index.php">Mở hệ thống quản lý</a>
@@ -38,37 +29,22 @@ ob_start();
             <h2>Thông tin đề tài</h2>
         </div>
         <dl class="info-list">
-            <div><dt>Nhóm thực hiện</dt><dd>Nhóm 6</dd></div>
-            <div><dt>Đề tài</dt><dd>Chủ đề 2 — Hệ thống quản lý thư viện mini</dd></div>
+            <div><dt>Tên đề tài</dt><dd>Hệ thống quản lý thư viện mini</dd></div>
             <div><dt>Công nghệ</dt><dd>PHP 8.x, MySQL (utf8mb4), PDO, mô hình MVC, HTML5, CSS3, JavaScript</dd></div>
-            <div><dt>Chức năng chính</dt><dd>Tổng quan thống kê, quản lý sách &amp; ảnh bìa, danh mục thể loại, quản lý độc giả, lập phiếu mượn/trả tự động tính phạt quá hạn, đăng nhập thủ thư.</dd></div>
+            <div><dt>Bảo mật</dt><dd>Prepared Statements chống SQLi, escape đầu ra chống XSS, CSRF token cho mọi yêu cầu ghi, kiểm tra MIME thực tế khi upload ảnh bìa</dd></div>
         </dl>
     </div>
 
     <div class="card">
         <div class="card-head">
-            <h2>Danh sách thành viên (6 thành viên)</h2>
+            <h2>Chức năng chính</h2>
         </div>
-        <div class="table-wrap">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>MSSV</th>
-                        <th>Họ và tên</th>
-                        <th>Phụ trách</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($members as $member): ?>
-                        <tr>
-                            <td class="mono"><?= Helpers::e($member['mssv']) ?></td>
-                            <td><strong><?= Helpers::e($member['name']) ?></strong></td>
-                            <td class="muted"><?= Helpers::e($member['role']) ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+        <dl class="info-list">
+            <div><dt>Tổng quan (Dashboard)</dt><dd>Thống kê đầu sách, bản in, độc giả, phiếu đang mượn/quá hạn và tra cứu nhanh.</dd></div>
+            <div><dt>Quản lý sách &amp; Thể loại</dt><dd>Tìm kiếm, lọc theo thể loại/tình trạng/năm xuất bản, phân trang, quét mã ISBN và tải ảnh bìa.</dd></div>
+            <div><dt>Quản lý độc giả</dt><dd>Đăng ký, khóa/mở thẻ 1-click, in thẻ thư viện (QR &amp; Code 128) và nhập hàng loạt từ CSV.</dd></div>
+            <div><dt>Mượn / Trả &amp; Báo cáo</dt><dd>Lập phiếu mượn nguyên tử (tối đa 5 cuốn), gia hạn, tự động tính phí trễ hạn, xuất CSV và báo cáo thống kê theo thời gian.</dd></div>
+        </dl>
     </div>
 </section>
 <?php
