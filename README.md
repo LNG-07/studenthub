@@ -19,7 +19,7 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
   - Rà soát và sửa lỗi logic ở `MemberController.php`, `LibraryRules.php` và `LoanModel.php`.
 - **Nguyễn Minh Hải** — MSSV: `225001989` — **1 commit**
   - Phát triển tự động lọc sách, cải thiện trạng thái trống (empty state) và chọn số sách hiển thị trên mỗi trang (`BookController.php`, `books/index.php`, `theme.js`).
-- **Trần Tấn Sang** (`@sagntran`) — MSSV: `225002032` — **13 commit**
+- **Trần Tấn Sang** (`@sagntran`) — MSSV: `225002032` — **14 commit**
   - Hỗ trợ dựng khung MVC ban đầu, bảo trì mã nguồn, dọn dẹp và thiết lập tự động cập nhật thống kê đóng góp trong `README.md`.
 
 <!-- CONTRIBUTORS:START -->
