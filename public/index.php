@@ -79,6 +79,7 @@ try {
         'member-card' => (new MemberToolsController($pdo))->card(),
         'member-import' => (new MemberToolsController($pdo))->importForm(),
         'member-import-store' => (new MemberToolsController($pdo))->importStore(),
+        'member-import-confirm' => (new MemberToolsController($pdo))->importConfirm(),
         'member-import-template' => (new MemberToolsController($pdo))->importTemplate(),
         'reports' => (new ReportController($pdo))->index(),
         'reports-export' => (new ReportController($pdo))->exportCsv(),

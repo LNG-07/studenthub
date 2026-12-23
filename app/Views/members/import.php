@@ -35,13 +35,11 @@ $fieldLabels = [
             <label for="csv_file">File CSV (UTF-8, tối đa 1 MB / <?= Helpers::e(MemberCsvImport::MAX_ROWS) ?> dòng) <span class="req">*</span></label>
             <input id="csv_file" type="file" name="csv_file" accept=".csv,text/csv" required>
         </div>
-        <label class="import-check">
-            <input type="checkbox" name="dry_run" value="1">
-            <span>Chỉ kiểm tra, chưa lưu vào hệ thống</span>
-        </label>
         <div class="actions">
-            <button type="submit" class="btn btn-primary">Tải lên &amp; nhập</button>
+            <button type="submit" name="mode" value="preview" class="btn btn-primary">Kiểm tra &amp; xem trước</button>
+            <button type="submit" name="mode" value="import" class="btn btn-secondary">Nhập ngay</button>
         </div>
+        <p class="muted small">Khuyên dùng "Kiểm tra &amp; xem trước": hệ thống kiểm tra từng dòng, bạn xem kết quả rồi bấm "Xác nhận nhập" (không cần tải file lại, hiệu lực 15 phút).</p>
     </form>
 
     <div class="import-help">
@@ -65,7 +63,7 @@ $fieldLabels = [
         <?php if ($result['fatal'] !== null): ?>
             <div class="alert alert-error" role="alert"><span><?= Helpers::e($result['fatal']) ?></span></div>
         <?php elseif ($result['dry_run']): ?>
-            <div class="alert alert-info" role="status"><span>Chế độ kiểm tra: chưa lưu dữ liệu. <?= Helpers::e($result['valid']) ?> dòng hợp lệ sẵn sàng nhập.</span></div>
+            <div class="alert alert-info" role="status"><span>Xem trước: chưa lưu dữ liệu. <?= Helpers::e($result['valid']) ?> dòng hợp lệ sẵn sàng nhập<?= $result['invalid'] > 0 ? ', các dòng lỗi sẽ được bỏ qua' : '' ?>.</span></div>
         <?php elseif ($result['inserted'] > 0): ?>
             <div class="alert alert-success" role="status"><span>Đã thêm <?= Helpers::e($result['inserted']) ?> độc giả mới.</span></div>
         <?php else: ?>
@@ -77,6 +75,15 @@ $fieldLabels = [
             <span class="badge badge-ok">Hợp lệ: <?= Helpers::e($result['valid']) ?></span>
             <span class="badge <?= $result['invalid'] > 0 ? 'badge-danger' : 'badge-ok' ?>">Lỗi / bỏ qua: <?= Helpers::e($result['invalid']) ?></span>
         </div>
+
+        <?php if (!empty($result['confirm_token'])): ?>
+            <form method="post" action="<?= Helpers::e(Helpers::url('member-import-confirm')) ?>" class="import-confirm">
+                <input type="hidden" name="_csrf" value="<?= Helpers::e($csrf) ?>">
+                <input type="hidden" name="import_token" value="<?= Helpers::e($result['confirm_token']) ?>">
+                <button type="submit" class="btn btn-primary">Xác nhận nhập <?= Helpers::e($result['valid']) ?> độc giả</button>
+                <a class="btn btn-ghost" href="<?= Helpers::e(Helpers::url('member-import')) ?>">Hủy</a>
+            </form>
+        <?php endif; ?>
 
         <div class="table-wrap">
             <table class="table">

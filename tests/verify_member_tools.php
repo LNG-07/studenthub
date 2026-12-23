@@ -14,6 +14,7 @@ use App\Core\Database;
 use App\Core\LibraryRules;
 use App\Core\MemberCardRules;
 use App\Core\MemberCsvImport;
+use App\Core\MemberImportSession;
 use App\Core\ReportCsv;
 use App\Core\SvgBarChart;
 use App\Models\MemberImportModel;
@@ -270,6 +271,23 @@ expect(str_contains($html, 'back=0') && str_contains($html, 'Chỉ in mặt trư
 $html = renderView('members/card', ['members' => [$backMember], 'single' => true, 'keyword' => '', 'withBack' => false, 'memberId' => 4]);
 expect(!str_contains($html, 'member-card-back') && str_contains($html, 'back=1'), 'Back side hidden when withBack=false');
 
+// ---------- 12. C1: Xem trước rồi xác nhận ----------
+$sess = [];
+$previewRows = MemberCsvImport::parse("MSSV,Họ tên,Email,SĐT\n225009301,Xem Trước,p1@student.edu.vn,0901009301\nbad!,X,no,1\n")['rows'];
+$tok = MemberImportSession::save($sess, $previewRows, 'p.csv', 1000);
+expect(strlen($tok) === 32 && isset($sess[MemberImportSession::KEY]), 'Preview saved in session with token');
+expect(MemberImportSession::take($sess, 'wrong-token', 1001) === null && isset($sess[MemberImportSession::KEY]), 'Wrong token rejected, preview kept');
+$taken = MemberImportSession::take($sess, $tok, 1001);
+expect($taken !== null && $taken['file_name'] === 'p.csv' && count($taken['rows']) === 2, 'Correct token returns preview');
+expect(MemberImportSession::take($sess, $tok, 1002) === null, 'Token is single-use');
+$tok2 = MemberImportSession::save($sess, $previewRows, 'p.csv', 1000);
+expect(MemberImportSession::take($sess, $tok2, 1000 + MemberImportSession::TTL_SECONDS + 1) === null && !isset($sess[MemberImportSession::KEY]), 'Expired preview rejected and cleared');
+expect(MemberToolsController::countValid($previewRows) === 1, 'countValid');
+
+$html = renderView('members/import', ['result' => ['file_name' => 'p.csv', 'rows' => $previewRows, 'total' => 2, 'valid' => 1, 'invalid' => 1, 'inserted' => 0, 'dry_run' => true, 'fatal' => null, 'confirm_token' => 'abc123']]);
+expect(str_contains($html, 'member-import-confirm') && str_contains($html, 'name="import_token" value="abc123"') && str_contains($html, 'Xác nhận nhập 1 độc giả'), 'Preview renders confirm form with token');
+expect(str_contains($html, 'name="mode" value="preview"') && str_contains($html, 'name="mode" value="import"'), 'Upload form has preview & import buttons');
+
 // Bản cài đặt cũ chưa có bảng reservations / book_reviews → trả null, không lỗi trang
 $legacy = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
 $legacyModel = new ReportModel($legacy);
@@ -277,7 +295,7 @@ expect($legacyModel->reservationStats('2026-12-01', '2026-12-31') === null && $l
 
 // ---------- 7. Route đã được đăng ký ----------
 $index = (string) file_get_contents(BASE_PATH . '/public/index.php');
-foreach (['member-card', 'member-import', 'member-import-store', 'member-import-template', 'reports', 'reports-export'] as $route) {
+foreach (['member-card', 'member-import', 'member-import-store', 'member-import-template', 'member-import-confirm', 'reports', 'reports-export'] as $route) {
     expect(str_contains($index, "'{$route}' =>"), "Route {$route} registered");
 }
 
