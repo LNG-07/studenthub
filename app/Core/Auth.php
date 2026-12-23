@@ -65,7 +65,7 @@ final class Auth
     }
 
     /**
-     * Đổi mật khẩu tài khoản đang đăng nhập.
+     * [Thành viên: Nguyễn Hữu Lâm] Đổi mật khẩu tài khoản đang đăng nhập.
      * Quy trình: kiểm tra độ dài -> xác thực mật khẩu cũ -> cấm trùng cũ -> hash bcrypt -> đổi session ID.
      */
     public static function changePassword(PDO $pdo, int $userId, string $currentPassword, string $newPassword): void
@@ -106,7 +106,7 @@ final class Auth
     }
 
     /**
-     * Đăng ký tài khoản thủ thư mới.
+     * [Thành viên: Nguyễn Hữu Lâm] Đăng ký tài khoản thủ thư mới.
      * Quy trình: validate đầu vào -> chống trùng username -> hash mật khẩu -> cố định role = 'librarian'.
      */
     public static function register(PDO $pdo, string $username, string $fullName, string $password): void

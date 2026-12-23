@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
-// Xử lý nút chuyển đổi giao diện Sáng/Tối (#theme-toggle): đổi thuộc tính data-theme trên <html> và lưu vào localStorage
+// [Thành viên: Nguyễn Hữu Lâm] Xử lý nút chuyển đổi giao diện Sáng/Tối (#theme-toggle): đổi thuộc tính data-theme trên <html> và lưu vào localStorage
 document.addEventListener('DOMContentLoaded', function () {
     var toggleBtn = document.getElementById('theme-toggle');
     if (!toggleBtn) {

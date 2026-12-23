@@ -4,10 +4,10 @@ declare(strict_types=1);
 define('BASE_PATH', dirname(__DIR__));
 define('UPLOAD_PATH', BASE_PATH . '/storage/uploads');
 
-// Cố định múi giờ Việt Nam để ngày mượn/trả và tính phạt quá hạn luôn chính xác
+// [Thành viên: Nguyễn Hữu Lâm] Cố định múi giờ Việt Nam để ngày mượn/trả và tính phạt quá hạn luôn chính xác
 date_default_timezone_set('Asia/Ho_Chi_Minh'); // Set up time zone
 
-// Tự động nạp class theo chuẩn PSR-4: namespace App\... -> thư mục app/...
+// [Thành viên: Nguyễn Hữu Lâm] Tự động nạp class theo chuẩn PSR-4: namespace App\... -> thư mục app/...
 spl_autoload_register(static function (string $class): void {
     $prefix = 'App\\';
     if (!str_starts_with($class, $prefix)) {
@@ -20,7 +20,7 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
-// Khởi tạo Session với cookie bảo mật (httponly chống JS đọc cookie, samesite=Lax giảm CSRF, secure khi dùng HTTPS)
+// [Thành viên: Nguyễn Hữu Lâm] Khởi tạo Session với cookie bảo mật (httponly chống JS đọc cookie, samesite=Lax giảm CSRF, secure khi dùng HTTPS)
 if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
         'httponly' => true,
