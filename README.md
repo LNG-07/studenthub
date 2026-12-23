@@ -5,50 +5,45 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
 ## 1. Thành viên Nhóm 6 và đóng góp thực tế
 *(Tổng hợp từ lịch sử commit trên nhánh `main` tính đến 23/12/2026 — loại trừ 22 commit tự động của `github-actions[bot]`. Số liệu tự động chi tiết nằm ở bảng phía dưới.)*
 
-- **Nguyễn Hữu Lâm** (`@LNG-07`) — MSSV: `225002007` — **14 commit**
+- **Nguyễn Hữu Lâm** (`@LNG-07`) — MSSV: `225002007` — **14 commit mã nguồn**
   - Thiết lập bảo mật `.htaccess` (`app/`, `config/`, `database/`, `storage/`, `tests/`), cấu hình múi giờ `Asia/Ho_Chi_Minh`, cập nhật CSDL và `PHP_BINARY` trong `tests/verify.php`.
   - Phát triển đổi mật khẩu thủ thư (`change_password.php`), đăng ký tài khoản (`register.php`), sinh mã QR (`QrCodeSvg.php`), mã vạch (`BarcodeSvg.php`) và trang quét mã (`scan.php`).
   - Cải tiến giao diện thanh điều hướng (inline SVG, sticky header), chế độ giao diện tối (`theme.js`), CSS responsive và sửa lỗi.
-- **Nguyễn Trung Kiên** (`@nguyentrungkienatt-coder`) — MSSV: `225002005` — **8 commit**
+- **Nguyễn Trung Kiên** (`@nguyentrungkienatt-coder`) — MSSV: `225002005` — **7 commit mã nguồn**
   - Thiết lập GitHub Actions CI (`ci.yml`), sửa các lỗi biên/bảo mật (`escapeLike`, `fputcsv`, xoay vòng CSRF, mật khẩu UTF-8, dọn output buffer, chặn xóa ID không tồn tại) và mở rộng `tests/verify.php`.
   - Phát triển lịch sử tìm kiếm & bộ lọc đã lưu (`SearchHistoryModel.php`, `saved_filters.php`), giỏ mượn sách (`BorrowBasket.php`) và giao diện prototype (`prototype.php`, `prototype.css`, `prototype.js`).
-- **Nguyễn Quốc Vượng** — MSSV: `225002059` — **4 commit**
+- **Nguyễn Quốc Vượng** — MSSV: `225002059` — **3 commit mã nguồn**
   - Xây dựng trang báo cáo thống kê (`ReportController.php`, `ReportModel.php`, `SvgBarChart.php`, `reports/index.php`).
   - Phát triển chức năng in thẻ thư viện (`card.php`), nhập độc giả từ CSV (`MemberCsvImport.php`, `MemberImportModel.php`, `import.php`), CSS công cụ thành viên (`member-tools.css`) và bộ test riêng (`tests/verify_member_tools.php`).
-- **Nguyễn Huyền Diệu** (`@NguyenHuyenDieu31`) — MSSV: `225001980` — **2 commit**
+- **Nguyễn Huyền Diệu** (`@NguyenHuyenDieu31`) — MSSV: `225001980` — **1 commit mã nguồn**
   - Rà soát và sửa lỗi logic ở `MemberController.php`, `LibraryRules.php` và `LoanModel.php`.
-- **Nguyễn Minh Hải** — MSSV: `225001989` — **1 commit**
+- **Nguyễn Minh Hải** — MSSV: `225001989` — **1 commit mã nguồn**
   - Phát triển tự động lọc sách, cải thiện trạng thái trống (empty state) và chọn số sách hiển thị trên mỗi trang (`BookController.php`, `books/index.php`, `theme.js`).
-- **Trần Tấn Sang** (`@sagntran`) — MSSV: `225002032` — **11 commit**
+- **Trần Tấn Sang** (`@sagntran`) — MSSV: `225002032` — **7 commit mã nguồn**
   - Hỗ trợ dựng khung MVC ban đầu, bảo trì mã nguồn, dọn dẹp và thiết lập tự động cập nhật thống kê đóng góp trong `README.md`.
 
 <!-- CONTRIBUTORS:START -->
-### Bảng & biểu đồ mức độ đóng góp (tự động cập nhật từ lịch sử Git)
-*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-23 15:49 (UTC+7)** · Tổng: **42 commit** (non-merge), **14.643 dòng thêm** · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
+### Bảng & biểu đồ đóng góp thực trong project (không tính theo số dòng)
+*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-23 16:15 (UTC+7)** · Tổng: **33 commit mã nguồn** (non-merge, bỏ qua commit chỉ sửa `docs:`/`chore:`/`README.md`/script thống kê) · Tỷ lệ đóng góp = **40% commit + 35% số file + 25% độ phủ module** (module chỉ tính khi còn giữ ≥10% mã nguồn hiện tại trong module đó) · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
 
-| Thành viên | GitHub | Commit | Dòng thêm / xóa | Đóng góp dòng | Ngôn ngữ sử dụng (số dòng) |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| Nguyễn Hữu Lâm | `@LNG-07` | 14 (33.3%) | `+2.433` / `-606` | `16.6%` `██░░░░░░░░` | PHP (1.604), CSS (953), JavaScript (346), Apache (42) |
-| Trần Tấn Sang | `@sagntran` | 13 (31.0%) | `+5.505` / `-748` | `37.6%` `████░░░░░░` | PHP (4.542), CSS (1.122), Markdown (217), JavaScript (183) |
-| Nguyễn Trung Kiên | `@nguyentrungkienatt-coder` | 8 (19.0%) | `+5.024` / `-182` | `34.3%` `███░░░░░░░` | PHP (2.161), CSS (1.748), JavaScript (1.247), YAML (31) |
-| Nguyễn Quốc Vượng | `@Nguyen Quoc Vuong` | 4 (9.5%) | `+1.627` / `-4` | `11.1%` `█░░░░░░░░░` | PHP (1.352), CSS (267), Markdown (12) |
-| Nguyễn Huyền Diệu | `@NguyenHuyenDieu31` | 2 (4.8%) | `+9` / `-4` | `0.1%` `░░░░░░░░░░` | PHP (13) |
-| Nguyễn Minh Hải | `@Nguyen Minh Hai` | 1 (2.4%) | `+45` / `-5` | `0.3%` `░░░░░░░░░░` | PHP (35), JavaScript (15) |
-
-```mermaid
-xychart-beta
-    title "Số dòng mã đóng góp (+dòng) theo thành viên"
-    x-axis ["Nguyễn Hữu Lâm", "Trần Tấn Sang", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Huyền Diệu", "Nguyễn Minh Hải"]
-    y-axis "Dòng thêm" 0 --> 5505
-    bar [2433, 5505, 5024, 1627, 9, 45]
-```
+| Thành viên | GitHub | Commit | File | Module | Đóng góp thực | Ngôn ngữ phụ trách |
+| :--- | :--- | :---: | :---: | :---: | :--- | :--- |
+| Nguyễn Hữu Lâm | `@LNG-07` | 14 | 38 | 4 | `31.0%` `███░░░░░░░` | PHP, CSS, Apache, JavaScript |
+| Trần Tấn Sang | `@sagntran` | 7 | 37 | 9 | `27.0%` `███░░░░░░░` | PHP, CSS, JavaScript, Apache |
+| Nguyễn Trung Kiên | `@nguyentrungkienatt-coder` | 7 | 36 | 8 | `25.8%` `███░░░░░░░` | PHP, CSS, JavaScript, SQL |
+| Nguyễn Quốc Vượng | `@Nguyen Quoc Vuong` | 3 | 14 | 5 | `12.2%` `█░░░░░░░░░` | PHP, CSS |
+| Nguyễn Minh Hải | `@Nguyen Minh Hai` | 1 | 3 | 0 | `2.0%` `░░░░░░░░░░` | PHP, JavaScript |
+| Nguyễn Huyền Diệu | `@NguyenHuyenDieu31` | 1 | 3 | 0 | `2.0%` `░░░░░░░░░░` | PHP |
 
 ```mermaid
-xychart-beta
-    title "Số lượng commit (non-merge) theo thành viên"
-    x-axis ["Nguyễn Hữu Lâm", "Trần Tấn Sang", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Huyền Diệu", "Nguyễn Minh Hải"]
-    y-axis "Commit" 0 --> 14
-    bar [14, 13, 8, 4, 2, 1]
+pie showData
+    title Tỷ lệ đóng góp thực (%) trong project
+    "Nguyễn Hữu Lâm" : 31.0
+    "Trần Tấn Sang" : 27.0
+    "Nguyễn Trung Kiên" : 25.8
+    "Nguyễn Quốc Vượng" : 12.2
+    "Nguyễn Minh Hải" : 2.0
+    "Nguyễn Huyền Diệu" : 2.0
 ```
 <!-- CONTRIBUTORS:END -->
 
