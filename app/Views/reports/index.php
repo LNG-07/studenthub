@@ -28,6 +28,7 @@ $presets = [
         <p class="muted">Hoạt động mượn trả từ <strong class="tabular"><?= Helpers::e(Helpers::formatDate($from)) ?></strong> đến <strong class="tabular"><?= Helpers::e(Helpers::formatDate($to)) ?></strong>.</p>
     </div>
     <div class="actions">
+        <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('reports-export', ['from' => $from, 'to' => $to])) ?>">Xuất CSV</a>
         <button type="button" class="btn btn-secondary" data-print-trigger>In báo cáo</button>
     </div>
 </section>

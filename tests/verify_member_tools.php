@@ -12,6 +12,7 @@ use App\Controllers\MemberToolsController;
 use App\Controllers\ReportController;
 use App\Core\Database;
 use App\Core\MemberCsvImport;
+use App\Core\ReportCsv;
 use App\Core\SvgBarChart;
 use App\Models\MemberImportModel;
 use App\Models\MemberModel;
@@ -181,9 +182,24 @@ try {
     @unlink($tmpDb);
 }
 
+// ---------- 8. A1: Xuất báo cáo CSV ----------
+$csvReport = ReportModel::aggregate($fake, '2026-11-01', '2026-12-31');
+$csvReport['fines_collected'] = 15000;
+$csvReport['outstanding'] = ['count' => 1, 'estimated_fine' => 55000];
+$csvReport['new_members'] = 2;
+$csvReport['top_books'][0]['title'] = '=HYPERLINK("http://evil")';
+$csvRows = ReportCsv::rows($csvReport);
+$flat = array_merge(...array_map(static fn (array $r): array => $r === [] ? [''] : $r, $csvRows));
+expect(in_array('Lượt mượn', $flat, true) && in_array('3', $flat, true), 'CSV has total loans');
+expect(in_array('50,0', $flat, true), 'CSV on-time rate uses decimal comma');
+expect(in_array('15000', $flat, true) && in_array('55000', $flat, true), 'CSV has fines');
+expect(!in_array('=HYPERLINK("http://evil")', $flat, true) && in_array("'=HYPERLINK(\"http://evil\")", $flat, true), 'CSV neutralizes formula injection');
+expect(in_array('11/2026', $flat, true) && in_array('12/2026', $flat, true), 'CSV has monthly rows');
+expect(ReportCsv::filename('2026-11-01', '2026-12-31') === 'bao-cao-thu-vien-2026-11-01_2026-12-31.csv', 'CSV filename');
+
 // ---------- 7. Route đã được đăng ký ----------
 $index = (string) file_get_contents(BASE_PATH . '/public/index.php');
-foreach (['member-card', 'member-import', 'member-import-store', 'member-import-template', 'reports'] as $route) {
+foreach (['member-card', 'member-import', 'member-import-store', 'member-import-template', 'reports', 'reports-export'] as $route) {
     expect(str_contains($index, "'{$route}' =>"), "Route {$route} registered");
 }
 
