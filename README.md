@@ -7,7 +7,7 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
 
 - **Nguyễn Hữu Lâm** (`@LNG-07`) — MSSV: `225002007` — **14 commit mã nguồn**
   - Thiết lập bảo mật `.htaccess` (`app/`, `config/`, `database/`, `storage/`, `tests/`), cấu hình múi giờ `Asia/Ho_Chi_Minh`, cập nhật CSDL và `PHP_BINARY` trong `tests/verify.php`.
-  - Phát triển đổi mật khẩu thủ thư (`change_password.php`), đăng ký tài khoản (`register.php`), sinh mã QR (`QrCodeSvg.php`), mã vạch (`BarcodeSvg.php`) và trang quét mã (`scan.php`).
+  - Phát triển đổi mật khẩu thủ thư (`change_password.php`) và đăng ký tài khoản (`register.php`).
   - Cải tiến giao diện thanh điều hướng (inline SVG, sticky header), chế độ giao diện tối (`theme.js`), CSS responsive và sửa lỗi.
 - **Nguyễn Trung Kiên** (`@nguyentrungkienatt-coder`) — MSSV: `225002005` — **7 commit mã nguồn**
   - Thiết lập GitHub Actions CI (`ci.yml`), sửa các lỗi biên/bảo mật (`escapeLike`, `fputcsv`, xoay vòng CSRF, mật khẩu UTF-8, dọn output buffer, chặn xóa ID không tồn tại) và mở rộng `tests/verify.php`.
@@ -50,7 +50,6 @@ pie showData
 ## 2. Chức năng đã hoàn thiện
 - **Tổng quan (Dashboard):** Thống kê số đầu sách, tổng bản in, số bản sẵn sàng mượn, số độc giả, phiếu đang mượn/quá hạn, thanh tra cứu sách nhanh, bộ lọc đã lưu/lịch sử tìm kiếm, thẻ KPI điều hướng nhanh và danh sách phiếu quá hạn cần nhắc trả.
 - **Quản lý sách & Thể loại:** Tra cứu theo từ khóa (tên sách, tác giả, ISBN), tự động lọc theo thể loại và tình trạng tồn kho, chọn số sách/trang, phân trang, trạng thái trống trực quan, trang chi tiết đầu sách kèm lịch sử mượn; thêm/sửa/xóa sách kèm tải ảnh bìa an toàn (`storage/uploads/`) và bảo toàn số bản đang cho mượn.
-- **Mã QR, Mã vạch & Quét mã:** Sinh mã QR (`QrCodeSvg.php`) và mã vạch Code 128 (`BarcodeSvg.php`) dạng SVG thuần (không phụ thuộc thư viện ngoài), kèm trang quét/tra cứu mã sách (`books/scan.php`).
 - **Quản lý độc giả:** Đăng ký, cập nhật thông tin, khóa/mở thẻ thư viện nhanh 1-click và xem lịch sử mượn trả của từng độc giả.
 - **In thẻ thư viện:** In thẻ độc giả khổ 85,6 × 54 mm (cỡ thẻ ATM) có họ tên, mã thẻ, email, SĐT, ngày cấp, mã QR và mã vạch Code 128; in từng thẻ hoặc in hàng loạt các thẻ đang hoạt động (lọc theo từ khóa), thẻ bị khóa có dấu "ĐÃ KHÓA".
 - **Nhập độc giả hàng loạt từ CSV:** Tải lên file CSV UTF-8 (tối đa 1 MB / 1.000 dòng, phân cách `,` hoặc `;`), tự nhận cột theo dòng tiêu đề tiếng Việt, kiểm tra từng dòng theo đúng quy tắc của form thêm độc giả, báo dòng lỗi / trùng trong file / trùng với hệ thống, chế độ "Chỉ kiểm tra" và file mẫu tải về; ghi dữ liệu trong một giao dịch (lỗi bất ngờ → hoàn tác toàn bộ).
