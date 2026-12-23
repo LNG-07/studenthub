@@ -294,9 +294,7 @@ usort($stats, static function (array $a, array $b): int {
 });
 
 $rows = [];
-$chartLabels = [];
-$chartPct = [];
-$chartCommits = [];
+$pieLines = [];
 
 foreach ($stats as $s) {
     $fileCount = count($s['files']);
@@ -321,12 +319,12 @@ foreach ($stats as $s) {
         $langStr
     );
 
-    $chartLabels[] = '"' . $s['name'] . '"';
-    $chartPct[] = round($sharePct, 1);
-    $chartCommits[] = $s['commits'];
+    $roundedPct = round($sharePct, 1);
+    if ($roundedPct > 0) {
+        $pieLines[] = sprintf('    "%s" : %.1f', $s['name'], $roundedPct);
+    }
 }
 
-$maxCommits = max(2, ...$chartCommits);
 $updatedAt = gmdate('Y-m-d H:i', time() + 7 * 3600) . ' (UTC+7)';
 
 $block = "<!-- CONTRIBUTORS:START -->\n"
@@ -336,18 +334,9 @@ $block = "<!-- CONTRIBUTORS:START -->\n"
     . "| :--- | :--- | :---: | :---: | :---: | :--- | :--- |\n"
     . implode("\n", $rows) . "\n\n"
     . "```mermaid\n"
-    . "xychart-beta\n"
-    . "    title \"Tỷ lệ đóng góp thực (%) theo commit, file và module\"\n"
-    . "    x-axis [" . implode(', ', $chartLabels) . "]\n"
-    . "    y-axis \"Phần trăm (%)\" 0 --> 50\n"
-    . "    bar [" . implode(', ', $chartPct) . "]\n"
-    . "```\n\n"
-    . "```mermaid\n"
-    . "xychart-beta\n"
-    . "    title \"Số lượng commit (non-merge) theo thành viên\"\n"
-    . "    x-axis [" . implode(', ', $chartLabels) . "]\n"
-    . "    y-axis \"Commit\" 0 --> {$maxCommits}\n"
-    . "    bar [" . implode(', ', $chartCommits) . "]\n"
+    . "pie showData\n"
+    . "    title Tỷ lệ đóng góp thực (%) trong project\n"
+    . implode("\n", $pieLines) . "\n"
     . "```\n"
     . "<!-- CONTRIBUTORS:END -->";
 

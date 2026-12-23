@@ -24,7 +24,7 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
 
 <!-- CONTRIBUTORS:START -->
 ### Bảng & biểu đồ đóng góp thực trong project (không tính theo số dòng)
-*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-23 16:05 (UTC+7)** · Tổng: **33 commit mã nguồn** (non-merge, bỏ qua commit chỉ sửa `docs:`/`chore:`/`README.md`/script thống kê) · Tỷ lệ đóng góp = **40% commit + 35% số file + 25% độ phủ module** (module chỉ tính khi còn giữ ≥10% mã nguồn hiện tại trong module đó) · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
+*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-23 16:11 (UTC+7)** · Tổng: **33 commit mã nguồn** (non-merge, bỏ qua commit chỉ sửa `docs:`/`chore:`/`README.md`/script thống kê) · Tỷ lệ đóng góp = **40% commit + 35% số file + 25% độ phủ module** (module chỉ tính khi còn giữ ≥10% mã nguồn hiện tại trong module đó) · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
 
 | Thành viên | GitHub | Commit | File | Module | Đóng góp thực | Ngôn ngữ phụ trách |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
@@ -36,19 +36,14 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
 | Nguyễn Huyền Diệu | `@NguyenHuyenDieu31` | 1 | 3 | 0 | `2.0%` `░░░░░░░░░░` | PHP |
 
 ```mermaid
-xychart-beta
-    title "Tỷ lệ đóng góp thực (%) theo commit, file và module"
-    x-axis ["Nguyễn Hữu Lâm", "Trần Tấn Sang", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Minh Hải", "Nguyễn Huyền Diệu"]
-    y-axis "Phần trăm (%)" 0 --> 50
-    bar [31, 27, 25.8, 12.2, 2, 2]
-```
-
-```mermaid
-xychart-beta
-    title "Số lượng commit (non-merge) theo thành viên"
-    x-axis ["Nguyễn Hữu Lâm", "Trần Tấn Sang", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Minh Hải", "Nguyễn Huyền Diệu"]
-    y-axis "Commit" 0 --> 14
-    bar [14, 7, 7, 3, 1, 1]
+pie showData
+    title Tỷ lệ đóng góp thực (%) trong project
+    "Nguyễn Hữu Lâm" : 31.0
+    "Trần Tấn Sang" : 27.0
+    "Nguyễn Trung Kiên" : 25.8
+    "Nguyễn Quốc Vượng" : 12.2
+    "Nguyễn Minh Hải" : 2.0
+    "Nguyễn Huyền Diệu" : 2.0
 ```
 <!-- CONTRIBUTORS:END -->
 
