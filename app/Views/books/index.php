@@ -21,7 +21,6 @@ $sortOptions = SearchHistoryModel::SORT_LABELS;
         <p class="muted tabular">Tìm thấy <?= Helpers::e($result['total']) ?> đầu sách phù hợp.</p>
     </div>
     <div class="actions">
-        <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('book-scan')) ?>">Quét mã sách</a>
         <?php if ($isLoggedIn): ?>
             <a class="btn btn-primary" href="<?= Helpers::e(Helpers::url('book-form')) ?>">+ Thêm sách mới</a>
         <?php endif; ?>

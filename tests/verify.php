@@ -23,7 +23,7 @@ $rii = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($rootDir, Fi
 foreach ($rii as $file) {
     if ($file->isFile() && $file->getExtension() === 'php') {
         $path = $file->getPathname();
-        if (str_contains($path, DIRECTORY_SEPARATOR . '.git' . DIRECTORY_SEPARATOR)) {
+        if (str_contains($path, DIRECTORY_SEPARATOR . '.git' . DIRECTORY_SEPARATOR)) { 
             continue;
         }
         $out = [];
