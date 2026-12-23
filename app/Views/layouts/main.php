@@ -97,7 +97,6 @@ $isAccountActive = in_array($activeRoute ?? '', ['change-password', 'login', 're
         </nav>
 
         <div class="auth-box">
-            <button type="button" class="btn btn-ghost btn-sm theme-toggle" id="theme-toggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối">🌙 Tối</button>
             <?php if ($currentUser !== null): ?>
                 <div class="nav-dropdown" data-dropdown>
                     <button type="button" class="nav-link nav-dropdown-toggle account-toggle <?= $isAccountActive ? 'is-active' : '' ?>" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">
