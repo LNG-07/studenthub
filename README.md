@@ -24,26 +24,26 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
 
 <!-- CONTRIBUTORS:START -->
 ### Bảng & biểu đồ đóng góp thực trong project (không tính theo số dòng)
-*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-23 16:44 (UTC+7)** · Tổng: **38 commit mã nguồn** (non-merge, bỏ qua commit chỉ sửa `docs:`/`chore:`/`README.md`/script thống kê) · Tỷ lệ đóng góp = **40% commit + 35% số file + 25% độ phủ module** (module chỉ tính khi còn giữ ≥10% mã nguồn hiện tại trong module đó) · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
+*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-23 16:53 (UTC+7)** · Tổng: **39 commit mã nguồn** (non-merge, bỏ qua commit chỉ sửa `docs:`/`chore:`/`README.md`/script thống kê) · Tỷ lệ đóng góp = **40% commit + 35% số file + 25% độ phủ module** (module chỉ tính khi còn giữ ≥10% mã nguồn hiện tại trong module đó) · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
 
 | Thành viên | GitHub | Commit | File | Module | Đóng góp thực | Ngôn ngữ phụ trách |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| Nguyễn Hữu Lâm | `@LNG-07` | 15 | 38 | 4 | `29.1%` `███░░░░░░░` | PHP, CSS, Apache, JavaScript |
-| Trần Tấn Sang | `@sagntran` | 7 | 37 | 9 | `25.3%` `███░░░░░░░` | PHP, CSS, JavaScript, Apache |
-| Nguyễn Trung Kiên | `@nguyentrungkienatt-coder` | 7 | 36 | 8 | `24.1%` `██░░░░░░░░` | PHP, CSS, JavaScript, SQL |
-| Nguyễn Quốc Vượng | `@Nguyen Quoc Vuong` | 3 | 14 | 5 | `11.5%` `█░░░░░░░░░` | PHP, CSS |
-| Nguyễn Huyền Diệu | `@NguyenHuyenDieu31` | 3 | 8 | 0 | `5.2%` `█░░░░░░░░░` | PHP |
-| Nguyễn Minh Hải | `@Nguyen Minh Hai` | 3 | 7 | 0 | `4.9%` `░░░░░░░░░░` | PHP, SQL, JavaScript |
+| Nguyễn Hữu Lâm | `@LNG-07` | 15 | 38 | 4 | `28.5%` `███░░░░░░░` | PHP, CSS, Apache, JavaScript |
+| Trần Tấn Sang | `@sagntran` | 7 | 37 | 9 | `24.9%` `██░░░░░░░░` | PHP, CSS, JavaScript, Apache |
+| Nguyễn Trung Kiên | `@nguyentrungkienatt-coder` | 7 | 36 | 8 | `23.7%` `██░░░░░░░░` | PHP, CSS, JavaScript, SQL |
+| Nguyễn Quốc Vượng | `@Nguyen Quoc Vuong` | 3 | 14 | 5 | `11.3%` `█░░░░░░░░░` | PHP, CSS |
+| Nguyễn Huyền Diệu | `@NguyenHuyenDieu31` | 4 | 11 | 0 | `6.8%` `█░░░░░░░░░` | PHP, CSS |
+| Nguyễn Minh Hải | `@Nguyen Minh Hai` | 3 | 7 | 0 | `4.8%` `░░░░░░░░░░` | PHP, SQL, JavaScript |
 
 ```mermaid
 pie showData
     title Tỷ lệ đóng góp thực (%) trong project
-    "Nguyễn Hữu Lâm" : 29.1
-    "Trần Tấn Sang" : 25.3
-    "Nguyễn Trung Kiên" : 24.1
-    "Nguyễn Quốc Vượng" : 11.5
-    "Nguyễn Huyền Diệu" : 5.2
-    "Nguyễn Minh Hải" : 4.9
+    "Nguyễn Hữu Lâm" : 28.5
+    "Trần Tấn Sang" : 24.9
+    "Nguyễn Trung Kiên" : 23.7
+    "Nguyễn Quốc Vượng" : 11.3
+    "Nguyễn Huyền Diệu" : 6.8
+    "Nguyễn Minh Hải" : 4.8
 ```
 <!-- CONTRIBUTORS:END -->
 
