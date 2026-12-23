@@ -18,7 +18,7 @@ function check(bool $cond, string $message): void
     }
 }
 
-// 1. Pre-flight: PHP syntax lint toàn bộ file .php trong dự án
+// 1. Pre-flight: dùng PHP_BINARY (tự lấy đúng đường dẫn php.exe/php trên Windows & Linux) + `php -l` để lint toàn bộ file .php
 $rii = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($rootDir, FilesystemIterator::SKIP_DOTS));
 foreach ($rii as $file) {
     if ($file->isFile() && $file->getExtension() === 'php') {
@@ -28,6 +28,7 @@ foreach ($rii as $file) {
         }
         $out = [];
         $code = 0;
+        // escapeshellarg() bảo vệ khi đường dẫn chứa dấu cách hoặc ký tự đặc biệt
         exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($path) . ' 2>&1', $out, $code);
         check($code === 0, 'Syntax error in ' . $path . ': ' . implode(' | ', $out));
     }
