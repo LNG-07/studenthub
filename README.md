@@ -19,36 +19,36 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
   - Rà soát và sửa lỗi logic ở `MemberController.php`, `LibraryRules.php` và `LoanModel.php`.
 - **Nguyễn Minh Hải** — MSSV: `225001989` — **1 commit**
   - Phát triển tự động lọc sách, cải thiện trạng thái trống (empty state) và chọn số sách hiển thị trên mỗi trang (`BookController.php`, `books/index.php`, `theme.js`).
-- **Trần Tấn Sang** (`@sagntran`) — MSSV: `225002032` — **11 commit**
+- **Trần Tấn Sang** (`@sagntran`) — MSSV: `225002032` — **13 commit**
   - Hỗ trợ dựng khung MVC ban đầu, bảo trì mã nguồn, dọn dẹp và thiết lập tự động cập nhật thống kê đóng góp trong `README.md`.
 
 <!-- CONTRIBUTORS:START -->
-### Bảng & biểu đồ mức độ đóng góp (tự động cập nhật từ lịch sử Git)
-*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-23 15:45 (UTC+7)** · Tổng: **41 commit** (non-merge), **14.633 dòng thêm** · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
+### Bảng & biểu đồ đóng góp thực trong project (tự động cập nhật từ lịch sử Git)
+*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-23 15:51 (UTC+7)** · Tổng: **42 commit** (non-merge) · Tỷ lệ đóng góp thực được tính theo mã nguồn hiện còn trong `HEAD` (`git blame -w`, không tính `README.md`) · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
 
-| Thành viên | GitHub | Commit | Dòng thêm / xóa | Đóng góp dòng | Ngôn ngữ sử dụng (số dòng) |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| Nguyễn Hữu Lâm | `@LNG-07` | 14 (34.1%) | `+2.433` / `-606` | `16.6%` `██░░░░░░░░` | PHP (1.604), CSS (953), JavaScript (346), Apache (42) |
-| Trần Tấn Sang | `@sagntran` | 12 (29.3%) | `+5.495` / `-736` | `37.6%` `████░░░░░░` | PHP (4.542), CSS (1.122), Markdown (195), JavaScript (183) |
-| Nguyễn Trung Kiên | `@nguyentrungkienatt-coder` | 8 (19.5%) | `+5.024` / `-182` | `34.3%` `███░░░░░░░` | PHP (2.161), CSS (1.748), JavaScript (1.247), YAML (31) |
-| Nguyễn Quốc Vượng | `@Nguyen Quoc Vuong` | 4 (9.8%) | `+1.627` / `-4` | `11.1%` `█░░░░░░░░░` | PHP (1.352), CSS (267), Markdown (12) |
-| Nguyễn Huyền Diệu | `@NguyenHuyenDieu31` | 2 (4.9%) | `+9` / `-4` | `0.1%` `░░░░░░░░░░` | PHP (13) |
-| Nguyễn Minh Hải | `@Nguyen Minh Hai` | 1 (2.4%) | `+45` / `-5` | `0.3%` `░░░░░░░░░░` | PHP (35), JavaScript (15) |
+| Thành viên | GitHub | Commit | Đóng góp thực | Ngôn ngữ phụ trách |
+| :--- | :--- | :---: | :--- | :--- |
+| Trần Tấn Sang | `@sagntran` | 13 (31.0%) | `38.3%` `████░░░░░░` | PHP, CSS, SQL, JavaScript |
+| Nguyễn Trung Kiên | `@nguyentrungkienatt-coder` | 8 (19.0%) | `37.0%` `████░░░░░░` | PHP, CSS, JavaScript, YAML |
+| Nguyễn Quốc Vượng | `@Nguyen Quoc Vuong` | 4 (9.5%) | `12.2%` `█░░░░░░░░░` | PHP, CSS |
+| Nguyễn Hữu Lâm | `@LNG-07` | 14 (33.3%) | `12.1%` `█░░░░░░░░░` | PHP, CSS, JavaScript, Apache |
+| Nguyễn Minh Hải | `@Nguyen Minh Hai` | 1 (2.4%) | `0.3%` `░░░░░░░░░░` | PHP, JavaScript |
+| Nguyễn Huyền Diệu | `@NguyenHuyenDieu31` | 2 (4.8%) | `0.1%` `░░░░░░░░░░` | PHP |
 
 ```mermaid
 xychart-beta
-    title "Số dòng mã đóng góp (+dòng) theo thành viên"
-    x-axis ["Nguyễn Hữu Lâm", "Trần Tấn Sang", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Huyền Diệu", "Nguyễn Minh Hải"]
-    y-axis "Dòng thêm" 0 --> 5495
-    bar [2433, 5495, 5024, 1627, 9, 45]
+    title "Tỷ lệ đóng góp thực (%) trong project hiện tại"
+    x-axis ["Trần Tấn Sang", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Hữu Lâm", "Nguyễn Minh Hải", "Nguyễn Huyền Diệu"]
+    y-axis "Phần trăm (%)" 0 --> 100
+    bar [38.3, 37, 12.2, 12.1, 0.3, 0.1]
 ```
 
 ```mermaid
 xychart-beta
     title "Số lượng commit (non-merge) theo thành viên"
-    x-axis ["Nguyễn Hữu Lâm", "Trần Tấn Sang", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Huyền Diệu", "Nguyễn Minh Hải"]
+    x-axis ["Trần Tấn Sang", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Hữu Lâm", "Nguyễn Minh Hải", "Nguyễn Huyền Diệu"]
     y-axis "Commit" 0 --> 14
-    bar [14, 12, 8, 4, 2, 1]
+    bar [13, 8, 4, 14, 1, 2]
 ```
 <!-- CONTRIBUTORS:END -->
 

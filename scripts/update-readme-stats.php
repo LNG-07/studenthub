@@ -101,128 +101,141 @@ foreach ($roster as $idx => $member) {
         'mssv' => $member['mssv'],
         'github' => $member['github'],
         'commits' => 0,
-        'added' => 0,
-        'deleted' => 0,
+        'surviving' => 0,
         'langs' => [],
     ];
 }
 
-// Thu thập git log --no-merges
-$cmd = 'git -C ' . escapeshellarg($rootDir) . ' log --no-merges --format="COMMIT:%aN|%aE|%s" --numstat HEAD 2>&1';
-$lines = [];
+// 1. Thu thập số commit (non-merge, bỏ qua commit tự động của bot)
+$cmd = 'git -C ' . escapeshellarg($rootDir) . ' log --no-merges --format="%aN|%aE|%s" HEAD 2>&1';
+$logLines = [];
 $exitCode = 0;
-exec($cmd, $lines, $exitCode);
+exec($cmd, $logLines, $exitCode);
 if ($exitCode !== 0) {
-    fwrite(STDERR, "Không thể đọc git log: " . implode("\n", $lines) . "\n");
+    fwrite(STDERR, "Không thể đọc git log: " . implode("\n", $logLines) . "\n");
     exit(1);
 }
 
-$currentIdx = null;
-$ignoreCurrent = false;
-foreach ($lines as $rawLine) {
+foreach ($logLines as $rawLine) {
     $line = trim($rawLine);
     if ($line === '') {
         continue;
     }
-    if (str_starts_with($line, 'COMMIT:')) {
-        $parts = explode('|', substr($line, 7), 3);
-        $aName = $parts[0] ?? '';
-        $aEmail = $parts[1] ?? '';
-        $subject = $parts[2] ?? '';
+    $parts = explode('|', $line, 3);
+    $aName = $parts[0] ?? '';
+    $aEmail = $parts[1] ?? '';
+    $subject = $parts[2] ?? '';
 
-        // Bỏ qua commit tự động của GitHub Actions bot để không làm sai lệch thống kê
-        if (str_contains(strtolower($aName), 'github-actions') || str_starts_with($subject, 'chore: update contributor stats')) {
-            $ignoreCurrent = true;
-            $currentIdx = null;
-            continue;
-        }
-
-        $ignoreCurrent = false;
-        $currentIdx = matchRosterIndex($aName, $aEmail, $roster);
-        if ($currentIdx !== null) {
-            $stats[$currentIdx]['commits']++;
-        }
+    if (str_contains(strtolower($aName), 'github-actions') || str_starts_with($subject, 'chore: update contributor stats')) {
         continue;
     }
 
-    if ($ignoreCurrent || $currentIdx === null) {
-        continue;
-    }
-
-    if (preg_match('/^(\d+|-)\t(\d+|-)\t(.+)$/', $line, $m)) {
-        $add = $m[1] === '-' ? 0 : (int) $m[1];
-        $del = $m[2] === '-' ? 0 : (int) $m[2];
-        $filePath = $m[3];
-        $lang = detectLanguage($filePath);
-
-        $stats[$currentIdx]['added'] += $add;
-        $stats[$currentIdx]['deleted'] += $del;
-        $stats[$currentIdx]['langs'][$lang] = ($stats[$currentIdx]['langs'][$lang] ?? 0) + $add + $del;
+    $idx = matchRosterIndex($aName, $aEmail, $roster);
+    if ($idx !== null) {
+        $stats[$idx]['commits']++;
     }
 }
 
-// Sắp xếp theo số commit giảm dần, sau đó theo tổng dòng thêm giảm dần
+// 2. Thu thập đóng góp thực còn tồn tại trong mã nguồn hiện tại qua git blame
+$fileLines = [];
+$lsCode = 0;
+exec('git -C ' . escapeshellarg($rootDir) . ' ls-files 2>&1', $fileLines, $lsCode);
+if ($lsCode !== 0) {
+    fwrite(STDERR, "Không thể liệt kê file git: " . implode("\n", $fileLines) . "\n");
+    exit(1);
+}
+
+foreach ($fileLines as $rawFile) {
+    $relFile = trim($rawFile);
+    if ($relFile === '' || $relFile === 'README.md' || str_ends_with($relFile, '.gitkeep')) {
+        continue;
+    }
+    $lang = detectLanguage($relFile);
+    $blameLines = [];
+    $blameCode = 0;
+    exec('git -C ' . escapeshellarg($rootDir) . ' blame --line-porcelain -w ' . escapeshellarg($relFile) . ' 2>&1', $blameLines, $blameCode);
+    if ($blameCode !== 0) {
+        continue;
+    }
+
+    $authorName = '';
+    $authorEmail = '';
+    foreach ($blameLines as $bl) {
+        if (str_starts_with($bl, 'author ')) {
+            $authorName = substr($bl, 7);
+        } elseif (str_starts_with($bl, 'author-mail ')) {
+            $authorEmail = trim(substr($bl, 12), " <>\r\n");
+            if (str_contains(strtolower($authorName), 'github-actions') || str_contains(strtolower($authorEmail), 'github-actions')) {
+                continue;
+            }
+            $idx = matchRosterIndex($authorName, $authorEmail, $roster);
+            if ($idx !== null) {
+                $stats[$idx]['surviving']++;
+                $stats[$idx]['langs'][$lang] = ($stats[$idx]['langs'][$lang] ?? 0) + 1;
+            }
+        }
+    }
+}
+
+// Sắp xếp theo tỷ lệ đóng góp thực giảm dần, sau đó theo số commit giảm dần
 usort($stats, static function (array $a, array $b): int {
-    return ($b['commits'] <=> $a['commits']) ?: ($b['added'] <=> $a['added']);
+    return ($b['surviving'] <=> $a['surviving']) ?: ($b['commits'] <=> $a['commits']);
 });
 
 $totalCommits = array_sum(array_column($stats, 'commits'));
-$totalAdded = array_sum(array_column($stats, 'added'));
+$totalSurviving = array_sum(array_column($stats, 'surviving'));
 
 $rows = [];
 $chartLabels = [];
-$chartLines = [];
+$chartPct = [];
 $chartCommits = [];
 
 foreach ($stats as $s) {
-    $linePct = $totalAdded > 0 ? ($s['added'] / $totalAdded * 100.0) : 0.0;
+    $sharePct = $totalSurviving > 0 ? ($s['surviving'] / $totalSurviving * 100.0) : 0.0;
     $commitPct = $totalCommits > 0 ? ($s['commits'] / $totalCommits * 100.0) : 0.0;
 
     arsort($s['langs']);
     $langParts = [];
-    foreach (array_slice($s['langs'], 0, 4, true) as $langName => $langChanged) {
-        if ($langChanged > 0) {
-            $langParts[] = $langName . ' (' . number_format($langChanged, 0, ',', '.') . ')';
+    foreach (array_slice($s['langs'], 0, 4, true) as $langName => $langLines) {
+        if ($langLines > 0) {
+            $langParts[] = $langName;
         }
     }
     $langStr = !empty($langParts) ? implode(', ', $langParts) : '—';
     $ghCell = $s['github'] !== '—' ? '`@' . $s['github'] . '`' : '—';
-    $bar = progressBar($linePct);
+    $bar = progressBar($sharePct);
 
     $rows[] = sprintf(
-        '| %s | %s | %d (%.1f%%) | `+%s` / `-%s` | `%.1f%%` `%s` | %s |',
+        '| %s | %s | %d (%.1f%%) | `%.1f%%` `%s` | %s |',
         $s['name'],
         $ghCell,
         $s['commits'],
         $commitPct,
-        number_format($s['added'], 0, ',', '.'),
-        number_format($s['deleted'], 0, ',', '.'),
-        $linePct,
+        $sharePct,
         $bar,
         $langStr
     );
 
     $chartLabels[] = '"' . $s['name'] . '"';
-    $chartLines[] = $s['added'];
+    $chartPct[] = round($sharePct, 1);
     $chartCommits[] = $s['commits'];
 }
 
-$maxLines = max(10, ...$chartLines);
 $maxCommits = max(2, ...$chartCommits);
 $updatedAt = gmdate('Y-m-d H:i', time() + 7 * 3600) . ' (UTC+7)';
 
 $block = "<!-- CONTRIBUTORS:START -->\n"
-    . "### Bảng & biểu đồ mức độ đóng góp (tự động cập nhật từ lịch sử Git)\n"
-    . "*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **{$updatedAt}** · Tổng: **{$totalCommits} commit** (non-merge), **" . number_format($totalAdded, 0, ',', '.') . " dòng thêm** · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*\n\n"
-    . "| Thành viên | GitHub | Commit | Dòng thêm / xóa | Đóng góp dòng | Ngôn ngữ sử dụng (số dòng) |\n"
-    . "| :--- | :--- | :---: | :---: | :--- | :--- |\n"
+    . "### Bảng & biểu đồ đóng góp thực trong project (tự động cập nhật từ lịch sử Git)\n"
+    . "*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **{$updatedAt}** · Tổng: **{$totalCommits} commit** (non-merge) · Tỷ lệ đóng góp thực được tính theo mã nguồn hiện còn trong `HEAD` (`git blame -w`, không tính `README.md`) · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*\n\n"
+    . "| Thành viên | GitHub | Commit | Đóng góp thực | Ngôn ngữ phụ trách |\n"
+    . "| :--- | :--- | :---: | :--- | :--- |\n"
     . implode("\n", $rows) . "\n\n"
     . "```mermaid\n"
     . "xychart-beta\n"
-    . "    title \"Số dòng mã đóng góp (+dòng) theo thành viên\"\n"
+    . "    title \"Tỷ lệ đóng góp thực (%) trong project hiện tại\"\n"
     . "    x-axis [" . implode(', ', $chartLabels) . "]\n"
-    . "    y-axis \"Dòng thêm\" 0 --> {$maxLines}\n"
-    . "    bar [" . implode(', ', $chartLines) . "]\n"
+    . "    y-axis \"Phần trăm (%)\" 0 --> 100\n"
+    . "    bar [" . implode(', ', $chartPct) . "]\n"
     . "```\n\n"
     . "```mermaid\n"
     . "xychart-beta\n"
