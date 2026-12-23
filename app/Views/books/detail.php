@@ -51,11 +51,14 @@ $total = (int) $book['total_copies'];
 <section class="card">
     <div class="book-detail-grid">
         <div>
-            <?php if (!empty($book['cover_image'])): ?>
-                <img class="book-cover-lg" src="<?= Helpers::e(Helpers::url('cover', ['file' => $book['cover_image']])) ?>" alt="Bìa <?= Helpers::e($book['title']) ?>">
-            <?php else: ?>
-                <div class="book-cover-lg-placeholder" aria-hidden="true">CHƯA CÓ ẢNH BÌA</div>
-            <?php endif; ?>
+            <figure class="book-cover-figure book-cover-figure-lg">
+                <?php if (!empty($book['cover_image'])): ?>
+                    <img class="book-cover-lg" src="<?= Helpers::e(Helpers::url('cover', ['file' => $book['cover_image']])) ?>" alt="Bìa <?= Helpers::e($book['title']) ?>">
+                <?php else: ?>
+                    <div class="book-cover-lg-placeholder" aria-hidden="true">CHƯA CÓ ẢNH BÌA</div>
+                <?php endif; ?>
+                <figcaption class="book-cover-caption">Loại sách: <?= Helpers::e($book['category_name']) ?></figcaption>
+            </figure>
         </div>
         <div>
             <span class="badge <?= $avail > 0 ? 'badge-ok' : 'badge-danger' ?> tabular">

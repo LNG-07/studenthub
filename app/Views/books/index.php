@@ -179,11 +179,14 @@ $sortOptions = SearchHistoryModel::SORT_LABELS;
                     <?php foreach ($items as $book): ?>
                         <tr>
                             <td class="cover-cell">
-                                <?php if (!empty($book['cover_image'])): ?>
-                                    <img class="book-thumb" src="<?= Helpers::e(Helpers::url('cover', ['file' => $book['cover_image']])) ?>" alt="Bìa <?= Helpers::e($book['title']) ?>">
-                                <?php else: ?>
-                                    <div class="book-thumb-placeholder" aria-hidden="true">SÁCH</div>
-                                <?php endif; ?>
+                                <figure class="book-cover-figure">
+                                    <?php if (!empty($book['cover_image'])): ?>
+                                        <img class="book-thumb" src="<?= Helpers::e(Helpers::url('cover', ['file' => $book['cover_image']])) ?>" alt="Bìa <?= Helpers::e($book['title']) ?>">
+                                    <?php else: ?>
+                                        <div class="book-thumb-placeholder" aria-hidden="true">SÁCH</div>
+                                    <?php endif; ?>
+                                    <figcaption class="book-cover-caption" title="<?= Helpers::e($book['category_name']) ?>"><?= Helpers::e($book['category_name']) ?></figcaption>
+                                </figure>
                             </td>
                             <td>
                                 <strong><a class="book-title-link" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $book['id']])) ?>"><?= Helpers::e($book['title']) ?></a></strong>

@@ -74,6 +74,7 @@ $today = date('Y-m-d');
             <table class="table">
                 <thead>
                     <tr>
+                        <th>Ảnh &amp; Loại sách</th>
                         <th>Mã phiếu</th>
                         <th>Sách</th>
                         <th>Ngày mượn</th>
@@ -91,8 +92,24 @@ $today = date('Y-m-d');
                         $displayFine = $isBorrowed ? ($overdueDays * LibraryRules::DAILY_FINE_VND) : (int) $item['fine_amount'];
                         ?>
                         <tr>
+                            <td class="cover-cell">
+                                <figure class="book-cover-figure">
+                                    <?php if (!empty($item['cover_image'])): ?>
+                                        <img class="book-thumb" src="<?= Helpers::e(Helpers::url('cover', ['file' => $item['cover_image']])) ?>" alt="Bìa <?= Helpers::e($item['book_title']) ?>">
+                                    <?php else: ?>
+                                        <div class="book-thumb-placeholder" aria-hidden="true">SÁCH</div>
+                                    <?php endif; ?>
+                                    <figcaption class="book-cover-caption" title="<?= Helpers::e($item['category_name'] ?? '') ?>"><?= Helpers::e($item['category_name'] ?? 'Chưa phân loại') ?></figcaption>
+                                </figure>
+                            </td>
                             <td class="mono"><?= Helpers::e($item['loan_code']) ?></td>
-                            <td><?= Helpers::e($item['book_title']) ?></td>
+                            <td>
+                                <?php if (!empty($item['book_id'])): ?>
+                                    <a class="book-title-link" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $item['book_id']])) ?>"><?= Helpers::e($item['book_title']) ?></a>
+                                <?php else: ?>
+                                    <?= Helpers::e($item['book_title']) ?>
+                                <?php endif; ?>
+                            </td>
                             <td class="tabular"><?= Helpers::e(Helpers::formatDate((string) $item['loan_date'])) ?></td>
                             <td class="tabular"><?= Helpers::e(Helpers::formatDate((string) $item['due_date'])) ?></td>
                             <td class="tabular"><?= Helpers::e(Helpers::formatDate($item['return_date'])) ?></td>

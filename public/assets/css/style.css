@@ -967,7 +967,38 @@ textarea:focus {
 
 /* Book Covers */
 .cover-cell {
-    width: 54px;
+    width: 96px;
+    vertical-align: top;
+}
+
+.book-cover-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    text-align: center;
+}
+
+.book-cover-caption {
+    font-size: 0.72rem;
+    line-height: 1.25;
+    color: var(--text-muted);
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 8px;
+    max-width: 92px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.book-cover-figure-lg .book-cover-caption {
+    font-size: 0.82rem;
+    padding: 4px 12px;
+    max-width: 100%;
+    white-space: normal;
 }
 
 .book-thumb {

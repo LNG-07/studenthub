@@ -63,9 +63,11 @@ final class LoanModel
     public function listByMember(int $memberId): array
     {
         $sql = 'SELECT l.id, l.loan_code, l.loan_date, l.due_date, l.return_date, l.status, l.fine_amount,
-                       b.title AS book_title, b.isbn AS book_isbn
+                       b.id AS book_id, b.title AS book_title, b.isbn AS book_isbn, b.cover_image,
+                       c.name AS category_name
                 FROM loans l
                 INNER JOIN books b ON b.id = l.book_id
+                INNER JOIN categories c ON c.id = b.category_id
                 WHERE l.member_id = :member_id
                 ORDER BY l.id DESC';
         $stmt = $this->pdo->prepare($sql);
