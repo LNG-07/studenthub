@@ -52,7 +52,6 @@ try {
         'dashboard' => (new DashboardController($pdo))->index(),
         'books' => (new BookController($pdo))->index(),
         'book-detail' => (new BookController($pdo))->detail(),
-        'book-scan' => (new BookController($pdo))->scan(),
         'book-form' => (new BookController($pdo))->form(),
         'book-save' => (new BookController($pdo))->save(),
         'book-delete' => (new BookController($pdo))->delete(),

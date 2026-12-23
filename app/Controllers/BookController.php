@@ -133,6 +133,7 @@ final class BookController extends BaseController
         ], (string) $book['title'] . ' — Thư viện mini');
     }
 
+<<<<<<< Updated upstream
 
     public function scan(): void
     {
@@ -158,6 +159,8 @@ final class BookController extends BaseController
         ], 'Quét mã sách — Thư viện mini');
     }
 
+=======
+>>>>>>> Stashed changes
     public function form(): void
     {
         Auth::requireLogin();
