@@ -1189,51 +1189,10 @@ textarea:focus {
 }
 
 
-/* Barcode & Book Scan */
-.barcode-box {
-    margin-top: 18px;
-    padding: 14px;
-    border: 1px dashed var(--border);
-    border-radius: 8px;
-    background: var(--bg-inset);
-}
-
-.barcode-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 10px;
-}
-
-.barcode-preview {
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px;
-    display: inline-block;
-    max-width: 100%;
-}
-
 .barcode-svg {
     display: block;
     max-width: 100%;
     height: 76px;
-}
-
-.code-grid {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 16px;
-}
-
-.qr-card,
-.barcode-card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
 }
 
 .qr-svg {

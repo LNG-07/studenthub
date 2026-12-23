@@ -2,10 +2,8 @@
 declare(strict_types=1);
 
 use App\Core\Auth;
-use App\Core\BarcodeSvg;
 use App\Core\Helpers;
 use App\Core\LibraryRules;
-use App\Core\QrCodeSvg;
 
 $isLoggedIn = Auth::check();
 $inBasket = $inBasket ?? false;
@@ -74,49 +72,6 @@ $total = (int) $book['total_copies'];
 
             <h2>Mô tả nội dung</h2>
             <p class="muted"><?= !empty($book['description']) ? nl2br(Helpers::e($book['description'])) : 'Chưa có mô tả cho đầu sách này.' ?></p>
-
-            <?php
-            $barcodeMarkup = BarcodeSvg::renderCode128((string) $book['isbn']);
-            $qrLines = [
-                'Sách: ' . (string) $book['title'],
-                'Tác giả: ' . (string) $book['author'],
-                'Thể loại: ' . (string) $book['category_name'],
-                'ISBN: ' . (string) $book['isbn'],
-                'NXB: ' . (string) ($book['publisher'] ?? '—') . ' (' . (string) ($book['publish_year'] ?? '—') . ')',
-                'Vị trí: ' . (string) ($book['shelf_location'] ?? '—'),
-                'Tình trạng: ' . ($avail > 0 ? "Sẵn sàng {$avail}/{$total} bản" : "Đã mượn hết (0/{$total} bản)"),
-            ];
-            if (!empty($book['description'])) {
-                $desc = trim((string) $book['description']);
-                if (strlen($desc) > 160) {
-                    $desc = substr($desc, 0, 157) . '...';
-                }
-                $qrLines[] = 'Mô tả: ' . $desc;
-            }
-            $qrMarkup = QrCodeSvg::render(implode("\n", $qrLines), 4, 3);
-            ?>
-            <?php if ($barcodeMarkup !== '' || $qrMarkup !== ''): ?>
-                <div class="barcode-box">
-                    <div class="barcode-head">
-                        <span class="muted small">Nhãn dán bìa sách (Quét QR bằng điện thoại để xem thông tin sách)</span>
-                        <button type="button" class="btn btn-sm btn-secondary no-print" data-print-trigger>In nhãn sách</button>
-                    </div>
-                    <div class="code-grid">
-                        <?php if ($qrMarkup !== ''): ?>
-                            <div class="qr-card">
-                                <div class="barcode-preview"><?= $qrMarkup ?></div>
-                                <span class="muted small">QR Code thông tin sách</span>
-                            </div>
-                        <?php endif; ?>
-                        <?php if ($barcodeMarkup !== ''): ?>
-                            <div class="barcode-card">
-                                <div class="barcode-preview"><?= $barcodeMarkup ?></div>
-                                <span class="muted small">Mã vạch ISBN (Code 128)</span>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            <?php endif; ?>
         </div>
     </div>
 </section>
