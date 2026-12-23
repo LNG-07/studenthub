@@ -19,28 +19,28 @@ Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống
   - Rà soát và sửa lỗi logic ở `MemberController.php`, `LibraryRules.php` và `LoanModel.php`.
 - **Nguyễn Minh Hải** — MSSV: `225001989` — **1 commit**
   - Phát triển tự động lọc sách, cải thiện trạng thái trống (empty state) và chọn số sách hiển thị trên mỗi trang (`BookController.php`, `books/index.php`, `theme.js`).
-- **Trần Tấn Sang** (`@sagntran`) — MSSV: `225002032` — **14 commit**
+- **Trần Tấn Sang** (`@sagntran`) — MSSV: `225002032` — **17 commit**
   - Hỗ trợ dựng khung MVC ban đầu, bảo trì mã nguồn, dọn dẹp và thiết lập tự động cập nhật thống kê đóng góp trong `README.md`.
 
 <!-- CONTRIBUTORS:START -->
 ### Bảng & biểu đồ đóng góp thực trong project (không tính theo số dòng)
-*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-23 15:59 (UTC+7)** · Tổng: **46 commit** (non-merge) · Tỷ lệ đóng góp = **40% commit + 35% số file + 25% độ phủ module** · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
+*Cập nhật tự động qua GitHub Actions khi push lên `main` — Lần cuối: **2026-12-23 16:00 (UTC+7)** · Tổng: **46 commit** (non-merge) · Tỷ lệ đóng góp = **40% commit + 35% số file + 25% độ phủ module** (module chỉ được tính khi còn giữ ≥10% mã nguồn hiện tại trong module đó) · Xem thêm tại [GitHub Contributors](https://github.com/LNG-07/studenthub/graphs/contributors).*
 
 | Thành viên | GitHub | Commit | File | Module | Đóng góp thực | Ngôn ngữ phụ trách |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| Trần Tấn Sang | `@sagntran` | 17 | 41 | 11 | `30.8%` `███░░░░░░░` | PHP, Markdown, CSS, JavaScript |
-| Nguyễn Hữu Lâm | `@LNG-07` | 14 | 42 | 9 | `27.3%` `███░░░░░░░` | PHP, CSS, Apache, JavaScript |
-| Nguyễn Trung Kiên | `@nguyentrungkienatt-coder` | 8 | 38 | 11 | `22.2%` `██░░░░░░░░` | PHP, CSS, JavaScript, SQL |
-| Nguyễn Quốc Vượng | `@Nguyen Quoc Vuong` | 4 | 15 | 8 | `11.5%` `█░░░░░░░░░` | PHP, Markdown, CSS |
-| Nguyễn Huyền Diệu | `@NguyenHuyenDieu31` | 2 | 4 | 4 | `4.9%` `░░░░░░░░░░` | PHP, Khác |
-| Nguyễn Minh Hải | `@Nguyen Minh Hai` | 1 | 3 | 3 | `3.2%` `░░░░░░░░░░` | PHP, JavaScript |
+| Trần Tấn Sang | `@sagntran` | 17 | 41 | 11 | `34.6%` `███░░░░░░░` | PHP, Markdown, CSS, JavaScript |
+| Nguyễn Hữu Lâm | `@LNG-07` | 14 | 42 | 4 | `26.0%` `███░░░░░░░` | PHP, CSS, Apache, JavaScript |
+| Nguyễn Trung Kiên | `@nguyentrungkienatt-coder` | 8 | 38 | 8 | `23.4%` `██░░░░░░░░` | PHP, CSS, JavaScript, SQL |
+| Nguyễn Quốc Vượng | `@Nguyen Quoc Vuong` | 4 | 15 | 5 | `11.6%` `█░░░░░░░░░` | PHP, Markdown, CSS |
+| Nguyễn Huyền Diệu | `@NguyenHuyenDieu31` | 2 | 4 | 0 | `2.7%` `░░░░░░░░░░` | PHP, Khác |
+| Nguyễn Minh Hải | `@Nguyen Minh Hai` | 1 | 3 | 0 | `1.6%` `░░░░░░░░░░` | PHP, JavaScript |
 
 ```mermaid
 xychart-beta
     title "Tỷ lệ đóng góp thực (%) theo commit, file và module"
     x-axis ["Trần Tấn Sang", "Nguyễn Hữu Lâm", "Nguyễn Trung Kiên", "Nguyễn Quốc Vượng", "Nguyễn Huyền Diệu", "Nguyễn Minh Hải"]
     y-axis "Phần trăm (%)" 0 --> 50
-    bar [30.8, 27.3, 22.2, 11.5, 4.9, 3.2]
+    bar [34.6, 26, 23.4, 11.6, 2.7, 1.6]
 ```
 
 ```mermaid
