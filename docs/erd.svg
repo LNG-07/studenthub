@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1290 780" width="1290" height="780" role="img" aria-label="ERD Hệ thống quản lý thư viện mini (Nhóm 6)">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 700 20px "Segoe UI", Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 12px "Segoe UI", Arial, sans-serif; fill: #475569; }
+      .tbl { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 8; }
+      .hdr { fill: #1e3a8a; }
+      .hdr-link { fill: #0f766e; }
+      .hdr-txt { font: 700 13px "Segoe UI", Arial, sans-serif; fill: #ffffff; }
+      .col { font: 400 11.5px Consolas, "Courier New", monospace; fill: #1e293b; }
+      .pk { font: 700 11px "Segoe UI", Arial, sans-serif; fill: #b45309; }
+      .fk { font: 700 11px "Segoe UI", Arial, sans-serif; fill: #1d4ed8; }
+      .uk { font: 700 11px "Segoe UI", Arial, sans-serif; fill: #047857; }
+      .rel { fill: none; stroke: #475569; stroke-width: 1.6; }
+      .rel-opt { fill: none; stroke: #64748b; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .card { font: 700 11px "Segoe UI", Arial, sans-serif; fill: #334155; }
+      .legend-box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; rx: 6; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1290" height="780" />
+  <text class="title" x="40" y="34">ERD — Hệ thống quản lý thư viện mini (mini_library · Nhóm 6)</text>
+  <text class="subtitle" x="40" y="52">8 bảng InnoDB (utf8mb4) · Xanh đậm: Bảng thực thể chính · Xanh ngọc: Bảng nghiệp vụ / liên kết</text>
+
+  <!-- Legend -->
+  <rect class="legend-box" x="860" y="14" width="390" height="36" />
+  <text class="pk" x="875" y="36">PK</text><text class="subtitle" x="896" y="36">Khóa chính</text>
+  <text class="fk" x="968" y="36">FK</text><text class="subtitle" x="988" y="36">Khóa ngoại</text>
+  <text class="uk" x="1062" y="36">UK</text><text class="subtitle" x="1084" y="36">UNIQUE</text>
+  <line class="rel-opt" x1="1142" y1="32" x2="1172" y2="32" />
+  <text class="subtitle" x="1178" y="36">FK nullable</text>
+
+  <!-- Relationships (drawn behind tables where needed) -->
+  <!-- 1. categories -> books -->
+  <path class="rel" d="M 290 126 L 370 126" />
+  <text class="card" x="298" y="120">1</text>
+  <text class="card" x="354" y="120">N</text>
+
+  <!-- 2. users -> user_search_history -->
+  <path class="rel" d="M 1145 234 L 1145 460" />
+  <text class="card" x="1152" y="250">1</text>
+  <text class="card" x="1152" y="452">N</text>
+
+  <!-- 3. books -> loans -->
+  <path class="rel" d="M 470 394 L 470 460" />
+  <text class="card" x="476" y="410">1</text>
+  <text class="card" x="476" y="452">N</text>
+
+  <!-- 4. books -> book_reviews -->
+  <path class="rel" d="M 410 394 L 410 416 L 150 416 L 150 460" />
+  <text class="card" x="416" y="410">1</text>
+  <text class="card" x="156" y="452">N</text>
+
+  <!-- 5. books -> reservations -->
+  <path class="rel" d="M 590 394 L 590 416 L 800 416 L 800 460" />
+  <text class="card" x="596" y="410">1</text>
+  <text class="card" x="806" y="452">N</text>
+
+  <!-- 6. members -> reservations -->
+  <path class="rel" d="M 890 254 L 890 460" />
+  <text class="card" x="896" y="270">1</text>
+  <text class="card" x="896" y="452">N</text>
+
+  <!-- 7. members -> loans -->
+  <path class="rel" d="M 800 254 L 800 432 L 570 432 L 570 460" />
+  <text class="card" x="806" y="270">1</text>
+  <text class="card" x="576" y="452">N</text>
+
+  <!-- 8. members -> book_reviews (optional / SET NULL) -->
+  <path class="rel-opt" d="M 760 254 L 760 446 L 230 446 L 230 460" />
+  <text class="card" x="728" y="270">0..1</text>
+  <text class="card" x="236" y="458">N</text>
+
+  <!-- TABLE 1: categories -->
+  <g transform="translate(40,70)">
+    <rect class="tbl" width="250" height="144" />
+    <path class="hdr" d="M0,8 a8,8 0 0 1 8,-8 h234 a8,8 0 0 1 8,8 v26 h-250 z" />
+    <text class="hdr-txt" x="12" y="22">categories</text>
+    <text class="pk" x="12" y="54">PK</text><text class="col" x="40" y="54">id INT UNSIGNED</text>
+    <text class="uk" x="12" y="74">UK</text><text class="col" x="40" y="74">name VARCHAR(100)</text>
+    <text class="uk" x="12" y="94">UK</text><text class="col" x="40" y="94">slug VARCHAR(120)</text>
+    <text class="col" x="40" y="114">description VARCHAR(255)</text>
+    <text class="col" x="40" y="134">created_at TIMESTAMP</text>
+  </g>
+
+  <!-- TABLE 2: books -->
+  <g transform="translate(370,70)">
+    <rect class="tbl" width="280" height="324" />
+    <path class="hdr" d="M0,8 a8,8 0 0 1 8,-8 h264 a8,8 0 0 1 8,8 v26 h-280 z" />
+    <text class="hdr-txt" x="12" y="22">books</text>
+    <text class="pk" x="12" y="54">PK</text><text class="col" x="40" y="54">id INT UNSIGNED</text>
+    <text class="fk" x="12" y="74">FK</text><text class="col" x="40" y="74">category_id INT UNSIGNED</text>
+    <text class="uk" x="12" y="94">UK</text><text class="col" x="40" y="94">isbn VARCHAR(20)</text>
+    <text class="col" x="40" y="114">title VARCHAR(200)</text>
+    <text class="col" x="40" y="134">author VARCHAR(150)</text>
+    <text class="col" x="40" y="154">publisher VARCHAR(150)</text>
+    <text class="col" x="40" y="174">publish_year SMALLINT</text>
+    <text class="col" x="40" y="194">total_copies INT UNSIGNED</text>
+    <text class="col" x="40" y="214">available_copies INT</text>
+    <text class="col" x="40" y="234">shelf_location VARCHAR(50)</text>
+    <text class="col" x="40" y="254">cover_image VARCHAR(255)</text>
+    <text class="col" x="40" y="274">description TEXT</text>
+    <text class="col" x="40" y="294">created_at TIMESTAMP</text>
+    <text class="col" x="40" y="314">updated_at TIMESTAMP</text>
+  </g>
+
+  <!-- TABLE 3: members -->
+  <g transform="translate(730,70)">
+    <rect class="tbl" width="250" height="184" />
+    <path class="hdr" d="M0,8 a8,8 0 0 1 8,-8 h234 a8,8 0 0 1 8,8 v26 h-250 z" />
+    <text class="hdr-txt" x="12" y="22">members</text>
+    <text class="pk" x="12" y="54">PK</text><text class="col" x="40" y="54">id INT UNSIGNED</text>
+    <text class="uk" x="12" y="74">UK</text><text class="col" x="40" y="74">member_code VARCHAR(30)</text>
+    <text class="col" x="40" y="94">full_name VARCHAR(120)</text>
+    <text class="uk" x="12" y="114">UK</text><text class="col" x="40" y="114">email VARCHAR(150)</text>
+    <text class="col" x="40" y="134">phone VARCHAR(20)</text>
+    <text class="col" x="40" y="154">status ENUM('active','locked')</text>
+    <text class="col" x="40" y="174">created_at TIMESTAMP</text>
+  </g>
+
+  <!-- TABLE 4: users -->
+  <g transform="translate(1040,70)">
+    <rect class="tbl" width="210" height="164" />
+    <path class="hdr" d="M0,8 a8,8 0 0 1 8,-8 h194 a8,8 0 0 1 8,8 v26 h-210 z" />
+    <text class="hdr-txt" x="12" y="22">users</text>
+    <text class="pk" x="12" y="54">PK</text><text class="col" x="40" y="54">id INT UNSIGNED</text>
+    <text class="uk" x="12" y="74">UK</text><text class="col" x="40" y="74">username VARCHAR(50)</text>
+    <text class="col" x="40" y="94">password_hash VARCHAR</text>
+    <text class="col" x="40" y="114">full_name VARCHAR(120)</text>
+    <text class="col" x="40" y="134">role ENUM</text>
+    <text class="col" x="40" y="154">created_at TIMESTAMP</text>
+  </g>
+
+  <!-- TABLE 5: book_reviews -->
+  <g transform="translate(40,460)">
+    <rect class="tbl" width="260" height="184" />
+    <path class="hdr-link" d="M0,8 a8,8 0 0 1 8,-8 h244 a8,8 0 0 1 8,8 v26 h-260 z" />
+    <text class="hdr-txt" x="12" y="22">book_reviews</text>
+    <text class="pk" x="12" y="54">PK</text><text class="col" x="40" y="54">id INT UNSIGNED</text>
+    <text class="fk" x="12" y="74">FK</text><text class="col" x="40" y="74">book_id INT UNSIGNED</text>
+    <text class="fk" x="12" y="94">FK</text><text class="col" x="40" y="94">member_id INT NULL</text>
+    <text class="col" x="40" y="114">reviewer_name VARCHAR(120)</text>
+    <text class="col" x="40" y="134">rating TINYINT (1..5)</text>
+    <text class="col" x="40" y="154">comment TEXT</text>
+    <text class="col" x="40" y="174">created_at TIMESTAMP</text>
+  </g>
+
+  <!-- TABLE 6: loans -->
+  <g transform="translate(370,460)">
+    <rect class="tbl" width="280" height="264" />
+    <path class="hdr-link" d="M0,8 a8,8 0 0 1 8,-8 h264 a8,8 0 0 1 8,8 v26 h-280 z" />
+    <text class="hdr-txt" x="12" y="22">loans</text>
+    <text class="pk" x="12" y="54">PK</text><text class="col" x="40" y="54">id INT UNSIGNED</text>
+    <text class="uk" x="12" y="74">UK</text><text class="col" x="40" y="74">loan_code VARCHAR(30)</text>
+    <text class="fk" x="12" y="94">FK</text><text class="col" x="40" y="94">book_id INT UNSIGNED</text>
+    <text class="fk" x="12" y="114">FK</text><text class="col" x="40" y="114">member_id INT UNSIGNED</text>
+    <text class="col" x="40" y="134">loan_date DATE</text>
+    <text class="col" x="40" y="154">due_date DATE</text>
+    <text class="col" x="40" y="174">return_date DATE NULL</text>
+    <text class="col" x="40" y="194">status ENUM('borrowed','returned')</text>
+    <text class="col" x="40" y="214">fine_amount INT UNSIGNED</text>
+    <text class="col" x="40" y="234">note VARCHAR(255)</text>
+    <text class="col" x="40" y="254">created_at TIMESTAMP</text>
+  </g>
+
+  <!-- TABLE 7: reservations -->
+  <g transform="translate(730,460)">
+    <rect class="tbl" width="260" height="244" />
+    <path class="hdr-link" d="M0,8 a8,8 0 0 1 8,-8 h244 a8,8 0 0 1 8,8 v26 h-260 z" />
+    <text class="hdr-txt" x="12" y="22">reservations</text>
+    <text class="pk" x="12" y="54">PK</text><text class="col" x="40" y="54">id INT UNSIGNED</text>
+    <text class="uk" x="12" y="74">UK</text><text class="col" x="40" y="74">reservation_code VARCHAR</text>
+    <text class="fk" x="12" y="94">FK</text><text class="col" x="40" y="94">book_id INT UNSIGNED</text>
+    <text class="fk" x="12" y="114">FK</text><text class="col" x="40" y="114">member_id INT UNSIGNED</text>
+    <text class="col" x="40" y="134">status ENUM(5 states)</text>
+    <text class="col" x="40" y="154">reserved_date DATE</text>
+    <text class="col" x="40" y="174">ready_date DATE NULL</text>
+    <text class="col" x="40" y="194">expires_at DATE NULL</text>
+    <text class="col" x="40" y="214">note VARCHAR(255)</text>
+    <text class="col" x="40" y="234">created_at TIMESTAMP</text>
+  </g>
+
+  <!-- TABLE 8: user_search_history -->
+  <g transform="translate(1040,460)">
+    <rect class="tbl" width="210" height="244" />
+    <path class="hdr-link" d="M0,8 a8,8 0 0 1 8,-8 h194 a8,8 0 0 1 8,8 v26 h-210 z" />
+    <text class="hdr-txt" x="12" y="22">user_search_history</text>
+    <text class="pk" x="12" y="54">PK</text><text class="col" x="40" y="54">id INT UNSIGNED</text>
+    <text class="fk" x="12" y="74">FK</text><text class="col" x="40" y="74">user_id INT (UK*)</text>
+    <text class="uk" x="12" y="94">UK</text><text class="col" x="40" y="94">filter_hash CHAR(64)*</text>
+    <text class="col" x="40" y="114">keyword VARCHAR(150)</text>
+    <text class="col" x="40" y="134">category_id INT</text>
+    <text class="col" x="40" y="154">availability VARCHAR</text>
+    <text class="col" x="40" y="174">publish_year SMALLINT</text>
+    <text class="col" x="40" y="194">sort_by VARCHAR(30)</text>
+    <text class="col" x="40" y="214">search_count INT</text>
+    <text class="col" x="40" y="234">last_searched_at TS</text>
+  </g>
+
+  <!-- Footer note -->
+  <text class="subtitle" x="40" y="756">* UNIQUE tổ hợp uq_user_search (user_id, filter_hash). Ràng buộc DELETE: RESTRICT cho categories→books, books/members→loans; CASCADE cho users→search_history, books→reviews/reservations, members→reservations; SET NULL cho members→reviews.</text>
+</svg>

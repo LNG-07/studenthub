@@ -33,10 +33,13 @@ class BookReviewModel
                     rating INTEGER NOT NULL,
                     comment TEXT NOT NULL,
                     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                    FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE ON UPDATE CASCADE
+                    FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE ON UPDATE CASCADE,
+                    FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE SET NULL ON UPDATE CASCADE,
+                    CHECK (rating BETWEEN 1 AND 5)
                 )'
             );
             $this->pdo->exec('CREATE INDEX IF NOT EXISTS idx_reviews_book ON book_reviews (book_id)');
+            $this->pdo->exec('CREATE INDEX IF NOT EXISTS idx_reviews_member ON book_reviews (member_id)');
         } else {
             $this->pdo->exec(
                 'CREATE TABLE IF NOT EXISTS book_reviews (
@@ -44,10 +47,16 @@ class BookReviewModel
                     book_id INT UNSIGNED NOT NULL,
                     member_id INT UNSIGNED NULL,
                     reviewer_name VARCHAR(120) NOT NULL,
-                    rating TINYINT NOT NULL,
+                    rating TINYINT UNSIGNED NOT NULL,
                     comment TEXT NOT NULL,
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    INDEX idx_reviews_book (book_id)
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    INDEX idx_reviews_book (book_id),
+                    INDEX idx_reviews_member (member_id),
+                    CONSTRAINT fk_reviews_book FOREIGN KEY (book_id)
+                        REFERENCES books (id) ON DELETE CASCADE ON UPDATE CASCADE,
+                    CONSTRAINT fk_reviews_member FOREIGN KEY (member_id)
+                        REFERENCES members (id) ON DELETE SET NULL ON UPDATE CASCADE,
+                    CONSTRAINT chk_reviews_rating CHECK (rating BETWEEN 1 AND 5)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
             );
         }

@@ -60,13 +60,43 @@ pie showData
 ## 3. Công nghệ sử dụng
 - PHP 8.x, MySQL (`utf8mb4`), PDO, mô hình MVC, HTML5, CSS3, JavaScript (không phụ thuộc thư viện bên ngoài).
 
-## 4. Yêu cầu môi trường và cách chạy project ở local
+## 4. Cơ sở dữ liệu (CSDL) & Sơ đồ ERD
+Hệ thống sử dụng CSDL quan hệ MySQL (`mini_library`, `InnoDB`, `utf8mb4_unicode_ci`) gồm 8 bảng; mọi bảng đều có khóa chính (`id`), các bảng liên kết đều có `FOREIGN KEY`, `UNIQUE` và `CHECK` đảm bảo toàn vẹn dữ liệu.
+
+### Ảnh ERD
+![Sơ đồ ERD hệ thống quản lý thư viện mini](docs/erd.svg)
+
+### Danh sách bảng và field tối thiểu
+| Bảng | Khóa chính (PK) | Khóa ngoại (FK) | Ràng buộc `UNIQUE` | Các field chính |
+| :--- | :--- | :--- | :--- | :--- |
+| `users` | `id` | — | `username` | `username`, `password_hash`, `full_name`, `role` (`admin`/`librarian`), `created_at` |
+| `categories` | `id` | — | `name`, `slug` | `name`, `slug`, `description`, `created_at` |
+| `books` | `id` | `category_id` → `categories(id)` (`RESTRICT`) | `isbn` | `category_id`, `isbn`, `title`, `author`, `publisher`, `publish_year`, `total_copies`, `available_copies`, `shelf_location`, `cover_image`, `description` |
+| `members` | `id` | — | `member_code`, `email` | `member_code`, `full_name`, `email`, `phone`, `status` (`active`/`locked`), `created_at` |
+| `loans` | `id` | `book_id` → `books(id)` (`RESTRICT`), `member_id` → `members(id)` (`RESTRICT`) | `loan_code` | `loan_code`, `book_id`, `member_id`, `loan_date`, `due_date`, `return_date`, `status` (`borrowed`/`returned`), `fine_amount`, `note` |
+| `user_search_history` | `id` | `user_id` → `users(id)` (`CASCADE`) | `(user_id, filter_hash)` | `user_id`, `filter_hash`, `keyword`, `category_id`, `availability`, `publish_year`, `sort_by`, `search_count`, `last_searched_at` |
+| `book_reviews` | `id` | `book_id` → `books(id)` (`CASCADE`), `member_id` → `members(id)` (`SET NULL`) | — | `book_id`, `member_id`, `reviewer_name`, `rating` (`1..5`), `comment`, `created_at` |
+| `reservations` | `id` | `book_id` → `books(id)` (`CASCADE`), `member_id` → `members(id)` (`CASCADE`) | `reservation_code` | `reservation_code`, `book_id`, `member_id`, `status`, `reserved_date`, `ready_date`, `expires_at`, `note` |
+
+### Hướng dẫn chạy script khởi tạo & dữ liệu mẫu
+- **Cách 1 — phpMyAdmin:**
+  1. Mở `http://localhost/phpmyadmin` → tab **Import**.
+  2. Chọn và chạy [database/schema.sql](database/schema.sql) trước để tạo CSDL `mini_library` và 8 bảng.
+  3. Chọn và chạy [database/seed.sql](database/seed.sql) để nạp dữ liệu mẫu (tài khoản `admin`, thể loại, đầu sách, độc giả, phiếu mượn).
+- **Cách 2 — MySQL CLI (XAMPP trên Windows):**
+  ```powershell
+  C:\xampp\mysql\bin\mysql.exe -u root < database\schema.sql
+  C:\xampp\mysql\bin\mysql.exe -u root < database\seed.sql
+  ```
+  *(Nếu tài khoản `root` có mật khẩu, thêm `-p` vào lệnh trên.)*
+
+## 5. Yêu cầu môi trường và cách chạy project ở local
 - **Môi trường:** XAMPP (`C:\xampp\htdocs`) hoặc WampServer (`C:\wamp64\www`), Git, trình duyệt web. Chỉ chạy một bộ máy chủ web tại một thời điểm để tránh xung đột cổng.
 - **Các bước chạy:**
   1. Clone repository về thư mục web root (ví dụ `C:\xampp\htdocs\laptrinhwebdemo_2026\studenthub`).
   2. Bật Apache và MySQL trong XAMPP Control Panel (hoặc WampServer).
   3. Sao chép `config/database.example.php` thành `config/database.php` và chỉnh thông số kết nối local nếu cần.
-  4. Import file `database/schema.sql` vào MySQL (phpMyAdmin hoặc CLI) để tạo CSDL `mini_library` và dữ liệu mẫu.
+  4. Chạy lần lượt `database/schema.sql` rồi `database/seed.sql` theo hướng dẫn ở Mục 4 để tạo CSDL `mini_library` và nạp dữ liệu mẫu.
   5. Mở trình duyệt truy cập:
      - `http://localhost/laptrinhwebdemo_2026/studenthub/public/`
      - `http://localhost/laptrinhwebdemo_2026/studenthub/public/about.php`
@@ -79,14 +109,15 @@ php tests/verify_member_tools.php   # Thẻ thư viện, Nhập CSV, Báo cáo t
 ```
 *(Nếu PHP CLI trên Windows chưa bật sẵn extension trong `php.ini`, có thể truyền `-d extension_dir=<php_dir>\ext -d extension=pdo_sqlite -d extension=pdo_mysql -d extension=mbstring -d extension=fileinfo`.)*
 
-## 5. Cấu trúc thư mục dự án
+## 6. Cấu trúc thư mục dự án
 - `public/`: Front Controller (`index.php`), trang giới thiệu (`about.php`), giao diện thử nghiệm (`prototype.php`), CSS (`style.css`, `member-tools.css`, `prototype.css`) và JS (`app.js`, `theme.js`, `prototype.js`).
 - `app/Core/`: Luật nghiệp vụ thuần túy (`LibraryRules.php`), kết nối CSDL (`Database.php`), xác thực (`Auth.php`), bảo mật & tiện ích (`Helpers.php`), giỏ mượn sách (`BorrowBasket.php`), đọc & kiểm tra CSV độc giả (`MemberCsvImport.php`), sinh mã QR (`QrCodeSvg.php`), mã vạch Code 128 (`BarcodeSvg.php`), vẽ biểu đồ SVG (`SvgBarChart.php`).
 - `app/Controllers/`: Các controller điều phối (`BaseController`, `DashboardController`, `BookController`, `CategoryController`, `MemberController`, `MemberToolsController`, `ReportController`, `LoanController`, `AuthController`).
 - `app/Models/`: Tầng truy cập dữ liệu PDO (`BookModel`, `CategoryModel`, `MemberModel`, `MemberImportModel`, `LoanModel`, `DashboardModel`, `ReportModel`, `SearchHistoryModel`).
 - `app/Views/`: Giao diện tách theo module (`auth/`, `books/`, `categories/`, `dashboard/`, `layouts/`, `loans/`, `members/`, `partials/`, `reports/`).
 - `config/`: Mẫu cấu hình kết nối CSDL (`database.example.php`).
-- `database/`: Script khởi tạo CSDL và dữ liệu mẫu (`schema.sql`).
+- `database/`: Script tạo cấu trúc CSDL (`schema.sql`) và script nạp dữ liệu mẫu (`seed.sql`).
+- `docs/`: Tài liệu thiết kế và ảnh sơ đồ ERD (`erd.svg`).
 - `storage/uploads/`: Thư mục lưu ảnh bìa tải lên ở local.
 - `scripts/`: Script tự động thống kê đóng góp (`update-readme-stats.php`).
 - `.github/workflows/`: Quy trình CI (`ci.yml`) và tự động cập nhật thống kê đóng góp (`update-contributors.yml`).

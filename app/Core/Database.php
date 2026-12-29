@@ -182,10 +182,13 @@ CREATE TABLE IF NOT EXISTS book_reviews (
     rating INTEGER NOT NULL,
     comment TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE ON UPDATE CASCADE
+    FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE SET NULL ON UPDATE CASCADE,
+    CHECK (rating BETWEEN 1 AND 5)
 );
 
 CREATE INDEX IF NOT EXISTS idx_reviews_book ON book_reviews (book_id);
+CREATE INDEX IF NOT EXISTS idx_reviews_member ON book_reviews (member_id);
 CREATE TABLE IF NOT EXISTS reservations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     reservation_code TEXT NOT NULL UNIQUE,
