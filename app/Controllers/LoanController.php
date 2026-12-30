@@ -69,7 +69,10 @@ final class LoanController extends BaseController
         $rawBookIds = $_POST['book_ids'] ?? null;
         $isBatch = is_array($rawBookIds) && !empty($rawBookIds);
         $bookIds = $isBatch
-            ? array_values(array_unique(array_filter(array_map('intval', $rawBookIds), static fn (int $id): bool => $id > 0)))
+            ? array_values(array_unique(array_filter(
+                array_map(static fn (mixed $v): int => is_scalar($v) ? (int) $v : 0, $rawBookIds),
+                static fn (int $id): bool => $id > 0
+            )))
             : [];
         $bookId = Helpers::inputInt($_POST, 'book_id');
         $loanDate = Helpers::inputStr($_POST, 'loan_date', date('Y-m-d'));
@@ -113,7 +116,7 @@ final class LoanController extends BaseController
         Auth::requireLogin();
         $returnRoute = $this->resolveBasketReturnRoute();
         $bookId = Helpers::inputInt($_POST, 'book_id');
-        $this->verifyPostCsrfOrRedirect($returnRoute);
+        $this->verifyBasketCsrf($returnRoute, $bookId);
 
         $book = $bookId > 0 ? (new BookModel($this->pdo))->find($bookId) : null;
         if ($book === null) {
@@ -142,7 +145,7 @@ final class LoanController extends BaseController
         Auth::requireLogin();
         $returnRoute = $this->resolveBasketReturnRoute();
         $bookId = Helpers::inputInt($_POST, 'book_id');
-        $this->verifyPostCsrfOrRedirect($returnRoute);
+        $this->verifyBasketCsrf($returnRoute, $bookId);
 
         BorrowBasket::remove($bookId);
         Helpers::setFlash('info', 'Đã bỏ sách khỏi danh sách chọn mượn.');
@@ -154,7 +157,7 @@ final class LoanController extends BaseController
         Auth::requireLogin();
         $returnRoute = $this->resolveBasketReturnRoute();
         $bookId = Helpers::inputInt($_POST, 'book_id');
-        $this->verifyPostCsrfOrRedirect($returnRoute);
+        $this->verifyBasketCsrf($returnRoute, $bookId);
 
         BorrowBasket::clear();
         Helpers::setFlash('info', 'Đã bỏ toàn bộ sách khỏi danh sách chọn mượn.');
@@ -165,6 +168,15 @@ final class LoanController extends BaseController
     {
         $route = Helpers::inputStr($_POST, 'return_route', 'books');
         return in_array($route, ['books', 'book-detail', 'loan-create'], true) ? $route : 'books';
+    }
+
+    private function verifyBasketCsrf(string $returnRoute, int $bookId): void
+    {
+        if ($returnRoute === 'book-detail') {
+            $this->verifyPostCsrfOrRedirect($bookId > 0 ? 'book-detail' : 'books', $bookId > 0 ? ['id' => $bookId] : []);
+            return;
+        }
+        $this->verifyPostCsrfOrRedirect($returnRoute);
     }
 
     private function redirectBasketBack(string $returnRoute, int $bookId): never
@@ -242,16 +254,10 @@ final class LoanController extends BaseController
         $loans = $loanModel->listLoans($filter, $keyword, $today);
 
         $filename = 'phieu-muon-' . $filter . '-' . $today . '.csv';
-        header('Content-Type: text/csv; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="' . $filename . '"');
-        header('Cache-Control: no-store, no-cache, must-revalidate');
-
-        $out = fopen('php://output', 'wb');
+        $out = $this->openCsvOutput($filename);
         if ($out === false) {
             exit;
         }
-        // UTF-8 BOM để Excel trên Windows hiển thị đúng tiếng Việt
-        fwrite($out, "\xEF\xBB\xBF");
         fputcsv($out, ['Mã phiếu', 'MSSV / Mã thẻ', 'Độc giả', 'Tên sách', 'ISBN', 'Ngày mượn', 'Hạn trả', 'Ngày trả', 'Trạng thái', 'Tiền phạt (VNĐ)', 'Ghi chú'], ',', '"', '');
 
         foreach ($loans as $loan) {

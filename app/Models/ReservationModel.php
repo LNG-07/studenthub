@@ -45,7 +45,7 @@ final class ReservationModel
             $this->pdo->exec(
                 "CREATE TABLE IF NOT EXISTS reservations (
                     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                    reservation_code VARCHAR(32) NOT NULL UNIQUE,
+                    reservation_code VARCHAR(30) NOT NULL UNIQUE,
                     book_id INT UNSIGNED NOT NULL,
                     member_id INT UNSIGNED NOT NULL,
                     status ENUM('pending', 'ready', 'fulfilled', 'cancelled', 'expired') NOT NULL DEFAULT 'pending',

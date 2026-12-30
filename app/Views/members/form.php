@@ -11,7 +11,7 @@ $today = date('Y-m-d');
 <section class="page-header">
     <div>
         <h1><?= $isEdit ? 'Hồ sơ độc giả' : 'Đăng ký độc giả mới' ?></h1>
-        <p class="muted">Mỗi độc giả được mượn tối đa 5 cuốn sách cùng lúc.</p>
+        <p class="muted">Mỗi độc giả được mượn tối đa <?= Helpers::e(LibraryRules::MAX_ACTIVE_LOANS) ?> cuốn sách cùng lúc.</p>
     </div>
     <div class="actions">
         <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('members')) ?>">Quay lại danh sách</a>

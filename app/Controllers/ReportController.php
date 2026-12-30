@@ -48,15 +48,10 @@ final class ReportController extends BaseController
         );
         $report = (new ReportModel($this->pdo))->build($from, $to, $today);
 
-        header('Content-Type: text/csv; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="' . ReportCsv::filename($from, $to) . '"');
-        header('Cache-Control: no-store, no-cache, must-revalidate');
-
-        $out = fopen('php://output', 'wb');
+        $out = $this->openCsvOutput(ReportCsv::filename($from, $to));
         if ($out === false) {
             exit;
         }
-        fwrite($out, "\xEF\xBB\xBF");
         foreach (ReportCsv::rows($report) as $row) {
             fputcsv($out, $row, ',', '"', '');
         }

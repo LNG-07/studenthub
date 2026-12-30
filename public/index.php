@@ -34,9 +34,9 @@ try {
         <h1>Không thể kết nối cơ sở dữ liệu</h1>
         <p class="muted">Hệ thống chưa kết nối được tới máy chủ cơ sở dữ liệu. Vui lòng kiểm tra cấu hình local.</p>
         <ol class="setup-steps">
-            <li>Khởi động Apache và MySQL trong XAMPP / WampServer.</li>
-            <li>Sao chép <code>config/database.example.php</code> thành <code>config/database.php</code> và kiểm tra thông số <code>username</code>, <code>password</code>, <code>dbname</code>.</li>
-            <li>Import file <code>database/schema.sql</code> vào MySQL (tạo CSDL <code>mini_library</code> và dữ liệu mẫu).</li>
+            <li>Nếu dùng SQLite: kiểm tra PHP đã bật <code>pdo_sqlite</code> và thư mục <code>storage/</code> có quyền ghi.</li>
+            <li>Nếu dùng MySQL: khởi động Apache/MySQL, sao chép <code>config/database.example.php</code> thành <code>config/database.php</code> và kiểm tra thông số <code>username</code>, <code>password</code>, <code>dbname</code>.</li>
+            <li>Import file <code>database/schema.sql</code> vào MySQL (tạo CSDL <code>mini_library</code> và dữ liệu mẫu) nếu chạy bằng MySQL.</li>
         </ol>
         <div class="actions">
             <a class="btn btn-primary" href="index.php">Thử kết nối lại</a>

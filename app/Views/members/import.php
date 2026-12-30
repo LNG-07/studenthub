@@ -5,7 +5,6 @@ use App\Core\Helpers;
 use App\Core\MemberCsvImport;
 
 $csrf = Helpers::csrfToken();
-$cssVersion = (int) @filemtime(BASE_PATH . '/public/assets/css/member-tools.css');
 $fieldLabels = [
     'member_code' => 'Mã thẻ',
     'full_name' => 'Họ tên',
@@ -14,7 +13,6 @@ $fieldLabels = [
     'status' => 'Trạng thái',
 ];
 ?>
-<link rel="stylesheet" href="assets/css/member-tools.css?v=<?= $cssVersion ?>">
 
 <section class="page-header">
     <div>

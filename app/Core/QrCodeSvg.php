@@ -73,7 +73,6 @@ final class QrCodeSvg
         self::drawCodewords($modules, $isFunction, $codewords, $size);
 
         // Chọn mask tốt nhất (0..7) theo điểm penalty chuẩn QR
-        $bestMask = 0;
         $bestPenalty = PHP_INT_MAX;
         $bestModules = $modules;
 
@@ -84,11 +83,9 @@ final class QrCodeSvg
             $penalty = self::computePenalty($candidate, $size);
             if ($penalty < $bestPenalty) {
                 $bestPenalty = $penalty;
-                $bestMask = $mask;
                 $bestModules = $candidate;
             }
         }
-        unset($bestMask);
 
         $dim = ($size + 2 * $quietZone) * $moduleSize;
         $paths = [];

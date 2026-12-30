@@ -111,7 +111,7 @@ final class BookController extends BaseController
         Helpers::redirect(Helpers::url($returnRoute));
     }
 
-       public function detail(): void
+    public function detail(): void
     {
         $bookModel = new BookModel($this->pdo);
         $id = Helpers::inputInt($_GET, 'id');
@@ -202,10 +202,14 @@ final class BookController extends BaseController
             if (!is_int($rawErr) || !is_string($rawTmp)) {
                 $errors['cover'] = 'Dữ liệu ảnh bìa tải lên không hợp lệ.';
             } elseif ($rawErr !== UPLOAD_ERR_NO_FILE) {
-                $mime = $this->detectImageMime($rawTmp);
+                $mime = ($rawErr === UPLOAD_ERR_OK && !is_uploaded_file($rawTmp))
+                    ? null
+                    : $this->detectImageMime($rawTmp);
                 $check = LibraryRules::validateCoverUpload($file, $mime);
                 if ($check['error'] !== null) {
                     $errors['cover'] = $check['error'];
+                } elseif ($rawErr === UPLOAD_ERR_OK && !is_uploaded_file($rawTmp)) {
+                    $errors['cover'] = 'File ảnh bìa tải lên không hợp lệ.';
                 } else {
                     $uploadedTmpExt = $check['ext'];
                 }
@@ -332,7 +336,11 @@ final class BookController extends BaseController
     public function saveReview(): void
     {
         $bookId = Helpers::inputInt($_POST, 'book_id');
-        $this->verifyPostCsrfOrRedirect($bookId > 0 ? 'book-detail' : 'books');
+        if ($bookId > 0) {
+            $this->verifyPostCsrfOrRedirect('book-detail', ['id' => $bookId]);
+        } else {
+            $this->verifyPostCsrfOrRedirect('books');
+        }
 
         $bookModel = new BookModel($this->pdo);
         $book = $bookId > 0 ? $bookModel->find($bookId) : null;
@@ -341,14 +349,15 @@ final class BookController extends BaseController
             Helpers::redirect(Helpers::url('books'));
         }
 
-        $reviewerName = trim(Helpers::inputStr($_POST, 'reviewer_name'));
-        $rating = Helpers::inputInt($_POST, 'rating', 5);
-        $comment = trim(Helpers::inputStr($_POST, 'comment'));
+        $reviewerName = Helpers::inputStr($_POST, 'reviewer_name');
+        $rating = Helpers::inputInt($_POST, 'rating', 0);
+        $comment = Helpers::inputStr($_POST, 'comment');
 
         $errors = [];
+        $nameLen = LibraryRules::strLenUtf8($reviewerName);
         if ($reviewerName === '') {
             $errors['reviewer_name'] = 'Vui lòng nhập tên độc giả.';
-        } elseif (mb_strlen($reviewerName, 'UTF-8') > 120) {
+        } elseif ($nameLen > 120) {
             $errors['reviewer_name'] = 'Tên độc giả tối đa 120 ký tự.';
         }
 
@@ -356,9 +365,10 @@ final class BookController extends BaseController
             $errors['rating'] = 'Điểm đánh giá phải từ 1 đến 5 sao.';
         }
 
+        $commentLen = LibraryRules::strLenUtf8($comment);
         if ($comment === '') {
             $errors['comment'] = 'Vui lòng nhập nhận xét.';
-        } elseif (mb_strlen($comment, 'UTF-8') < 5 || mb_strlen($comment, 'UTF-8') > 1000) {
+        } elseif ($commentLen < 5 || $commentLen > 1000) {
             $errors['comment'] = 'Nhận xét phải từ 5 đến 1000 ký tự.';
         }
 
@@ -368,12 +378,14 @@ final class BookController extends BaseController
                 'activeRoute' => 'books',
                 'book' => $book,
                 'loans' => Auth::check() ? (new LoanModel($this->pdo))->listByBook($bookId) : [],
+                'reservations' => Auth::check() ? (new ReservationModel($this->pdo))->listActiveByBook($bookId) : [],
+                'activeMembers' => Auth::check() ? (new MemberModel($this->pdo))->activeMembers() : [],
                 'reviews' => $reviewModel->getByBookId($bookId),
                 'reviewSummary' => $reviewModel->getSummaryByBookId($bookId),
                 'reviewErrors' => $errors,
                 'reviewOld' => [
                     'reviewer_name' => $reviewerName,
-                    'rating' => $rating,
+                    'rating' => $rating >= 1 && $rating <= 5 ? $rating : 5,
                     'comment' => $comment,
                 ],
                 'inBasket' => Auth::check() && BorrowBasket::contains($bookId),
@@ -392,11 +404,18 @@ final class BookController extends BaseController
         Auth::requireLogin();
         $bookId = Helpers::inputInt($_POST, 'book_id');
         $reviewId = Helpers::inputInt($_POST, 'review_id');
-        $this->verifyPostCsrfOrRedirect('books');
+        if ($bookId > 0) {
+            $this->verifyPostCsrfOrRedirect('book-detail', ['id' => $bookId]);
+        } else {
+            $this->verifyPostCsrfOrRedirect('books');
+        }
 
         if ($bookId > 0 && $reviewId > 0) {
-            (new BookReviewModel($this->pdo))->delete($reviewId, $bookId);
-            Helpers::setFlash('success', 'Đã xóa đánh giá.');
+            if ((new BookReviewModel($this->pdo))->delete($reviewId, $bookId)) {
+                Helpers::setFlash('success', 'Đã xóa đánh giá.');
+            } else {
+                Helpers::setFlash('error', 'Không tìm thấy đánh giá cần xóa.');
+            }
             Helpers::redirect(Helpers::url('book-detail', ['id' => $bookId]) . '#book-reviews');
         }
 

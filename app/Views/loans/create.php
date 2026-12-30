@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use App\Core\Helpers;
+use App\Core\LibraryRules;
 
 $csrf = Helpers::csrfToken();
 $basketBooks = $basketBooks ?? [];
@@ -9,7 +10,7 @@ $basketBooks = $basketBooks ?? [];
 <section class="page-header">
     <div>
         <h1>Lập phiếu mượn sách</h1>
-        <p class="muted">Hệ thống tự động kiểm tra thẻ hoạt động, hạn mức tối đa 5 cuốn và số bản khả dụng.</p>
+        <p class="muted">Hệ thống tự động kiểm tra thẻ hoạt động, hạn mức tối đa <?= Helpers::e(LibraryRules::MAX_ACTIVE_LOANS) ?> cuốn và số bản khả dụng.</p>
     </div>
     <div class="actions">
         <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('loans')) ?>">Quay lại danh sách</a>

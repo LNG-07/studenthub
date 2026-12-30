@@ -22,6 +22,10 @@ final class MemberToolsController extends BaseController
         Auth::requireLogin();
         $model = new MemberModel($this->pdo);
         $id = Helpers::inputInt($_GET, 'id');
+        if ($id < 0) {
+            Helpers::setFlash('error', 'Mã độc giả không hợp lệ.');
+            Helpers::redirect(Helpers::url('members'));
+        }
         $keyword = Helpers::inputStr($_GET, 'q');
 
         if ($id > 0) {
@@ -69,7 +73,11 @@ final class MemberToolsController extends BaseController
             Helpers::redirect(Helpers::url('member-import'));
         }
 
-        $content = (string) file_get_contents((string) $file['tmp_name']);
+        $content = file_get_contents((string) $file['tmp_name']);
+        if ($content === false) {
+            Helpers::setFlash('error', 'Không thể đọc nội dung file CSV tải lên.');
+            Helpers::redirect(Helpers::url('member-import'));
+        }
         $parsed = MemberCsvImport::parse($content);
         if ($parsed['fatal'] !== null) {
             Helpers::setFlash('error', $parsed['fatal']);
@@ -164,15 +172,10 @@ final class MemberToolsController extends BaseController
         $keyword = Helpers::inputStr($_GET, 'q');
         $members = (new MemberModel($this->pdo))->all($keyword);
 
-        header('Content-Type: text/csv; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="danh-sach-doc-gia-' . date('Y-m-d') . '.csv"');
-        header('Cache-Control: no-store, no-cache, must-revalidate');
-
-        $out = fopen('php://output', 'wb');
+        $out = $this->openCsvOutput('danh-sach-doc-gia-' . date('Y-m-d') . '.csv');
         if ($out === false) {
             exit;
         }
-        fwrite($out, "\xEF\xBB\xBF");
         foreach (MemberCsvImport::exportRows($members) as $row) {
             fputcsv($out, $row, ',', '"', '');
         }

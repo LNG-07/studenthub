@@ -6,14 +6,12 @@ use App\Core\Helpers;
 use App\Core\MemberCardRules;
 use App\Core\QrCodeSvg;
 
-$cssVersion = (int) @filemtime(BASE_PATH . '/public/assets/css/member-tools.css');
 $withBack = $withBack ?? true;
 $memberId = $memberId ?? 0;
 $toggleParams = array_filter(['id' => $memberId > 0 ? $memberId : null, 'q' => $keyword !== '' ? $keyword : null], static fn ($v) => $v !== null);
 $toggleParams['back'] = $withBack ? '0' : '1';
 $ruleLines = MemberCardRules::lines();
 ?>
-<link rel="stylesheet" href="assets/css/member-tools.css?v=<?= $cssVersion ?>">
 
 <section class="page-header">
     <div>

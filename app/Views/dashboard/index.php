@@ -77,7 +77,7 @@ $csrf = Helpers::csrfToken();
         <a class="kpi-card <?= $stats['overdue_loans'] > 0 ? 'kpi-warn' : '' ?>" href="<?= Helpers::e(Helpers::url('loans', ['filter' => $stats['overdue_loans'] > 0 ? 'overdue' : 'borrowed'])) ?>">
             <span class="kpi-label">Đang mượn / Quá hạn</span>
             <strong class="kpi-value tabular"><?= Helpers::e($stats['active_loans']) ?> / <?= Helpers::e($stats['overdue_loans']) ?></strong>
-            <span class="kpi-sub">Phạt trễ hạn: 5.000 đ/ngày</span>
+            <span class="kpi-sub">Phạt trễ hạn: <?= Helpers::e(Helpers::formatVnd(LibraryRules::DAILY_FINE_VND)) ?>/ngày</span>
         </a>
     <?php else: ?>
         <article class="kpi-card">
@@ -88,7 +88,7 @@ $csrf = Helpers::csrfToken();
         <article class="kpi-card <?= $stats['overdue_loans'] > 0 ? 'kpi-warn' : '' ?>">
             <span class="kpi-label">Đang mượn / Quá hạn</span>
             <strong class="kpi-value tabular"><?= Helpers::e($stats['active_loans']) ?> / <?= Helpers::e($stats['overdue_loans']) ?></strong>
-            <span class="kpi-sub">Phạt trễ hạn: 5.000 đ/ngày</span>
+            <span class="kpi-sub">Phạt trễ hạn: <?= Helpers::e(Helpers::formatVnd(LibraryRules::DAILY_FINE_VND)) ?>/ngày</span>
         </article>
     <?php endif; ?>
 </section>
@@ -167,7 +167,7 @@ $csrf = Helpers::csrfToken();
                                         <?php if (!empty($book['cover_image'])): ?>
                                             <img class="mini-jacket-img" src="<?= Helpers::e(Helpers::url('cover', ['file' => $book['cover_image']])) ?>" alt="">
                                         <?php else: ?>
-                                            <a class="mini-jacket cover-tone-<?= $tone ?>" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $book['id']])) ?>" aria-hidden="true">SÁCH</a>
+                                            <span class="mini-jacket cover-tone-<?= $tone ?>" aria-hidden="true">SÁCH</span>
                                         <?php endif; ?>
                                         <div>
                                             <strong><a class="book-title-link" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $book['id']])) ?>"><?= Helpers::e($book['title']) ?></a></strong>

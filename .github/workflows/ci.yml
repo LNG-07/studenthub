@@ -29,3 +29,6 @@ jobs:
 
       - name: Run automated verification suite
         run: php tests/verify.php
+
+      - name: Run member tools verification suite
+        run: php tests/verify_member_tools.php

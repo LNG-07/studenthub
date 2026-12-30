@@ -18,8 +18,20 @@ function check(bool $cond, string $message): void
     }
 }
 
-// 1. Pre-flight [Thành viên: Nguyễn Hữu Lâm]: dùng glob() lấy mọi file .php và chạy `PHP_BINARY -l` kiểm tra cú pháp
-$phpFiles = glob($rootDir . '/{*.php,*/*.php,*/*/*.php,*/*/*/*.php}', GLOB_BRACE) ?: [];
+// 1. Pre-flight [Thành viên: Nguyễn Hữu Lâm]: duyệt đệ quy mọi file .php (bỏ qua vendor/.git) và chạy `PHP_BINARY -l`
+$phpFiles = [];
+$it = new RecursiveIteratorIterator(
+    new RecursiveCallbackFilterIterator(
+        new RecursiveDirectoryIterator($rootDir, FilesystemIterator::SKIP_DOTS),
+        static fn (SplFileInfo $file): bool => !($file->isDir() && in_array($file->getFilename(), ['.git', 'vendor'], true))
+    )
+);
+foreach ($it as $fileInfo) {
+    if ($fileInfo->isFile() && strtolower($fileInfo->getExtension()) === 'php') {
+        $phpFiles[] = $fileInfo->getPathname();
+    }
+}
+sort($phpFiles);
 foreach ($phpFiles as $path) {
     $out = [];
     $code = 0;
@@ -633,7 +645,7 @@ try {
     $ratingCounts = $reviewModel->countByRating();
     check(($ratingCounts[5] ?? 0) >= 1, 'countByRating must reflect 5-star review');
     check($reviewModel->deleteById($revId) === true, 'deleteById must delete review');
-    // 6l. Reservation / Hold Module (Pure Core + FIFO Queue + Auto-promote on Return + Fulfill + Cancel + Expire)
+    // 6m. Reservation / Hold Module (Pure Core + FIFO Queue + Auto-promote on Return + Fulfill + Cancel + Expire)
     check(empty(LibraryRules::validateReservationRequest('active', 0, 0, false, false)), 'Valid reservation request must pass');
     check(isset(LibraryRules::validateReservationRequest('locked', 0, 0, false, false)['member_id']), 'Locked member cannot reserve');
     check(isset(LibraryRules::validateReservationRequest('active', LibraryRules::MAX_ACTIVE_RESERVATIONS, 0, false, false)['member_id']), 'Reservation quota must be enforced');

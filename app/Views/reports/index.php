@@ -5,7 +5,6 @@ use App\Core\Helpers;
 use App\Core\SvgBarChart;
 use App\Models\ReportModel;
 
-$cssVersion = (int) @filemtime(BASE_PATH . '/public/assets/css/member-tools.css');
 $chartPoints = array_map(
     static fn (array $m): array => ['label' => $m['label'], 'value' => $m['count']],
     $report['monthly']
@@ -40,7 +39,6 @@ $deltaLine = static function (?float $diff, string $unit, string $prevText, bool
 };
 $rateText = static fn (?float $r): string => $r === null ? '—' : number_format($r, 1, ',', '.') . '%';
 ?>
-<link rel="stylesheet" href="assets/css/member-tools.css?v=<?= $cssVersion ?>">
 
 <section class="page-header">
     <div>

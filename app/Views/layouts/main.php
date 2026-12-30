@@ -49,6 +49,7 @@ if ($currentUser !== null) {
 }
 $isMenuActive = isset($menuItems[$activeRoute ?? '']);
 $isAccountActive = in_array($activeRoute ?? '', ['change-password', 'login', 'register'], true);
+$loadMemberToolsCss = in_array($activeRoute ?? '', ['members', 'reports'], true);
 ?>
 <!doctype html>
 <html lang="vi">
@@ -56,10 +57,14 @@ $isAccountActive = in_array($activeRoute ?? '', ['change-password', 'login', 're
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= Helpers::e($pageTitle ?? 'Hệ thống quản lý thư viện mini') ?></title>
-    <script src="assets/js/theme.js?v=<?= (int) @filemtime(BASE_PATH . '/public/assets/js/theme.js') ?>"></script>
+    <script src="assets/js/theme.js?v=<?= (int) @filemtime(BASE_PATH . '/public/assets/js/theme.js') ?>" defer></script>
     <link rel="stylesheet" href="assets/css/style.css?v=<?= (int) @filemtime(BASE_PATH . '/public/assets/css/style.css') ?>">
+    <?php if ($loadMemberToolsCss): ?>
+        <link rel="stylesheet" href="assets/css/member-tools.css?v=<?= (int) @filemtime(BASE_PATH . '/public/assets/css/member-tools.css') ?>">
+    <?php endif; ?>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
 <header class="topbar">
     <div class="container topbar-inner">
         <a class="brand" href="<?= Helpers::e(Helpers::url('dashboard')) ?>">
@@ -68,13 +73,13 @@ $isAccountActive = in_array($activeRoute ?? '', ['change-password', 'login', 're
         </a>
 
         <nav class="nav" aria-label="Điều hướng chính">
-            <a class="nav-link <?= ($activeRoute === 'dashboard') ? 'is-active' : '' ?>" href="<?= Helpers::e(Helpers::url('dashboard')) ?>">
+            <a class="nav-link <?= ($activeRoute === 'dashboard') ? 'is-active' : '' ?>"<?= ($activeRoute === 'dashboard') ? ' aria-current="page"' : '' ?> href="<?= Helpers::e(Helpers::url('dashboard')) ?>">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
                 <span>Tổng quan</span>
             </a>
 
             <div class="nav-dropdown" data-dropdown>
-                <button type="button" class="nav-link nav-dropdown-toggle <?= $isMenuActive ? 'is-active' : '' ?>" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">
+                <button type="button" class="nav-link nav-dropdown-toggle <?= $isMenuActive ? 'is-active' : '' ?>" data-dropdown-toggle aria-expanded="false" aria-controls="nav-features-menu">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                     <span>Chức năng</span>
                     <?php if ($basketCount > 0): ?>
@@ -82,9 +87,9 @@ $isAccountActive = in_array($activeRoute ?? '', ['change-password', 'login', 're
                     <?php endif; ?>
                     <svg class="nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
-                <div class="nav-dropdown-menu" data-dropdown-menu hidden>
+                <div id="nav-features-menu" class="nav-dropdown-menu" data-dropdown-menu hidden>
                     <?php foreach ($menuItems as $key => $item): ?>
-                        <a class="nav-dropdown-item <?= ($activeRoute === $key) ? 'is-active' : '' ?>" href="<?= Helpers::e($item['href']) ?>">
+                        <a class="nav-dropdown-item <?= ($activeRoute === $key) ? 'is-active' : '' ?>"<?= ($activeRoute === $key) ? ' aria-current="page"' : '' ?> href="<?= Helpers::e($item['href']) ?>">
                             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $item['icon'] ?></svg>
                             <span><?= Helpers::e($item['label']) ?></span>
                             <?php if ($key === 'loans' && $basketCount > 0): ?>
@@ -99,17 +104,17 @@ $isAccountActive = in_array($activeRoute ?? '', ['change-password', 'login', 're
         <div class="auth-box">
             <?php if ($currentUser !== null): ?>
                 <div class="nav-dropdown" data-dropdown>
-                    <button type="button" class="nav-link nav-dropdown-toggle account-toggle <?= $isAccountActive ? 'is-active' : '' ?>" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">
+                    <button type="button" class="nav-link nav-dropdown-toggle account-toggle <?= $isAccountActive ? 'is-active' : '' ?>" data-dropdown-toggle aria-expanded="false" aria-controls="nav-account-menu">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                         <span class="account-name"><?= Helpers::e($currentUser['full_name']) ?></span>
                         <svg class="nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
-                    <div class="nav-dropdown-menu nav-dropdown-menu-right" data-dropdown-menu hidden>
+                    <div id="nav-account-menu" class="nav-dropdown-menu nav-dropdown-menu-right" data-dropdown-menu hidden>
                         <div class="account-menu-header">
                             <strong><?= Helpers::e($currentUser['full_name']) ?></strong>
                             <span class="muted small">Tài khoản thủ thư</span>
                         </div>
-                        <a class="nav-dropdown-item <?= ($activeRoute === 'change-password') ? 'is-active' : '' ?>" href="<?= Helpers::e(Helpers::url('change-password')) ?>">
+                        <a class="nav-dropdown-item <?= ($activeRoute === 'change-password') ? 'is-active' : '' ?>"<?= ($activeRoute === 'change-password') ? ' aria-current="page"' : '' ?> href="<?= Helpers::e(Helpers::url('change-password')) ?>">
                             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                             <span>Đổi mật khẩu</span>
                         </a>
@@ -130,7 +135,7 @@ $isAccountActive = in_array($activeRoute ?? '', ['change-password', 'login', 're
     </div>
 </header>
 
-<main class="container page-main">
+<main id="main-content" class="container page-main" tabindex="-1">
     <?php if (!empty($flash) && is_array($flash)): ?>
         <div class="alert alert-<?= Helpers::e($flash['type']) ?>" role="status" data-dismissible>
             <span><?= Helpers::e($flash['message']) ?></span>
@@ -144,7 +149,7 @@ $isAccountActive = in_array($activeRoute ?? '', ['change-password', 'login', 're
 <footer class="footer">
     <div class="container footer-inner">
         <span>Hệ thống quản lý thư viện mini · <a href="prototype.php">Mẫu UI Độc giả / Admin</a></span>
-        <span>PHP 8 · PDO · MySQL utf8mb4 · Mô hình MVC</span>
+        <span>PHP 8 · PDO · Mô hình MVC</span>
     </div>
 </footer>
 <script src="assets/js/app.js?v=<?= (int) @filemtime(BASE_PATH . '/public/assets/js/app.js') ?>" defer></script>

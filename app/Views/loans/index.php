@@ -15,7 +15,7 @@ $tabs = [
 <section class="page-header">
     <div>
         <h1>Quản lý mượn / trả sách</h1>
-        <p class="muted">Ghi nhận giao dịch mượn trả nguyên tử và tự động tính phí trễ hạn (5.000 đ/ngày).</p>
+        <p class="muted">Ghi nhận giao dịch mượn trả nguyên tử và tự động tính phí trễ hạn (<?= Helpers::e(Helpers::formatVnd(LibraryRules::DAILY_FINE_VND)) ?>/ngày).</p>
     </div>
     <div class="actions">
         <a class="btn btn-secondary" href="<?= Helpers::e(Helpers::url('loans-export', ['filter' => $filter, 'q' => $keyword])) ?>">Xuất CSV</a>
@@ -27,17 +27,17 @@ $tabs = [
     <div class="tabs-row">
         <nav class="tabs" aria-label="Lọc trạng thái phiếu mượn">
             <?php foreach ($tabs as $key => $label): ?>
-                <a class="tab <?= $filter === $key ? 'is-active' : '' ?>"
+                <a class="tab <?= $filter === $key ? 'is-active' : '' ?>"<?= $filter === $key ? ' aria-current="page"' : '' ?>
                    href="<?= Helpers::e(Helpers::url('loans', ['filter' => $key, 'q' => $keyword])) ?>">
                     <?= Helpers::e($label) ?>
                 </a>
             <?php endforeach; ?>
         </nav>
 
-        <form method="get" action="index.php" class="inline-search">
+        <form method="get" action="index.php" class="inline-search" role="search" aria-label="Tìm kiếm phiếu mượn">
             <input type="hidden" name="route" value="loans">
             <input type="hidden" name="filter" value="<?= Helpers::e($filter) ?>">
-            <input type="text" name="q" value="<?= Helpers::e($keyword) ?>" placeholder="Mã phiếu, độc giả, tên sách...">
+            <input type="text" name="q" value="<?= Helpers::e($keyword) ?>" aria-label="Từ khóa phiếu mượn" placeholder="Mã phiếu, độc giả, tên sách...">
             <button type="submit" class="btn btn-secondary btn-sm">Lọc</button>
         </form>
     </div>
@@ -78,7 +78,7 @@ $tabs = [
                                 <div class="muted small mono"><?= Helpers::e($loan['member_code']) ?></div>
                             </td>
                             <td>
-                                <?= Helpers::e($loan['book_title']) ?>
+                                <a class="book-title-link" href="<?= Helpers::e(Helpers::url('book-detail', ['id' => $loan['book_id']])) ?>"><?= Helpers::e($loan['book_title']) ?></a>
                                 <?php if (!empty($loan['note'])): ?>
                                     <div class="muted small"><?= Helpers::e($loan['note']) ?></div>
                                 <?php endif; ?>

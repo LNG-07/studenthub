@@ -358,7 +358,8 @@ if (preg_match($pattern, $readme) !== 1) {
 }
 
 $updatedReadme = (string) preg_replace($pattern, str_replace(['\\', '$'], ['\\\\', '\\$'], $block), $readme, 1);
-if ($updatedReadme !== $readme) {
+$stripTimestamp = static fn (string $text): string => (string) preg_replace('/Lần cuối: \*\*[^*]+\*\*/', 'Lần cuối: **TS**', $text);
+if ($stripTimestamp($updatedReadme) !== $stripTimestamp($readme)) {
     file_put_contents($readmePath, $updatedReadme);
     echo "Updated README.md contributor stats.\n";
 } else {

@@ -78,7 +78,7 @@ $csrf = Helpers::csrfToken();
 
         <div class="field">
             <label for="cover">Ảnh bìa (JPG/PNG/WebP, tối đa 2MB)</label>
-            <input id="cover" type="file" name="cover" accept="image/jpeg,image/png,image/webp">
+            <input id="cover" type="file" name="cover" accept="image/jpeg,image/png,image/webp" data-cover-input>
             <?php if (isset($errors['cover'])): ?><span class="field-error"><?= Helpers::e($errors['cover']) ?></span><?php endif; ?>
             <?php if (!empty($book['cover_image'])): ?>
                 <div class="cover-preview">

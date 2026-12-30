@@ -68,11 +68,10 @@ final class Database
             $pdo->exec("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION'");
             return $pdo;
         } catch (PDOException $e) {
-            throw new RuntimeException(
-                'Không thể kết nối CSDL. Hãy kiểm tra MySQL đang chạy, đã tạo database và cấu hình config/database.php.',
-                0,
-                $e
-            );
+            $message = $driver === 'sqlite'
+                ? 'Không thể kết nối CSDL SQLite. Hãy kiểm tra đường dẫn và quyền truy cập file trong config/database.php.'
+                : 'Không thể kết nối CSDL. Hãy kiểm tra MySQL đang chạy, đã tạo database và cấu hình config/database.php.';
+            throw new RuntimeException($message, 0, $e);
         }
     }
 
@@ -88,7 +87,8 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT NOT NULL,
     full_name TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'librarian',
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK (role IN ('admin', 'librarian'))
 );
 
 CREATE TABLE IF NOT EXISTS categories (
@@ -130,7 +130,8 @@ CREATE TABLE IF NOT EXISTS members (
     email TEXT NOT NULL UNIQUE,
     phone TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'active',
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK (status IN ('active', 'locked'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_members_status_name ON members (status, full_name);

@@ -21,7 +21,7 @@ $csrf = Helpers::csrfToken();
 
             <div class="field">
                 <label for="full_name">Họ và tên</label>
-                <input id="full_name" type="text" name="full_name" required maxlength="120" value="<?= Helpers::e($fullName) ?>">
+                <input id="full_name" type="text" name="full_name" required maxlength="120" autocomplete="name" value="<?= Helpers::e($fullName) ?>">
             </div>
 
             <div class="field">

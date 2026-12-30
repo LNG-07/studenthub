@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Core\Auth;
 use App\Core\Helpers;
+use App\Core\LibraryRules;
 use App\Models\SearchHistoryModel;
 
 $isLoggedIn = Auth::check();
@@ -116,7 +117,7 @@ $sortOptions = SearchHistoryModel::SORT_LABELS;
     <div class="basket-head">
         <div>
             <strong>Danh sách chọn mượn (<span class="tabular"><?= Helpers::e(count($basketBooks)) ?></span> cuốn)</strong>
-            <span class="muted small"> — Có thể chọn tối đa 5 cuốn để lập phiếu mượn cùng lúc.</span>
+            <span class="muted small"> — Có thể chọn tối đa <?= Helpers::e(LibraryRules::MAX_ACTIVE_LOANS) ?> cuốn để lập phiếu mượn cùng lúc.</span>
         </div>
         <div class="actions">
             <a class="btn btn-sm btn-primary" href="<?= Helpers::e(Helpers::url('loan-create')) ?>">Lập phiếu mượn (<?= Helpers::e(count($basketBooks)) ?>)</a>
@@ -246,7 +247,7 @@ $sortOptions = SearchHistoryModel::SORT_LABELS;
         <?php if ($result['total_pages'] > 1): ?>
             <nav class="pagination" aria-label="Phân trang danh mục sách">
                 <?php for ($p = 1; $p <= $result['total_pages']; $p++): ?>
-                    <a class="page-link <?= $p === $result['page'] ? 'is-active' : '' ?>"
+                    <a class="page-link <?= $p === $result['page'] ? 'is-active' : '' ?>"<?= $p === $result['page'] ? ' aria-current="page"' : '' ?>
                        href="<?= Helpers::e(Helpers::url('books', array_filter([
                            'q' => $filters['q'],
                            'category_id' => $filters['category_id'] ?: null,

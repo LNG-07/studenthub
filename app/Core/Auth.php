@@ -50,6 +50,7 @@ final class Auth
     {
         unset($_SESSION['auth_user'], $_SESSION['_csrf_token']);
         BorrowBasket::clear();
+        MemberImportSession::clear($_SESSION);
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id(true);
         }

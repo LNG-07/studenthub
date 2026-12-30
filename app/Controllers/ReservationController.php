@@ -45,7 +45,7 @@ final class ReservationController extends BaseController
         Auth::requireLogin();
         $returnRoute = $this->resolveReturnRoute();
         $bookId = Helpers::inputInt($_POST, 'book_id');
-        $this->verifyPostCsrfOrRedirect($returnRoute === 'book-detail' ? 'books' : $returnRoute);
+        $this->verifyReservationCsrf($returnRoute, $bookId);
 
         $memberId = Helpers::inputInt($_POST, 'member_id');
         $note = Helpers::inputStr($_POST, 'note');
@@ -66,7 +66,7 @@ final class ReservationController extends BaseController
         Auth::requireLogin();
         $returnRoute = $this->resolveReturnRoute();
         $bookId = Helpers::inputInt($_POST, 'book_id');
-        $this->verifyPostCsrfOrRedirect($returnRoute === 'book-detail' ? 'books' : $returnRoute);
+        $this->verifyReservationCsrf($returnRoute, $bookId);
 
         $id = Helpers::inputInt($_POST, 'id');
         $model = new ReservationModel($this->pdo);
@@ -96,7 +96,7 @@ final class ReservationController extends BaseController
         Auth::requireLogin();
         $returnRoute = $this->resolveReturnRoute();
         $bookId = Helpers::inputInt($_POST, 'book_id');
-        $this->verifyPostCsrfOrRedirect($returnRoute === 'book-detail' ? 'books' : $returnRoute);
+        $this->verifyReservationCsrf($returnRoute, $bookId);
 
         $id = Helpers::inputInt($_POST, 'id');
         $today = date('Y-m-d');
@@ -141,6 +141,15 @@ final class ReservationController extends BaseController
     {
         $route = Helpers::inputStr($_POST, 'return_route', 'reservations');
         return in_array($route, ['reservations', 'book-detail'], true) ? $route : 'reservations';
+    }
+
+    private function verifyReservationCsrf(string $returnRoute, int $bookId): void
+    {
+        if ($returnRoute === 'book-detail') {
+            $this->verifyPostCsrfOrRedirect($bookId > 0 ? 'book-detail' : 'books', $bookId > 0 ? ['id' => $bookId] : []);
+            return;
+        }
+        $this->verifyPostCsrfOrRedirect($returnRoute);
     }
 
     private function redirectBack(string $returnRoute, int $bookId): never

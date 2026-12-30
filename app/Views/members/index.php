@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use App\Core\Helpers;
+use App\Core\LibraryRules;
 
 $csrf = Helpers::csrfToken();
 ?>
@@ -60,7 +61,7 @@ $csrf = Helpers::csrfToken();
                                 <div><?= Helpers::e($m['email']) ?></div>
                                 <div class="muted small tabular"><?= Helpers::e($m['phone']) ?></div>
                             </td>
-                            <td class="num tabular"><?= Helpers::e((int) $m['active_loans']) ?> / 5</td>
+                            <td class="num tabular"><?= Helpers::e((int) $m['active_loans']) ?> / <?= Helpers::e(LibraryRules::MAX_ACTIVE_LOANS) ?></td>
                             <td>
                                 <?php if ($m['status'] === 'active'): ?>
                                     <span class="badge badge-ok">Hoạt động</span>

@@ -195,6 +195,7 @@ final class LoanModel
             throw new RuntimeException('Ngày trả sách không hợp lệ.');
         }
 
+        $reservationModel = new ReservationModel($this->pdo);
         $this->pdo->beginTransaction();
         try {
             $stmt = $this->pdo->prepare("SELECT id, book_id, loan_date, due_date, status FROM loans WHERE id = :id LIMIT 1");
@@ -235,7 +236,7 @@ final class LoanModel
                 throw new RuntimeException('Lỗi đồng bộ số lượng bản sách trong kho.');
             }
 
-            $readyReservation = (new ReservationModel($this->pdo))
+            $readyReservation = $reservationModel
                 ->promoteNextPendingInTransaction((int) $loan['book_id'], $returnDate);
 
             $this->pdo->commit();

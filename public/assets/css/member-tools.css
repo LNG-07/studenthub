@@ -66,6 +66,7 @@
     justify-content: space-between;
     gap: 2mm;
     flex: 1;
+    min-width: 0;
     min-height: 0;
 }
 
@@ -186,13 +187,6 @@
     display: grid;
     gap: 12px;
     max-width: 560px;
-}
-
-.import-check {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
 }
 
 .import-help {
@@ -333,6 +327,7 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+    min-width: 0;
     padding: 10px 12px;
     border: 1px solid var(--border);
     border-radius: 8px;

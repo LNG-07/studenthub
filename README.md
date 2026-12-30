@@ -2,23 +2,23 @@
 
 Bài tập lớn học phần Lập trình web — **Chủ đề 2: Hệ thống quản lý thư viện mini**, xây dựng bằng PHP 8.x thuần theo mô hình MVC kết hợp PDO (MySQL `utf8mb4`), HTML5, CSS3 và JavaScript.
 
-## 1. Thành viên Nhóm 6 và đóng góp thực tế
-*(Tổng hợp từ lịch sử commit trên nhánh `main` tính đến 23/12/2026 — loại trừ 22 commit tự động của `github-actions[bot]`. Số liệu tự động chi tiết nằm ở bảng phía dưới.)*
+## 1. Thành viên Nhóm 6 và phạm vi phụ trách
+*(Số liệu commit, file, module và tỷ lệ đóng góp mới nhất được cập nhật tự động ở bảng phía dưới.)*
 
-- **Nguyễn Hữu Lâm** (`@LNG-07`) — MSSV: `225002007` — **14 commit mã nguồn**
+- **Nguyễn Hữu Lâm** (`@LNG-07`) — MSSV: `225002007`
   - Thiết lập bảo mật `.htaccess` (`app/`, `config/`, `database/`, `storage/`, `tests/`), cấu hình múi giờ `Asia/Ho_Chi_Minh`, cập nhật CSDL và `PHP_BINARY` trong `tests/verify.php`.
   - Phát triển đổi mật khẩu thủ thư (`change_password.php`) và đăng ký tài khoản (`register.php`).
-- **Nguyễn Trung Kiên** (`@nguyentrungkienatt-coder`) — MSSV: `225002005` — **7 commit mã nguồn**
+- **Nguyễn Trung Kiên** (`@nguyentrungkienatt-coder`) — MSSV: `225002005`
   - Thiết lập GitHub Actions CI (`ci.yml`), sửa các lỗi biên/bảo mật (`escapeLike`, `fputcsv`, xoay vòng CSRF, mật khẩu UTF-8, dọn output buffer, chặn xóa ID không tồn tại) và mở rộng `tests/verify.php`.
   - Phát triển lịch sử tìm kiếm & bộ lọc đã lưu (`SearchHistoryModel.php`, `saved_filters.php`), giỏ mượn sách (`BorrowBasket.php`) và giao diện prototype (`prototype.php`, `prototype.css`, `prototype.js`).
-- **Nguyễn Quốc Vượng** — MSSV: `225002059` — **3 commit mã nguồn**
+- **Nguyễn Quốc Vượng** — MSSV: `225002059`
   - Xây dựng trang báo cáo thống kê (`ReportController.php`, `ReportModel.php`, `SvgBarChart.php`, `reports/index.php`).
   - Phát triển chức năng in thẻ thư viện (`card.php`), nhập độc giả từ CSV (`MemberCsvImport.php`, `MemberImportModel.php`, `import.php`), CSS công cụ thành viên (`member-tools.css`) và bộ test riêng (`tests/verify_member_tools.php`).
-- **Nguyễn Huyền Diệu** (`@NguyenHuyenDieu31`) — MSSV: `225001980` — **1 commit mã nguồn**
+- **Nguyễn Huyền Diệu** (`@NguyenHuyenDieu31`) — MSSV: `225001980`
   - Rà soát và sửa lỗi logic ở `MemberController.php`, `LibraryRules.php` và `LoanModel.php`.
-- **Nguyễn Minh Hải** — MSSV: `225001989` — **1 commit mã nguồn**
+- **Nguyễn Minh Hải** — MSSV: `225001989`
   - Phát triển tự động lọc sách, cải thiện trạng thái trống (empty state) và chọn số sách hiển thị trên mỗi trang (`BookController.php`, `books/index.php`, `theme.js`).
-- **Trần Tấn Sang** (`@sagntran`) — MSSV: `225002032` — **7 commit mã nguồn**
+- **Trần Tấn Sang** (`@sagntran`) — MSSV: `225002032`
   - Hỗ trợ dựng khung MVC ban đầu, bảo trì mã nguồn, dọn dẹp và thiết lập tự động cập nhật thống kê đóng góp trong `README.md`.
 
 <!-- CONTRIBUTORS:START -->
@@ -54,8 +54,10 @@ pie showData
 - **Nhập độc giả hàng loạt từ CSV:** Tải lên file CSV UTF-8 (tối đa 1 MB / 1.000 dòng, phân cách `,` hoặc `;`), tự nhận cột theo dòng tiêu đề tiếng Việt, kiểm tra từng dòng theo đúng quy tắc của form thêm độc giả, báo dòng lỗi / trùng trong file / trùng với hệ thống, chế độ "Chỉ kiểm tra" và file mẫu tải về; ghi dữ liệu trong một giao dịch (lỗi bất ngờ → hoàn tác toàn bộ).
 - **Báo cáo thống kê:** Lọc theo khoảng ngày (chọn nhanh 30 ngày / tháng này / năm nay / 12 tháng), chỉ số lượt mượn, tỷ lệ trả đúng hạn, tiền phạt đã thu, phiếu đang quá hạn kèm phạt dự kiến; biểu đồ cột lượt mượn theo tháng (SVG thuần, không cần JavaScript), top sách được mượn nhiều, top độc giả, tỷ lệ theo thể loại và hỗ trợ in báo cáo.
 - **Nghiệp vụ Mượn / Trả sách:** Giỏ mượn sách (`BorrowBasket.php`) hỗ trợ gom nhiều đầu sách khi lập phiếu, kiểm tra thẻ hoạt động, hạn mức tối đa 5 cuốn/độc giả, chống mượn trùng cùng 1 đầu sách chưa trả, giao dịch nguyên tử (PDO Transaction), gia hạn phiếu mượn (+7 ngày khi chưa quá hạn), tự động tính phí trễ hạn (`5.000 đ/ngày`) và xuất danh sách phiếu mượn ra file CSV (hỗ trợ UTF-8 Excel, chống CSV Formula Injection).
-- **Xác thực, Bảo mật & Giao diện:** Đăng nhập / đăng ký tài khoản / đổi mật khẩu thủ thư (`admin` / `Admin@123`), trang giao diện thử nghiệm (`prototype.php`), Prepared Statements chống SQLi, escape đầu ra chống XSS, CSRF token (xoay vòng khi đăng nhập/đăng xuất), kiểm tra MIME thực tế khi upload ảnh, chống Path Traversal và chặn truy cập thư mục nội bộ bằng `.htaccess`.
-- **Tự động hóa CI/CD:** Kiểm tra cú pháp và chạy bộ test tự động trên GitHub Actions (`ci.yml`), tự động cập nhật bảng và biểu đồ tròn tỷ lệ đóng góp thực trong `README.md` (`update-contributors.yml`).
+- **Đặt trước / Giữ chỗ sách:** Hàng đợi FIFO khi đầu sách hết bản in, tự động chuyển trạng thái `ready` kèm hạn giữ chỗ khi trả sách/hủy/hết hạn và chuyển thành phiếu mượn (`ReservationController.php`, `ReservationModel.php`).
+- **Đánh giá sách:** Gửi đánh giá 1–5 sao kèm nhận xét, lọc theo số sao/từ khóa và xóa đánh giá (`ReviewController.php`, `BookReviewModel.php`).
+- **Xác thực, Bảo mật & Giao diện:** Đăng nhập / đăng ký tài khoản / đổi mật khẩu thủ thư (mẫu trong `seed.sql`: `admin` / `1234`), trang giao diện thử nghiệm (`prototype.php`), Prepared Statements chống SQLi, escape đầu ra chống XSS, CSRF token (xoay vòng khi đăng nhập/đăng xuất), kiểm tra MIME thực tế khi upload ảnh, chống Path Traversal và chặn truy cập thư mục nội bộ bằng `.htaccess`.
+- **Tự động hóa CI/CD:** Kiểm tra cú pháp và chạy cả hai bộ test tự động (`verify.php`, `verify_member_tools.php`) trên GitHub Actions (`ci.yml`), tự động cập nhật bảng và biểu đồ tròn tỷ lệ đóng góp thực trong `README.md` (`update-contributors.yml`).
 
 ## 3. Công nghệ sử dụng
 - PHP 8.x, MySQL (`utf8mb4`), PDO, mô hình MVC, HTML5, CSS3, JavaScript (không phụ thuộc thư viện bên ngoài).
@@ -99,8 +101,8 @@ Hệ thống sử dụng CSDL quan hệ MySQL (`mini_library`, `InnoDB`, `utf8mb
   4. Chạy lần lượt `database/schema.sql` rồi `database/seed.sql` theo hướng dẫn ở Mục 4 để tạo CSDL `mini_library` và nạp dữ liệu mẫu.
   5. Mở trình duyệt truy cập:
      - `http://localhost/laptrinhwebdemo_2026/studenthub/public/`
-     - `http://localhost/laptrinhwebdemo_2026/studenthub/public/about.php`
-  6. Đăng nhập thủ thư với tài khoản mẫu: `admin` / `Admin@123`.
+  6. Đăng nhập thủ thư với tài khoản mẫu: `admin` / `1234` (nên đổi mật khẩu ngay sau lần đăng nhập đầu).
+  *(Cũng hỗ trợ chạy nhanh bằng SQLite với file `storage/demo.sqlite` qua `'driver' => 'sqlite'` trong `config/database.php`.)*
 
 ### Kiểm thử tự động (CLI)
 ```powershell
@@ -110,15 +112,15 @@ php tests/verify_member_tools.php   # Thẻ thư viện, Nhập CSV, Báo cáo t
 *(Nếu PHP CLI trên Windows chưa bật sẵn extension trong `php.ini`, có thể truyền `-d extension_dir=<php_dir>\ext -d extension=pdo_sqlite -d extension=pdo_mysql -d extension=mbstring -d extension=fileinfo`.)*
 
 ## 6. Cấu trúc thư mục dự án
-- `public/`: Front Controller (`index.php`), trang giới thiệu (`about.php`), giao diện thử nghiệm (`prototype.php`), CSS (`style.css`, `member-tools.css`, `prototype.css`) và JS (`app.js`, `theme.js`, `prototype.js`).
-- `app/Core/`: Luật nghiệp vụ thuần túy (`LibraryRules.php`), kết nối CSDL (`Database.php`), xác thực (`Auth.php`), bảo mật & tiện ích (`Helpers.php`), giỏ mượn sách (`BorrowBasket.php`), đọc & kiểm tra CSV độc giả (`MemberCsvImport.php`), sinh mã QR (`QrCodeSvg.php`), mã vạch Code 128 (`BarcodeSvg.php`), vẽ biểu đồ SVG (`SvgBarChart.php`).
-- `app/Controllers/`: Các controller điều phối (`BaseController`, `DashboardController`, `BookController`, `CategoryController`, `MemberController`, `MemberToolsController`, `ReportController`, `LoanController`, `AuthController`).
-- `app/Models/`: Tầng truy cập dữ liệu PDO (`BookModel`, `CategoryModel`, `MemberModel`, `MemberImportModel`, `LoanModel`, `DashboardModel`, `ReportModel`, `SearchHistoryModel`).
-- `app/Views/`: Giao diện tách theo module (`auth/`, `books/`, `categories/`, `dashboard/`, `layouts/`, `loans/`, `members/`, `partials/`, `reports/`).
+- `public/`: Front Controller (`index.php`), giao diện thử nghiệm (`prototype.php`), CSS (`style.css`, `member-tools.css`, `prototype.css`) và JS (`app.js`, `theme.js`, `prototype.js`).
+- `app/Core/`: Luật nghiệp vụ thuần túy (`LibraryRules.php`, `MemberCardRules.php`), kết nối CSDL (`Database.php`), xác thực (`Auth.php`), bảo mật & tiện ích (`Helpers.php`), giỏ mượn sách (`BorrowBasket.php`), đọc & kiểm tra CSV độc giả (`MemberCsvImport.php`, `MemberImportSession.php`), xuất CSV báo cáo (`ReportCsv.php`), sinh mã QR (`QrCodeSvg.php`), mã vạch Code 128 (`BarcodeSvg.php`), vẽ biểu đồ SVG (`SvgBarChart.php`).
+- `app/Controllers/`: Các controller điều phối (`BaseController`, `DashboardController`, `BookController`, `CategoryController`, `MemberController`, `MemberToolsController`, `ReportController`, `LoanController`, `ReservationController`, `ReviewController`, `AuthController`).
+- `app/Models/`: Tầng truy cập dữ liệu PDO (`BookModel`, `BookReviewModel`, `CategoryModel`, `MemberModel`, `MemberImportModel`, `LoanModel`, `ReservationModel`, `DashboardModel`, `ReportModel`, `SearchHistoryModel`).
+- `app/Views/`: Giao diện tách theo module (`auth/`, `books/`, `categories/`, `dashboard/`, `layouts/`, `loans/`, `members/`, `partials/`, `reports/`, `reservations/`, `reviews/`).
 - `config/`: Mẫu cấu hình kết nối CSDL (`database.example.php`).
 - `database/`: Script tạo cấu trúc CSDL (`schema.sql`) và script nạp dữ liệu mẫu (`seed.sql`).
 - `docs/`: Tài liệu thiết kế và ảnh sơ đồ ERD (`erd.svg`).
-- `storage/uploads/`: Thư mục lưu ảnh bìa tải lên ở local.
+- `storage/`: Cơ sở dữ liệu SQLite mẫu (`demo.sqlite`) và thư mục lưu ảnh bìa tải lên ở local (`uploads/`).
 - `scripts/`: Script tự động thống kê đóng góp (`update-readme-stats.php`).
 - `.github/workflows/`: Quy trình CI (`ci.yml`) và tự động cập nhật thống kê đóng góp (`update-contributors.yml`).
 - `tests/`: Bộ kiểm thử tự động (`verify.php`, `verify_member_tools.php`).

@@ -22,6 +22,7 @@ spl_autoload_register(static function (string $class): void {
 
 // [Thành viên: Nguyễn Hữu Lâm] Khởi tạo Session với cookie bảo mật (httponly chống JS đọc cookie, samesite=Lax giảm CSRF, secure khi dùng HTTPS)
 if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE) {
+    ini_set('session.use_strict_mode', '1');
     session_set_cookie_params([
         'httponly' => true,
         'samesite' => 'Lax',
