@@ -59,6 +59,51 @@ pie showData
 - **Xác thực, Bảo mật & Giao diện:** Đăng nhập / đăng ký tài khoản / đổi mật khẩu thủ thư (mẫu trong `seed.sql`: `admin` / `1234`), trang giao diện thử nghiệm (`prototype.php`), Prepared Statements chống SQLi, escape đầu ra chống XSS, CSRF token (xoay vòng khi đăng nhập/đăng xuất), kiểm tra MIME thực tế khi upload ảnh, chống Path Traversal và chặn truy cập thư mục nội bộ bằng `.htaccess`.
 - **Tự động hóa CI/CD:** Kiểm tra cú pháp và chạy cả hai bộ test tự động (`verify.php`, `verify_member_tools.php`) trên GitHub Actions (`ci.yml`), tự động cập nhật bảng và biểu đồ tròn tỷ lệ đóng góp thực trong `README.md` (`update-contributors.yml`).
 
+### Danh sách Route (`public/index.php?route=...`)
+| Nhóm chức năng | Route | Method | Quyền truy cập | Mô tả |
+| :--- | :--- | :---: | :---: | :--- |
+| Tổng quan | `dashboard` | `GET` | Công khai | Trang chủ thống kê KPI, tìm nhanh sách, phiếu quá hạn |
+| Sách (CRUD) | `books` | `GET` | Công khai | Danh sách sách, tìm kiếm, lọc thể loại/tồn kho/năm XB, phân trang |
+| Sách (CRUD) | `book-detail` | `GET` | Công khai | Chi tiết đầu sách, lịch sử mượn, đặt trước và đánh giá |
+| Sách (CRUD) | `book-form` | `GET` | Thủ thư | Form thêm mới hoặc chỉnh sửa đầu sách (`&id=...`) |
+| Sách (CRUD) | `book-save` | `POST` | Thủ thư | Lưu thêm mới / cập nhật sách kèm upload ảnh bìa (có CSRF) |
+| Sách (CRUD) | `book-delete` | `POST` | Thủ thư | Xóa đầu sách không có người đang mượn (có CSRF) |
+| Sách | `cover` | `GET` | Công khai | Phục vụ ảnh bìa an toàn từ `storage/uploads/` |
+| Sách | `search-history-delete`, `search-history-clear` | `POST` | Thủ thư | Xóa 1 mục hoặc toàn bộ lịch sử bộ lọc đã lưu |
+| Thể loại (CRUD) | `categories` | `GET` | Công khai | Danh sách thể loại sách |
+| Thể loại (CRUD) | `category-save`, `category-delete` | `POST` | Thủ thư | Thêm/sửa/xóa thể loại sách (có CSRF) |
+| Độc giả (CRUD) | `members` | `GET` | Thủ thư | Danh sách và tra cứu độc giả |
+| Độc giả (CRUD) | `member-form` | `GET` | Thủ thư | Form thêm mới / xem & cập nhật hồ sơ độc giả (`&id=...`) |
+| Độc giả (CRUD) | `member-save` | `POST` | Thủ thư | Lưu thêm mới / cập nhật độc giả (có CSRF) |
+| Độc giả (CRUD) | `member-delete` | `POST` | Thủ thư | Xóa hồ sơ độc giả không còn phiếu mượn (có CSRF) |
+| Độc giả (CRUD) | `member-toggle` | `POST` | Thủ thư | Khóa / mở khóa thẻ độc giả 1-click (có CSRF) |
+| Công cụ độc giả | `member-card`, `member-export` | `GET` | Thủ thư | In thẻ thư viện (QR + Code 128) và xuất danh sách CSV |
+| Công cụ độc giả | `member-import`, `member-import-template` | `GET` | Thủ thư | Form nhập độc giả CSV và tải file CSV mẫu |
+| Công cụ độc giả | `member-import-store`, `member-import-confirm` | `POST` | Thủ thư | Kiểm tra / xác nhận nhập độc giả từ CSV (có CSRF) |
+| Mượn / Trả sách | `loans`, `loan-create`, `loans-export` | `GET` | Thủ thư | Danh sách phiếu mượn, trang lập phiếu và xuất CSV |
+| Mượn / Trả sách | `loan-store`, `loan-return`, `loan-renew` | `POST` | Thủ thư | Lập phiếu mượn, ghi nhận trả sách, gia hạn +7 ngày (có CSRF) |
+| Giỏ mượn sách | `basket-add`, `basket-remove`, `basket-clear` | `POST` | Thủ thư | Thêm/xóa/dọn giỏ mượn nhiều sách (có CSRF) |
+| Đặt trước sách | `reservations` | `GET` | Thủ thư | Quản lý hàng đợi đặt trước / giữ chỗ sách |
+| Đặt trước sách | `reservation-store`, `reservation-cancel`, `reservation-fulfill`, `reservation-expire` | `POST` | Thủ thư | Tạo, hủy, chuyển thành phiếu mượn, xử lý hết hạn giữ chỗ (có CSRF) |
+| Đánh giá sách | `reviews` | `GET` | Thủ thư | Quản lý danh sách đánh giá sách |
+| Đánh giá sách | `book-review-save` | `POST` | Công khai | Gửi đánh giá 1–5 sao ở trang chi tiết sách (có CSRF) |
+| Đánh giá sách | `book-review-delete`, `review-delete` | `POST` | Thủ thư | Xóa đánh giá sách (có CSRF) |
+| Báo cáo thống kê | `reports`, `reports-export` | `GET` | Thủ thư | Xem báo cáo thống kê theo khoảng ngày và xuất CSV |
+| Xác thực | `login`, `register`, `change-password` | `GET/POST` | Công khai / Thủ thư | Đăng nhập, đăng ký, đổi mật khẩu thủ thư |
+| Xác thực | `logout` | `POST` | Thủ thư | Đăng xuất an toàn (có CSRF) |
+
+### Ảnh màn hình giao diện
+- **Tổng quan (Dashboard):**
+  ![Trang tổng quan Dashboard](docs/screenshots/dashboard.png)
+- **Danh mục sách — Tìm kiếm, lọc, phân trang & CRUD:**
+  ![Danh mục sách](docs/screenshots/books.png)
+- **Thêm / Cập nhật đầu sách:**
+  ![Form thêm đầu sách](docs/screenshots/book-form.png)
+- **Quản lý độc giả — CRUD & khóa/mở thẻ bằng POST:**
+  ![Quản lý độc giả](docs/screenshots/members.png)
+- **Quản lý phiếu mượn / trả sách:**
+  ![Quản lý phiếu mượn trả](docs/screenshots/loans.png)
+
 ## 3. Công nghệ sử dụng
 - PHP 8.x, MySQL (`utf8mb4`), PDO, mô hình MVC, HTML5, CSS3, JavaScript (không phụ thuộc thư viện bên ngoài).
 
@@ -110,6 +155,15 @@ php tests/verify.php
 php tests/verify_member_tools.php   # Thẻ thư viện, Nhập CSV, Báo cáo thống kê
 ```
 *(Nếu PHP CLI trên Windows chưa bật sẵn extension trong `php.ini`, có thể truyền `-d extension_dir=<php_dir>\ext -d extension=pdo_sqlite -d extension=pdo_mysql -d extension=mbstring -d extension=fileinfo`.)*
+
+### Test case kiểm thử nhập dữ liệu đúng / sai (CRUD thực thể chính `books`)
+| STT | Tình huống kiểm thử | Dữ liệu đầu vào | Kết quả mong đợi | Trạng thái |
+| :---: | :--- | :--- | :--- | :---: |
+| TC1 | **Đúng** — Thêm đầu sách mới hợp lệ | `category_id=1`, `isbn="978-604-123-456-7"`, `title="Lập trình Web PHP"`, `author="Nhóm 6"`, `publish_year=2025`, `total_copies=5` | Lưu thành công vào bảng `books`, `available_copies=5`, hiện thông báo thành công | Đạt |
+| TC2 | **Sai** — Bỏ trống trường bắt buộc & ISBN quá ngắn | `title=""`, `author=""`, `isbn="123"`, `publish_year=1800` | Từ chối lưu, trả về lỗi validation tương ứng ở từng trường (`title`, `author`, `isbn`, `publish_year`) | Đạt |
+| TC3 | **Sai** — Tổng số bản không phải số nguyên | `total_copies="3.5"` (hoặc `<= 0`) | Từ chối lưu, báo lỗi `total_copies` phải là số nguyên dương | Đạt |
+| TC4 | **Sai** — Cập nhật giảm `total_copies` nhỏ hơn số bản đang cho mượn | Sách đang có `3` bản cho mượn, nhập `total_copies=2` | Từ chối cập nhật, báo lỗi không thể giảm tổng số bản thấp hơn số bản đang được mượn | Đạt |
+| TC5 | **Sai** — Trùng mã ISBN khi thêm/sửa sách | Nhập `isbn="978-604-001-101-1"` (đã tồn tại trong `seed.sql`) | Bắt ràng buộc `UNIQUE` ở CSDL, không crash, báo lỗi mã ISBN đã tồn tại | Đạt |
 
 ## 6. Cấu trúc thư mục dự án
 - `public/`: Front Controller (`index.php`), giao diện thử nghiệm (`prototype.php`), CSS (`style.css`, `member-tools.css`, `prototype.css`) và JS (`app.js`, `theme.js`, `prototype.js`).
